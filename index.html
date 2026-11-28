@@ -91,6 +91,64 @@
       .aroi51-years { font-size: 5.4px; margin-top: 2px; }
       .aroi51-aroi { font-size: 12.6px; -webkit-text-stroke: .2px #B89443; }
     }
+
+    /* Golden ticket pass: horizontal on computers, vertical on phones. */
+    .gticket { --ink: #2b1d05; --ink-soft: #5a4310; --cream: #fffaf0; --cut: #fff;
+      position: relative; display: flex; width: 100%; max-width: 900px; min-height: 330px; margin: 0 auto; border-radius: 18px; color: var(--ink);
+      font-family: Outfit, sans-serif; overflow: hidden; -webkit-print-color-adjust: exact; print-color-adjust: exact;
+      background:
+        linear-gradient(115deg, rgba(255,255,255,0) 30%, rgba(255,255,255,.45) 42%, rgba(255,255,255,0) 54%),
+        repeating-linear-gradient(90deg, rgba(120,84,20,.012) 0 2px, rgba(255,255,255,.01) 2px 4px),
+        linear-gradient(135deg, #8a6420 0%, #d4af37 20%, #f6e6a2 44%, #cfa646 62%, #9e7626 84%, #e6c76a 100%);
+      box-shadow: 0 14px 36px rgba(60,40,6,.28), inset 0 0 0 1px rgba(255,246,213,.6); }
+    .gticket::before { content: ""; position: absolute; inset: 10px; border: 1px solid rgba(80,55,10,.35); border-radius: 12px; pointer-events: none; }
+    .gt-main { position: relative; flex: 1; min-width: 0; padding: 26px 30px 22px; display: flex; flex-direction: column; }
+    .gt-top { display: flex; align-items: center; gap: 16px; }
+    .gt-badge { width: 64px; height: 64px; flex: none; border-radius: 50%; background: var(--cream); border: 1.5px solid #9e7626; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #9e7626; font-family: 'Cormorant Garamond', serif; font-weight: 600; line-height: 1; }
+    .gt-badge .n { font-size: 27px; line-height: .8; } .gt-badge .n small { font-size: 62%; }
+    .gt-badge .y { font-size: 6px; letter-spacing: .34em; padding-left: .34em; margin-top: 3px; }
+    .gt-badge .a { font-size: 14.5px; letter-spacing: .06em; margin-top: 1px; }
+    .gt-k { font-size: 10.5px; font-weight: 700; letter-spacing: .16em; white-space: nowrap; text-transform: uppercase; color: var(--ink-soft); }
+    .gt-title { font-family: Outfit, sans-serif; font-weight: 700; font-size: 25px; line-height: 1.05; letter-spacing: .07em; text-transform: uppercase; white-space: nowrap; }
+    .gt-ribbon { margin-bottom: 12px; background: var(--ink); color: #f6e6a2; font-size: 11px; font-weight: 700; letter-spacing: .3em; padding: 7px 12px 7px 14px; border-radius: 4px; text-transform: uppercase; white-space: nowrap; }
+    .gt-name { margin-top: 20px; font-family: 'Cormorant Garamond', serif; font-weight: 700; font-size: 40px; line-height: 1; padding-right: 120px; }
+    .gt-inst { margin-top: 4px; font-size: 13px; color: var(--ink-soft); padding-right: 120px; }
+    .gt-stamp { position: absolute; right: 30px; top: 112px; transform: rotate(-14deg); border: 3px solid #0f6b4c; color: #0f6b4c; border-radius: 8px; padding: 3px 10px; font-weight: 800; font-size: 18px; letter-spacing: .22em; background: rgba(255,250,240,.35); }
+    .gt-facts { margin-top: auto; padding-top: 18px; display: grid; grid-template-columns: 1.25fr 1.35fr 1fr .8fr; }
+    .gt-facts > div { padding: 9px 12px; border-top: 1px solid rgba(80,55,10,.35); border-bottom: 1px solid rgba(80,55,10,.35); }
+    .gt-facts > div + div { border-left: 1px solid rgba(80,55,10,.3); }
+    .gt-facts b { display: block; font-size: 9.5px; letter-spacing: .2em; text-transform: uppercase; color: var(--ink-soft); font-weight: 700; }
+    .gt-facts span { display: block; margin-top: 3px; font-size: 14px; font-weight: 600; }
+    .gt-when { margin-top: 10px; display: flex; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-soft); }
+    .gt-perf { position: relative; width: 0; border-left: 2px dashed rgba(60,40,6,.45); margin: 22px 0; }
+    .gt-perf::before, .gt-perf::after { content: ""; position: absolute; left: -17px; width: 32px; height: 32px; border-radius: 50%; background: var(--cut); }
+    .gt-perf::before { top: -40px; } .gt-perf::after { bottom: -40px; }
+    .gt-stub { width: 230px; flex: none; padding: 24px 24px 20px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+    .gt-lbl { font-size: 9.5px; letter-spacing: .24em; font-weight: 700; color: var(--ink-soft); text-transform: uppercase; }
+    .gt-id { font-family: 'Cormorant Garamond', serif; font-weight: 700; font-size: 28px; margin-top: 2px; letter-spacing: .02em; }
+    .gt-paid { display: none; margin-top: 6px; background: #0f6b4c; color: #fff; font-size: 11px; font-weight: 700; letter-spacing: .2em; padding: 3px 10px; border-radius: 999px; }
+    .gt-qr { margin-top: 12px; background: var(--cream); padding: 7px; border-radius: 8px; box-shadow: inset 0 0 0 1px rgba(80,55,10,.3); min-width: 110px; min-height: 110px; }
+    .gt-qr canvas, .gt-qr img { display: block; }
+    .gt-desk { margin-top: 8px; font-size: 10.5px; color: var(--ink-soft); line-height: 1.3; }
+    .gticket.unpaid .gt-stamp, .gticket.unpaid .gt-paid { display: none !important; }
+    @media (max-width: 639px) {
+      .gticket { flex-direction: column; max-width: 360px; min-height: 0; }
+      .gt-main { padding: 22px 22px 16px; }
+      .gt-k { white-space: normal; } .gt-title { font-size: 21px; white-space: normal; }
+      .gt-name { font-size: 32px; margin-top: 16px; padding-right: 0; } .gt-inst { padding-right: 0; }
+      .gt-stamp { display: none; } .gt-paid { display: inline-block; }
+      .gt-facts { margin-top: 0; padding-top: 16px; grid-template-columns: 1fr 1fr; }
+      .gt-facts > div:nth-child(3) { border-left: 0; } .gt-facts > div:nth-child(n+3) { border-top: 0; }
+      .gt-when { flex-direction: column; gap: 2px; letter-spacing: .08em; }
+      .gt-perf { width: auto; height: 0; border-left: 0; border-top: 2px dashed rgba(60,40,6,.45); margin: 0 18px; }
+      .gt-perf::before, .gt-perf::after { top: -17px; bottom: auto; }
+      .gt-perf::before { left: -36px; } .gt-perf::after { left: auto; right: -36px; }
+      .gt-stub { width: 100%; padding: 16px 22px 22px; }
+    }
+    /* Computers: the five conference documents sit above the logged-in box (phones use the ☰ menu). */
+    .acct-docs { display: none; }
+    @media (min-width: 640px) { .acct-docs.show { display: grid; } }
+    #loginDocumentNav { display: none !important; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-sandbrand-100 selection:text-sandbrand-900">
@@ -353,6 +411,14 @@
     <div id="workspaceGrid" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
       <!-- Form Area -->
       <div id="mainFormCol" class="lg:col-span-8">
+        <!-- Computers: conference documents above the logged-in box (they are common to everyone). Phones use the ☰ menu. -->
+        <nav id="accountDocNav" aria-label="Conference information" class="acct-docs grid-cols-5 gap-2 mb-4 no-print">
+          <button type="button" data-pdf-kind="brochure" class="rounded-xl border border-[#CDB593] bg-[#FAF4EA] px-2 py-3 text-xs font-semibold text-slate-800 hover:bg-white">Conference Brochure</button>
+          <button type="button" data-pdf-kind="programme" class="rounded-xl border border-[#CDB593] bg-[#FAF4EA] px-2 py-3 text-xs font-semibold text-slate-800 hover:bg-white">Scientific Programme</button>
+          <button type="button" data-pdf-kind="committee" class="rounded-xl border border-[#CDB593] bg-[#FAF4EA] px-2 py-3 text-xs font-semibold text-slate-800 hover:bg-white">Organising Committee</button>
+          <button type="button" data-pdf-kind="places" class="rounded-xl border border-[#CDB593] bg-[#FAF4EA] px-2 py-3 text-xs font-semibold text-slate-800 hover:bg-white">Explore Kozhikode</button>
+          <button type="button" data-pdf-kind="abstracts" class="rounded-xl border border-[#CDB593] bg-[#FAF4EA] px-2 py-3 text-xs font-semibold text-slate-800 hover:bg-white">Call for Abstracts</button>
+        </nav>
 
         <!-- STEP 1: Welcome & Basic Details -->
         <section id="step1View" class="bg-white rounded-2xl shadow-sm border border-stone-200 p-5 sm:p-7 step-transition">
@@ -740,18 +806,39 @@
 
           <!-- Post-submission / Logged-in Pass -->
           <div id="confirmationContainer" class="hidden space-y-5">
-            <div class="bg-gradient-to-r from-[#F0DFC2] to-[#E2C598] text-slate-900 border border-[#C9A66E] rounded-2xl p-5 sm:p-6 relative overflow-hidden">
-              <div class="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <p class="text-xs uppercase tracking-wider text-sandbrand-900 font-semibold" id="passBannerLabel">Conference Pass Generated</p>
-                  <h3 class="text-2xl font-serif font-bold text-slate-900 mt-0.5" id="passName">Dr. Delegate</h3>
-                  <p class="text-xs text-slate-700 mt-1" id="passMeta">Category · Tier</p>
+            <span id="passBannerLabel" class="hidden"></span><span id="passMeta" class="hidden"></span>
+            <article id="passTicket" class="gticket" aria-label="Conference pass">
+              <section class="gt-main">
+                <div class="gt-top">
+                  <div class="gt-badge" aria-label="51 years of AROI"><span class="n">5<small>1</small></span><span class="y">YEARS OF</span><span class="a">AROI</span></div>
+                  <div class="min-w-0">
+                    <p class="gt-k">AROI Kerala Chapter · Annual Conference</p>
+                    <p class="gt-title">CAN Kerala AROICON 2027</p>
+                  </div>
                 </div>
-                <div class="bg-white/70 border border-[#BA945A] rounded-xl px-4 py-2.5 text-right">
-                  <p class="text-[11px] uppercase tracking-wider text-sandbrand-900 font-semibold">Registration ID</p>
-                  <p class="text-lg font-mono font-bold tracking-wider text-slate-900" id="passId">AROI27-0000</p>
+                <h3 class="gt-name" id="passName">Dr. Delegate</h3>
+                <p class="gt-inst" id="ticketInst"></p>
+                <div class="gt-stamp" aria-hidden="true">PAID</div>
+                <div class="gt-facts">
+                  <div><b>Category</b><span id="ticketCategory"></span></div>
+                  <div><b>Stay</b><span id="ticketStay"></span></div>
+                  <div><b>Accompanying</b><span id="ticketAccomp"></span></div>
+                  <div><b>Meal</b><span id="ticketMeal"></span></div>
                 </div>
-              </div>
+                <div class="gt-when"><span>8 – 10 January 2027</span><span>KPM Tripenta Hotel · Kozhikode</span></div>
+              </section>
+              <div class="gt-perf" aria-hidden="true"></div>
+              <section class="gt-stub">
+                <div class="gt-ribbon" id="ticketRibbon">Delegate pass</div>
+                <p class="gt-lbl">Registration no.</p>
+                <p class="gt-id" id="passId">AROI27-0000</p>
+                <span class="gt-paid">✓ PAID</span>
+                <div class="gt-qr" id="ticketQr" aria-label="QR code with the registration number"></div>
+                <p class="gt-desk">Show this pass at the<br>registration desk</p>
+              </section>
+            </article>
+            <div class="flex justify-center no-print">
+              <button id="downloadTicketBtn" type="button" class="rounded-xl bg-sandbrand-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-sandbrand-800">Download ticket (PDF)</button>
             </div>
 
             <div id="delegateAccountNav" class="hidden grid grid-cols-1 sm:grid-cols-3 gap-2 no-print">
@@ -761,7 +848,7 @@
               <button id="accountStayBtn" type="button" class="hidden rounded-xl border border-stone-300 bg-white px-3 py-3 text-sm font-semibold text-slate-800">Add stay dates</button>
               <button id="accountDetailsBtn" type="button" class="hidden rounded-xl border border-stone-300 bg-white px-3 py-3 text-sm font-semibold text-slate-800">Edit registration details</button>
             </div>
-            <a id="removalEmailLink" class="hidden no-print rounded-xl border border-stone-200 bg-stone-50 p-3 text-sm text-sandbrand-800 underline" href="mailto:keralaaroi@gmail.com?subject=AROICON%202027%20removal%20or%20refund%20request">Need to remove an accompanying person or booked stay? Email keralaaroi@gmail.com to request a change and any applicable refund.</a>
+            <a id="removalEmailLink" class="hidden no-print block break-words rounded-xl border border-stone-200 bg-stone-50 p-3 text-xs sm:text-sm leading-relaxed text-sandbrand-800 underline" href="mailto:keralaaroi@gmail.com?subject=AROICON%202027%20removal%20or%20refund%20request">Need to remove an accompanying person or booked stay? Email keralaaroi@gmail.com to request a change and any applicable refund.</a>
             <nav id="loginDocumentNav" aria-label="Conference information" class="hidden grid grid-cols-2 sm:grid-cols-5 gap-2 no-print">
               <button type="button" data-pdf-kind="brochure" class="rounded-xl border border-stone-300 bg-white px-2 py-3 text-xs font-semibold text-slate-800 hover:bg-sandbrand-50">Conference Brochure</button>
               <button type="button" data-pdf-kind="programme" class="rounded-xl border border-stone-300 bg-white px-2 py-3 text-xs font-semibold text-slate-800 hover:bg-sandbrand-50">Scientific Programme</button>
@@ -1644,8 +1731,77 @@
         el('postRegistrationNote').classList.toggle('hidden', state.mode === 'login');
 
         el('passAccessCode').textContent = delegateAccessCode;
+        renderTicket();
         renderRoommatePreferenceCard();
         if (state.mode === 'login') refreshRooms();
+      }
+
+      // Golden ticket: only what the registration desk needs (no fees, contact details or access code).
+      const TICKET_STAY = { sat_only: 'Sat 9 Jan', fri_and_sat: 'Fri 8 & Sat 9 Jan', none: 'No hotel stay' };
+      let qrLibrary = null;
+      function loadQrLibrary() {
+        if (window.QRCode) return Promise.resolve();
+        qrLibrary = qrLibrary || new Promise((resolve, reject) => {
+          const script = document.createElement('script');
+          script.src = '/assets/vendor/qrcode.min.js';
+          script.onload = () => resolve(); script.onerror = () => { qrLibrary = null; reject(new Error('QR library did not load')); };
+          document.head.appendChild(script);
+        });
+        return qrLibrary;
+      }
+      function renderTicket() {
+        const b = state.basicData || {}, t = state.tailoredData || {};
+        el('ticketInst').textContent = b.college || '';
+        el('ticketCategory').textContent = FEES[state.category]?.label || '';
+        el('ticketStay').textContent = TICKET_STAY[state.accommodation] || '—';
+        const adults = Number(state.accompAbove10) || 0, kids = Number(state.accompBelow10) || 0;
+        el('ticketAccomp').textContent = !adults && !kids ? 'None'
+          : [adults ? adults + (adults === 1 ? ' person' : ' people') : '', kids ? kids + (kids === 1 ? ' child' : ' children') : ''].filter(Boolean).join(' + ');
+        const meal = String(t.mealPref || 'Non-Vegetarian');
+        el('ticketMeal').textContent = /^veg/i.test(meal) ? 'Veg' : /non/i.test(meal) ? 'Non-veg' : meal;
+        const paid = state.payment?.status === 'PAID';
+        el('passTicket').classList.toggle('unpaid', !paid);
+        const box = el('ticketQr');
+        box.innerHTML = '';
+        if (!state.regId) return;
+        loadQrLibrary().then(() => {
+          box.innerHTML = '';
+          new QRCode(box, { text: state.regId, width: 96, height: 96, colorDark: '#2b1d05', colorLight: '#fffaf0', correctLevel: QRCode.CorrectLevel.M });
+        }).catch(() => { box.textContent = state.regId; });
+      }
+      // The PDF contains only the ticket: print a one-page document built from it (A4 landscape).
+      function ticketDocumentHtml() {
+        const ticket = el('passTicket').cloneNode(true);
+        const canvas = el('ticketQr').querySelector('canvas');
+        if (canvas) {
+          const box = ticket.querySelector('.gt-qr');
+          box.innerHTML = '<img alt="" width="96" height="96" src="' + canvas.toDataURL('image/png') + '">';
+        }
+        const styles = [...document.querySelectorAll('style')].map(s => s.outerHTML).join('');
+        const fonts = document.querySelector('link[rel="stylesheet"][href*="fonts.googleapis"]')?.outerHTML || '';
+        return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=1100">' +
+          '<title>AROICON 2027 pass ' + escapeAttr(state.regId || '') + '</title>' + fonts + styles +
+          '<style>@page{size:A4 landscape;margin:12mm}html,body{margin:0;background:#fff}body{display:flex;justify-content:center;padding-top:6mm}' +
+          '.gticket{width:900px!important;max-width:none!important;flex-direction:row!important;box-shadow:none!important}</style>' +
+          '</head><body>' + ticket.outerHTML + '</body></html>';
+      }
+      function printTicket() {
+        const html = ticketDocumentHtml();
+        if (IS_PHONE) {
+          // Phones print a separate tab more reliably than a hidden frame.
+          const tab = window.open('', '_blank');
+          if (!tab) { showToast('Allow pop-ups for this site to download the ticket.'); return; }
+          tab.document.open(); tab.document.write(html.replace('</body>', '<script>window.onload=function(){setTimeout(function(){window.print()},400)}<\/script></body>')); tab.document.close();
+          return;
+        }
+        const frame = document.createElement('iframe');
+        frame.setAttribute('aria-hidden', 'true');
+        frame.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0';
+        document.body.appendChild(frame);
+        const doc = frame.contentDocument;
+        doc.open(); doc.write(html); doc.close();
+        const go = () => { frame.contentWindow.focus(); frame.contentWindow.print(); setTimeout(() => frame.remove(), 3000); };
+        (doc.fonts && doc.fonts.ready ? doc.fonts.ready : Promise.resolve()).then(() => setTimeout(go, 250));
       }
 
       function addedAccompanyingFee() {
@@ -2782,7 +2938,15 @@
         }
       });
 
-      el('printPassBtn').addEventListener('click', () => {if(state.mode==='login')setLoginPanel('pass');window.print();});
+      el('printPassBtn').addEventListener('click', () => {if(state.mode==='login')setLoginPanel('pass');printTicket();});
+      el('downloadTicketBtn').addEventListener('click', printTicket);
+      // Computers: show the five documents above the box whenever the pass / logged-in view is on screen.
+      function syncAccountDocNav() {
+        const visible = id => !el(id).classList.contains('hidden');
+        el('accountDocNav').classList.toggle('show', visible('workspaceGrid') && visible('step5View') && visible('confirmationContainer'));
+      }
+      ['workspaceGrid', 'step5View', 'confirmationContainer'].forEach(id => new MutationObserver(syncAccountDocNav).observe(el(id), { attributes: true, attributeFilter: ['class'] }));
+      syncAccountDocNav();
 
       el('newRegBtn').addEventListener('click', showLanding);
 
