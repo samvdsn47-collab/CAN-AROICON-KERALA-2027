@@ -149,6 +149,12 @@
     .acct-docs { display: none; }
     @media (min-width: 640px) { .acct-docs.show { display: grid; } }
     #loginDocumentNav { display: none !important; }
+    /* "Open my pass" from the home card: show the pass and its buttons only, not the logged-in box. */
+    .po-only { display: none; }
+    body.pass-only .po-only { display: flex; }
+    body.pass-only #confirmationContainer > :not(.po-keep),
+    body.pass-only #loginStepperBar,
+    body.pass-only #accountDocNav { display: none !important; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-sandbrand-100 selection:text-sandbrand-900">
@@ -821,7 +827,7 @@
           <!-- Post-submission / Logged-in Pass -->
           <div id="confirmationContainer" class="hidden space-y-5">
             <span id="passBannerLabel" class="hidden"></span><span id="passMeta" class="hidden"></span>
-            <article id="passTicket" class="gticket" aria-label="Conference pass">
+            <article id="passTicket" class="gticket po-keep" aria-label="Conference pass">
               <section class="gt-main">
                 <div class="gt-top">
                   <div class="gt-badge" aria-label="51 years of AROI"><span class="n">5<small>1</small></span><span class="y">YEARS OF</span><span class="a">AROI</span></div>
@@ -851,12 +857,15 @@
                 <p class="gt-desk">Show this pass at the<br>registration desk</p>
               </section>
             </article>
-            <div class="flex flex-wrap justify-center gap-2 no-print">
+            <div class="po-keep flex flex-wrap justify-center gap-2 no-print">
               <button id="downloadTicketBtn" type="button" class="rounded-xl bg-sandbrand-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-sandbrand-800">Download ticket (PDF)</button>
               <button id="savePhotoBtn" type="button" class="rounded-xl border border-sandbrand-700 bg-white px-4 py-2.5 text-sm font-semibold text-sandbrand-800 hover:bg-sandbrand-50">Save to Photos</button>
               <button id="emailPassBtn" type="button" class="hidden rounded-xl border border-sandbrand-700 bg-white px-4 py-2.5 text-sm font-semibold text-sandbrand-800 hover:bg-sandbrand-50">Email my pass</button>
             </div>
-            <p id="ticketActionStatus" role="status" aria-live="polite" class="hidden text-center text-sm text-slate-700 no-print"></p>
+            <p id="ticketActionStatus" role="status" aria-live="polite" class="po-keep hidden text-center text-sm text-slate-700 no-print"></p>
+            <div class="po-keep po-only justify-center no-print">
+              <button id="passOnlyHomeBtn" type="button" class="rounded-xl border border-stone-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-stone-50">&larr; Back to home</button>
+            </div>
 
             <div id="delegateAccountNav" class="hidden grid grid-cols-1 sm:grid-cols-3 gap-2 no-print">
               <button id="accountPassBtn" type="button" class="rounded-xl border border-stone-300 bg-white px-3 py-3 text-sm font-semibold text-slate-800">View registration pass</button>
@@ -1639,6 +1648,7 @@
       }
 
       function showLanding() {
+        document.body.classList.remove('pass-only');
         saveRegistrationDraft();
         state.mode = 'landing';
         const hasDraft=Boolean(readRegistrationDraft());
@@ -1689,6 +1699,7 @@
       }
 
       function enterLoginPassMode(record) {
+        document.body.classList.remove('pass-only');
         Object.assign(state, record);
         state.mode = 'login';
         activeLoginPanel = 'pass';
@@ -2014,6 +2025,7 @@
           if (!response.ok || !data.ok || !data.record) throw new Error(data.error || 'Your pass could not be opened. Please retry.');
           state.regId = data.record.regId; delegateAccessCode = saved.code; roomStatus = data; registry = data.candidates;
           enterLoginPassMode(data.record);
+          document.body.classList.add('pass-only');
         } catch (error) { showToast(error.message); }
         finally { btn.disabled = false; btn.textContent = 'Open my pass →'; }
       }
@@ -2658,6 +2670,7 @@
         else enterRegisterMode();
       });
       el('headerHomeBtn').addEventListener('click', showLanding);
+      el('passOnlyHomeBtn').addEventListener('click', showLanding);
       el('step1BackHomeBtn').addEventListener('click', showLanding);
 
       ['b_phone','login_mobile'].forEach(id => el(id).addEventListener('input', (event) => {
