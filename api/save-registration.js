@@ -41,6 +41,9 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: 'Enter a valid name and email address before submitting.' });
   }
   try {
+    const checkResponse=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({secret,action:'checkDuplicate',regId:record.regId,email:record.basicData.email,mobile:record.basicData.phone}),redirect:'follow',signal:AbortSignal.timeout(20000)});
+    const checkResult=await checkResponse.json();
+    if(checkResponse.ok&&checkResult.ok&&checkResult.alreadyRegistered)return res.status(409).json({alreadyRegistered:true,error:'This email and mobile number are already registered. Use Delegate Login to view your pass.'});
     if (record.totalFee > 0) {
       const bytes = Buffer.from(proof.base64, 'base64');
       if (bytes.length < 100 || bytes.length > 1500000) return res.status(400).json({ error: 'Screenshot must be 1.5 MB or smaller.' });
@@ -65,6 +68,7 @@ export default async function handler(req, res) {
       signal: AbortSignal.timeout(20000),
     });
     const result = await response.json();
+    if (result.alreadyRegistered) return res.status(409).json({ alreadyRegistered: true, error: result.error || 'Already registered. Use Delegate Login to view your pass.' });
     if (!response.ok || result.ok !== true || result.regId !== record.regId) {
       return res.status(502).json({ error: 'Google Sheets did not confirm the save. Check the connection settings and retry.' });
     }
