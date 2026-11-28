@@ -66,7 +66,7 @@
   <header class="bg-[#EFE4D2] text-slate-900 border-b border-[#DFCEB4] sticky top-0 z-30 no-print">
     <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
-        <span class="shrink-0 rounded-full border border-[#C9B08A] bg-[#E5D4BA] px-2.5 py-1 text-xs font-serif font-bold text-slate-900" aria-label="AROI Kerala Chapter, 51 years">AROI 51 years</span>
+        <span class="shrink-0 flex h-[70px] w-[70px] flex-col items-center justify-center rounded-full border-2 border-[#B78F58] bg-[#E5D4BA] text-center font-serif font-bold leading-none text-slate-900 shadow-sm" aria-label="51 years of AROI"><span class="text-[21px]">51</span><span class="mt-0.5 text-[8px] uppercase tracking-wide">years of</span><span class="mt-0.5 text-[12px] uppercase tracking-wide">AROI</span></span>
         <div class="min-w-0">
           <p class="text-[11px] uppercase tracking-wider text-sandbrand-900 font-semibold truncate">AROI Kerala Chapter</p>
           <h1 class="text-sm sm:text-base font-sans font-bold tracking-wider text-slate-900 truncate">CAN KERALA AROICON 2027</h1>
@@ -430,7 +430,7 @@
           </div>
 
           <!-- Q2: Accompanying Person Add-on (Always available) -->
-          <div class="mb-6">
+          <div class="hidden" aria-hidden="true">
             <label class="block text-sm font-semibold text-slate-800 mb-2.5">2. Accompanying Person (Optional Add-on)</label>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-2xl">
               <button type="button" data-accompanying="no" class="accomp-card p-3.5 rounded-xl border-2 text-left transition cursor-pointer">
@@ -463,7 +463,7 @@
 
           <!-- Q3: Registration Tier (Auto-gated by date) -->
           <div class="mb-6">
-            <label class="block text-sm font-semibold text-slate-800 mb-2.5">3. Registration Window <span class="text-rose-600">*</span></label>
+            <label class="block text-sm font-semibold text-slate-800 mb-2.5">2. Registration Window <span class="text-rose-600">*</span></label>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5" id="tierGrid">
               <button type="button" data-tier="early" class="tier-card p-3 rounded-xl border-2 text-left transition cursor-pointer"><div class="text-sm font-semibold text-slate-900">Early Bird</div><div class="text-xs text-slate-500" data-tier-sub="early">Till 6 Dec 2026</div></button>
               <button type="button" data-tier="regular" class="tier-card p-3 rounded-xl border-2 text-left transition cursor-pointer">
@@ -482,7 +482,7 @@
 
           <!-- Q4: Scientific Abstract -->
           <div id="abstractQuestionBlock" class="mb-6">
-            <label class="block text-sm font-semibold text-slate-800 mb-2.5">4. Will you be presenting an abstract / paper / poster?</label>
+            <label class="block text-sm font-semibold text-slate-800 mb-2.5">3. Will you be presenting an abstract / paper / poster?</label>
             <div class="grid grid-cols-2 gap-3 max-w-md">
               <button type="button" data-abstract="yes" class="abs-card p-3 rounded-xl border-2 text-left transition cursor-pointer">
                 <div class="text-sm font-semibold text-slate-900">Yes, presenting</div>
@@ -1382,6 +1382,9 @@
         state.mode = 'register';
         state.basicData = {};
         state.tailoredData = {};
+        state.hasAccompanying = false;
+        state.accompAbove10 = 0;
+        state.accompBelow10 = 0;
         state.categoryManuallyPicked = false;
         state.lockedCategory = null;
         state.regId = null;
@@ -1623,7 +1626,7 @@
 
         const showAbstract = state.category === 'pg_resident' || state.category === 'delegate';
         el('abstractQuestionBlock').classList.toggle('hidden', !showAbstract);
-        el('accomQNum').textContent = showAbstract ? '5.' : '4.';
+        el('accomQNum').textContent = showAbstract ? '4.' : '3.';
         if (!showAbstract) {
           state.abstract = 'no';
         }
@@ -1820,41 +1823,9 @@
 
         let html = '';
 
-        if (state.category === 'accompanying') {
-          html += `
-            <div class="border border-stone-200 rounded-xl p-4 sm:p-5 space-y-4">
-              <h4 class="font-semibold text-slate-900 text-sm border-b border-stone-100 pb-2">Accompanying Person Link</h4>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                ${buildInput('primaryDelegateName', 'Primary Registered Delegate Name', 'text', true, 'Dr. Full Name')}
-                ${buildSelect('relationship', 'Relationship to Delegate', [
-                  { value: 'Spouse', label: 'Spouse' },
-                  { value: 'Family Member', label: 'Family Member' },
-                  { value: 'Guest', label: 'Guest' },
-                ])}
-              </div>
-            </div>
-          `;
-
-        }
-
-        if (state.hasAccompanying) {
-          html += `
-            <div class="border border-stone-200 rounded-xl p-4 sm:p-5 space-y-4">
-              <div class="flex items-center justify-between border-b border-stone-100 pb-2">
-                <h4 class="font-semibold text-slate-900 text-sm">Accompanying Person Details</h4>
-                <span class="text-[11px] font-semibold text-sandbrand-700 bg-sandbrand-50 px-2 py-0.5 rounded-full">+ ${formatINR(FEES.accompanying[state.tier])}</span>
-              </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                ${buildInput('accompanyingName', 'Accompanying Person Full Name', 'text', true, 'Full name')}
-                ${buildSelect('accompanyingRelation', 'Association', [
-                  { value: 'Family / Relative', label: 'Family / Relative' },
-                  { value: 'Friend / Colleague', label: 'Friend / Colleague' },
-                  { value: 'Companion', label: 'Companion' },
-                ])}
-              </div>
-            </div>
-          `;
-        }
+        html += `
+          <p class="rounded-xl border border-sandbrand-200 bg-sandbrand-50/40 p-3 text-xs text-slate-700">To add an accompanying person, complete your registration first, then use <strong>Add accompanying person</strong> in Delegate Login.</p>
+        `;
 
         if (state.abstract === 'yes') {
           html += `
