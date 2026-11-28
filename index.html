@@ -58,6 +58,12 @@
       .no-print { display: none !important; }
       body { background: #ffffff !important; }
     }
+    /* "51 years of AROI" badge, same lettering as the brochure cover (Cormorant Garamond 600, gold). */
+    .aroi51 { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 600; line-height: 1; }
+    .aroi51-num { font-size: 33px; line-height: .8; }
+    .aroi51-one { font-size: 62%; font-variant-numeric: lining-nums; font-feature-settings: 'lnum' 1; }
+    .aroi51-years { font-size: 7.5px; letter-spacing: .36em; padding-left: .36em; margin-top: 3px; }
+    .aroi51-aroi { font-size: 17.5px; letter-spacing: .06em; padding-left: .06em; line-height: .9; margin-top: 1px; -webkit-text-stroke: .3px #B89443; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-sandbrand-100 selection:text-sandbrand-900">
@@ -66,7 +72,7 @@
   <header class="bg-[#EFE4D2] text-slate-900 border-b border-[#DFCEB4] sticky top-0 z-30 no-print">
     <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
-        <span class="shrink-0 flex h-[78px] w-[78px] flex-col items-center justify-center rounded-full border border-[#B9923D] bg-[#FFFCF5] text-center font-medium leading-none text-[#B9923D]" aria-label="51 years of AROI"><span class="font-sans text-[32px] font-extrabold tabular-nums leading-[0.9] tracking-tight">51</span><span class="mt-1 text-[8px] uppercase tracking-[0.22em]">years of</span><span class="mt-0.5 text-[18px] leading-[0.8] uppercase tracking-[0.05em]">AROI</span></span>
+        <span class="aroi51 shrink-0 flex h-[78px] w-[78px] flex-col items-center justify-center rounded-full border border-[#B89443] bg-[#FFFCF5] text-center text-[#B89443]" role="img" aria-label="51 years of AROI"><span class="aroi51-num" aria-hidden="true">5<span class="aroi51-one">1</span></span><span class="aroi51-years" aria-hidden="true">YEARS OF</span><span class="aroi51-aroi" aria-hidden="true">AROI</span></span>
         <div class="min-w-0">
           <p class="text-[11px] uppercase tracking-wider text-sandbrand-900 font-semibold truncate">AROI Kerala Chapter</p>
           <h1 class="text-sm sm:text-base font-sans font-bold tracking-wider text-slate-900 truncate">CAN KERALA AROICON 2027</h1>
