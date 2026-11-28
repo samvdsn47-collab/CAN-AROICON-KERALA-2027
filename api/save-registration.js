@@ -68,7 +68,7 @@ export default async function handler(req, res) {
     if (!response.ok || result.ok !== true || result.regId !== record.regId) {
       return res.status(502).json({ error: 'Google Sheets did not confirm the save. Check the connection settings and retry.' });
     }
-    return res.status(200).json({ ok: true, regId: record.regId, duplicate: !!result.duplicate, paymentStatus: record.payment.status, proofUrl: record.tailoredData.paymentProofUrl || '', accessCode: accessCode(record.regId, secret) });
+    return res.status(200).json({ ok: true, regId: record.regId, duplicate: !!result.duplicate, paymentStatus: record.payment.status, proofUrl: record.tailoredData.paymentProofUrl || '', proofViewUrl: record.tailoredData.paymentProofViewUrl || '', accessCode: accessCode(record.regId, secret) });
   } catch {
     return res.status(502).json({ error: 'Could not confirm the Google Sheets save. Retry with the same registration.' });
   }
