@@ -1,6 +1,7 @@
 // Cloudflare Pages adapter: runs the existing Vercel-style handlers in api/ unchanged.
-// /api/document and /api/payment-proof read files from Vercel Blob storage, so they are
-// forwarded to the Vercel deployment named by VERCEL_ORIGIN.
+// /api/document redirects to the PDFs published under /documents/conference/.
+// /api/payment-proof (old bank-transfer screenshots in Vercel Blob) is forwarded to
+// the Vercel deployment named by VERCEL_ORIGIN.
 import addAccompanying from '../../api/add-accompanying.js';
 import checkRegistration from '../../api/check-registration.js';
 import createOrder from '../../api/create-order.js';
@@ -24,10 +25,17 @@ const ROUTES = {
   'update-room-preference': updateRoomPreference,
   'verify-payment': verifyPayment,
 };
-const FORWARDED = new Set(['document', 'payment-proof']);
+const FORWARDED = new Set(['payment-proof']);
+const DOCUMENTS = {
+  brochure: 'CAN-Kerala-AROICON-2027-Online-Final.pdf',
+  programme: 'CAN-Kerala-AROICON-2027-Scientific-Programme-Final.pdf',
+  committee: 'CAN-Kerala-AROICON-2027-Organising-Committee.pdf',
+  abstracts: 'CAN-Kerala-AROICON-2027-Call-for-Abstracts-Final.pdf',
+};
 
 export async function onRequest({ request, env, params }) {
   const name = String(params.name || '');
+  if (name === 'document') return documentRedirect(request);
   if (FORWARDED.has(name)) return forward(request, env, name);
   const handler = ROUTES[name];
   if (!handler) return new Response(null, { status: 404 });
@@ -43,6 +51,17 @@ export async function onRequest({ request, env, params }) {
     return Response.json({ error: 'Server error' }, { status: 500, headers: { 'Cache-Control': 'no-store' } });
   }
   return toResponse(state);
+}
+
+function documentRedirect(request) {
+  if (request.method !== 'GET' && request.method !== 'HEAD') return new Response(null, { status: 405 });
+  const url = new URL(request.url);
+  const file = DOCUMENTS[url.searchParams.get('kind') || ''];
+  if (!file) return new Response(null, { status: 404 });
+  return new Response(null, {
+    status: 302,
+    headers: { location: '/documents/conference/' + file, 'cache-control': 'public, max-age=300' },
+  });
 }
 
 async function forward(request, env, name) {

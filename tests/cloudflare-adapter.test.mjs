@@ -59,22 +59,29 @@ test('JSON body, same-origin check and Sheet call work', async () => {
   } finally { server.close(); }
 });
 
-test('document requests are forwarded to Vercel with range and redirects intact', async () => {
+test('documents redirect to PDFs published on the Cloudflare site', async () => {
+  const { existsSync } = await import('node:fs');
+  for (const kind of ['brochure', 'programme', 'committee', 'abstracts']) {
+    const r = await call('document', { method: 'GET', search: '?kind=' + kind });
+    assert.equal(r.status, 302);
+    const location = r.headers.get('location');
+    assert.match(location, /^\/documents\/conference\/.+\.pdf$/);
+    assert.ok(existsSync('.' + location), location + ' is missing');
+  }
+  assert.equal((await call('document', { method: 'GET', search: '?kind=nope' })).status, 404);
+});
+
+test('old payment screenshots are forwarded to Vercel', async () => {
   const seen = [];
   const { server, origin } = await listen((req, res) => {
-    seen.push({ url: req.url, range: req.headers.range });
-    if (req.url.includes('view=1')) { res.writeHead(206, { 'content-type': 'application/pdf', 'content-range': 'bytes 0-3/10' }); return res.end('%PDF'); }
-    res.writeHead(302, { location: 'https://blob.example/file.pdf' }); res.end();
+    seen.push(req.url);
+    res.writeHead(200, { 'content-type': 'image/png' }); res.end('png');
   });
   try {
-    const env = { VERCEL_ORIGIN: origin };
-    const view = await call('document', { method: 'GET', env, search: '?kind=brochure&view=1', headers: { range: 'bytes=0-3' } });
-    assert.equal(view.status, 206);
-    assert.equal(await view.text(), '%PDF');
-    assert.equal(seen[0].range, 'bytes=0-3');
-    const full = await call('document', { method: 'GET', env, search: '?kind=brochure' });
-    assert.equal(full.status, 302);
-    assert.equal(full.headers.get('location'), 'https://blob.example/file.pdf');
-    assert.equal((await call('document', { method: 'GET', search: '?kind=brochure' })).status, 503);
+    const r = await call('payment-proof', { method: 'GET', env: { VERCEL_ORIGIN: origin }, search: '?regId=AROI27-101&ext=png' });
+    assert.equal(r.status, 200);
+    assert.equal(await r.text(), 'png');
+    assert.equal(seen[0], '/api/payment-proof?regId=AROI27-101&ext=png');
+    assert.equal((await call('payment-proof', { method: 'GET', search: '?regId=AROI27-101' })).status, 503);
   } finally { server.close(); }
 });
