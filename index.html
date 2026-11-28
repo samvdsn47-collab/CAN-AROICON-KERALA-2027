@@ -2016,6 +2016,8 @@
       el('myPassOpenBtn').addEventListener('click', openMyPass);
       el('myPassForgetBtn').addEventListener('click', () => { try { localStorage.removeItem(MY_PASS_KEY); } catch (_) {} showMyPassCard(); showToast('This device no longer remembers your pass.'); });
       el('savePhotoBtn').addEventListener('click', saveTicketToPhotos);
+      // Computers have no Photos app: the button just downloads the picture there.
+      if (!/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) && !(navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) el('savePhotoBtn').textContent = 'Download picture';
       el('emailPassBtn').addEventListener('click', () => emailTicket(false));
       emailFeatureReady().then(ok => el('emailPassBtn').classList.toggle('hidden', !ok));
       showMyPassCard();
