@@ -33,7 +33,7 @@ function setup() {
 }
 
 function doGet(e) {
-  if (e && e.parameter && e.parameter.view === 'version') return json({service:'AROICON',version:'2026-11-28-v4'});
+  if (e && e.parameter && e.parameter.view === 'version') return json({service:'AROICON',version:'2026-11-28-v5'});
   if (e && e.parameter && e.parameter.view === 'dashboard') {
     try {
       requireOrganizer_();
@@ -54,7 +54,11 @@ function doPost(e) {
     const secret = props.getProperty('REGISTRATION_SECRET');
     if (!secret || payload.secret !== secret) return json({ ok: false, error: 'Unauthorized' });
 
-    if (payload.action === 'capabilities') return json({ok:true,version:2,sequenceIds:true,preferenceEdits:true,accompanyingNames:true});
+    if (payload.action === 'capabilities') return json({ok:true,version:3,sequenceIds:true,preferenceEdits:true,accompanyingNames:true,stayAdditions:true,detailEdits:true});
+    if (payload.action === 'addStay' || payload.action === 'updateDetails') {
+      lock = LockService.getScriptLock(); lock.waitLock(10000);
+      return json(payload.action === 'addStay' ? addStay_(payload) : updateDetails_(payload));
+    }
     if (payload.action === 'reserveId') {
       lock = LockService.getScriptLock(); lock.waitLock(10000);
       return json(reserveRegistrationId_(payload, props));
@@ -229,6 +233,58 @@ function updatePreference_(payload) {
   sheet.getRange(row,19).setValue(JSON.stringify(record));
   SpreadsheetApp.flush();
   return roomData_(id);
+}
+function registrationRow_(id) {
+  const sheet=book_().getSheetByName('Registrations');checkHeaders(sheet);
+  if(!/^AROI27-[A-Za-z0-9_-]{3,80}$/.test(String(id||''))||sheet.getLastRow()<2)return null;
+  const ids=sheet.getRange(2,2,sheet.getLastRow()-1,1).getValues().flat();
+  const index=ids.indexOf(id);
+  return index<0?null:{sheet,row:index+2,record:JSON.parse(sheet.getRange(index+2,19).getValue())};
+}
+function addStay_(payload) {
+  if(Date.now()>=Date.parse('2027-01-11T00:00:00+05:30'))return {ok:false,error:'Registration changes have closed.'};
+  const found=registrationRow_(String(payload.regId||''));if(!found)return {ok:false,error:'Registration not found.'};
+  const {sheet,row,record}=found, id=String(payload.amendmentId||''), target=String(payload.target||'');
+  if(!/^[a-f0-9-]{36}$/.test(id))return {ok:false,error:'Invalid update request.'};
+  const previous=(record.amendments||[]).find(a=>a.id===id);
+  if(previous)return previous.type==='stay'?{ok:true,record,additionalFee:previous.fee,duplicate:true}:{ok:false,error:'Update request already used.'};
+  if(record.accommodation!==payload.expectedAccommodation)return {ok:false,error:'Your stay changed. Log in again and retry.'};
+  if(!(['none','sat_only'].includes(record.accommodation)&&['sat_only','fri_and_sat'].includes(target))||target===record.accommodation)
+    return {ok:false,error:'Choose an additional stay date.'};
+  if(partner_(record.regId,pairs_()))return {ok:false,error:'A room partner is already assigned. Contact the organisers to change stay dates.'};
+  const fee=target==='fri_and_sat'?(record.category==='pg_resident'?1500:1750)+1750*(Number(record.accompAbove10)||0):0;
+  const proof=payload.proof||{};
+  if(fee>0&&(!/^https:\/\/can-kerala-aroicon-2027\.vercel\.app\/api\/payment-proof\?/.test(proof.viewUrl||'')||!/^https:\/\/[^/]+\.private\.blob\.vercel-storage\.com\/payment-proofs\//.test(proof.url||'')))
+    return {ok:false,error:'Upload the additional payment screenshot before saving.'};
+  const before=record.accommodation;
+  record.accommodation=target;
+  record.totalFee=Number(record.totalFee)+fee;
+  record.amendments=(record.amendments||[]).concat([{id,type:'stay',at:new Date().toISOString(),before,target,fee,proofUrl:proof.url||'',proofViewUrl:proof.viewUrl||'',proofExt:proof.ext||''}]);
+  sheet.getRange(row,12).setValue(target);
+  sheet.getRange(row,15).setValue(record.totalFee);
+  if(fee>0)sheet.getRange(row,16).setValue('ADDITIONAL SCREENSHOT SUBMITTED');
+  sheet.getRange(row,19).setValue(JSON.stringify(record));SpreadsheetApp.flush();
+  return {ok:true,record,additionalFee:fee};
+}
+function updateDetails_(payload) {
+  const found=registrationRow_(String(payload.regId||''));if(!found)return {ok:false,error:'Registration not found.'};
+  const {sheet,row,record}=found, fields=payload.fields||{};
+  const allowed=['fullName','college','collegeRole','state','district'];
+  for(const key of allowed){if(typeof fields[key]!=='string'||fields[key].trim().length>(key==='fullName'?120:200))return {ok:false,error:'Check your registration details.'};}
+  if(!fields.fullName.trim()||!fields.college.trim())return {ok:false,error:'Name and college or hospital are required.'};
+  const names=Array.isArray(fields.accompanyingNames)?fields.accompanyingNames.map(x=>String(x||'').trim()):[];
+  const existingCount=(Number(record.accompAbove10)||0);
+  if(names.length!==existingCount||names.some(x=>!x||x.length>200))return {ok:false,error:'Enter the name of each registered accompanying person.'};
+  const originalCount=Math.max(0,existingCount-(record.amendments||[]).reduce((n,a)=>n+(Number(a.addAbove)||0),0));
+  Object.assign(record.basicData,Object.fromEntries(allowed.map(key=>[key,fields[key].trim()])));
+  record.tailoredData=record.tailoredData||{};
+  for(let i=0;i<originalCount;i++)record.tailoredData[i?'accompanyingName'+(i+1):'accompanyingName']=names[i];
+  let offset=originalCount;
+  for(const amendment of record.amendments||[]){if(Number(amendment.addAbove)>0){amendment.names=names.slice(offset,offset+Number(amendment.addAbove));offset+=Number(amendment.addAbove);}}
+  sheet.getRange(row,3).setValue(safeCell(record.basicData.fullName));
+  sheet.getRange(row,7,1,4).setValues([[record.basicData.college,record.basicData.collegeRole,record.basicData.state,record.basicData.district].map(safeCell)]);
+  sheet.getRange(row,19).setValue(JSON.stringify(record));SpreadsheetApp.flush();
+  return {ok:true,record};
 }
 function roomData_(id) {
   const records=records_(), pairs=pairs_(), own=records.find(r=>r.regId===id);

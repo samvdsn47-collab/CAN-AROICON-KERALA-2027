@@ -66,7 +66,7 @@
   <header class="bg-[#EFE4D2] text-slate-900 border-b border-[#DFCEB4] sticky top-0 z-30 no-print">
     <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
-        <span class="shrink-0 flex h-[78px] w-[78px] flex-col items-center justify-center rounded-full border border-[#B9923D] bg-[#FFFCF5] text-center font-serif font-medium leading-none text-[#B9923D]" aria-label="51 years of AROI"><span class="text-[34px] leading-[0.8]">51</span><span class="mt-1 text-[8px] uppercase tracking-[0.22em]">years of</span><span class="mt-0.5 text-[18px] leading-[0.8] uppercase tracking-[0.05em]">AROI</span></span>
+        <span class="shrink-0 flex h-[78px] w-[78px] flex-col items-center justify-center rounded-full border border-[#B9923D] bg-[#FFFCF5] text-center font-medium leading-none text-[#B9923D]" aria-label="51 years of AROI"><span class="font-sans text-[32px] font-extrabold tabular-nums leading-[0.9] tracking-tight">51</span><span class="mt-1 text-[8px] uppercase tracking-[0.22em]">years of</span><span class="mt-0.5 text-[18px] leading-[0.8] uppercase tracking-[0.05em]">AROI</span></span>
         <div class="min-w-0">
           <p class="text-[11px] uppercase tracking-wider text-sandbrand-900 font-semibold truncate">AROI Kerala Chapter</p>
           <h1 class="text-sm sm:text-base font-sans font-bold tracking-wider text-slate-900 truncate">CAN KERALA AROICON 2027</h1>
@@ -688,7 +688,10 @@
               <button id="accountPassBtn" type="button" class="rounded-xl border border-stone-300 bg-white px-3 py-3 text-sm font-semibold text-slate-800">View registration pass</button>
               <button id="accountRoomBtn" type="button" class="rounded-xl border border-stone-300 bg-white px-3 py-3 text-sm font-semibold text-slate-800">Room sharing partner</button>
               <button id="accountAccompBtn" type="button" class="rounded-xl border border-stone-300 bg-white px-3 py-3 text-sm font-semibold text-slate-800 disabled:bg-stone-200 disabled:text-stone-500 disabled:cursor-not-allowed">Add accompanying person</button>
+              <button id="accountStayBtn" type="button" class="hidden rounded-xl border border-stone-300 bg-white px-3 py-3 text-sm font-semibold text-slate-800">Add stay dates</button>
+              <button id="accountDetailsBtn" type="button" class="hidden rounded-xl border border-stone-300 bg-white px-3 py-3 text-sm font-semibold text-slate-800">Edit registration details</button>
             </div>
+            <a id="removalEmailLink" class="hidden no-print rounded-xl border border-stone-200 bg-stone-50 p-3 text-sm text-sandbrand-800 underline" href="mailto:keralaaroi@gmail.com?subject=AROICON%202027%20removal%20or%20refund%20request">Need to remove an accompanying person or booked stay? Email keralaaroi@gmail.com to request a change and any applicable refund.</a>
             <nav id="loginDocumentNav" aria-label="Conference information" class="hidden grid grid-cols-2 sm:grid-cols-4 gap-2 no-print">
               <button type="button" data-pdf-kind="brochure" class="rounded-xl border border-stone-300 bg-white px-2 py-3 text-xs font-semibold text-slate-800 hover:bg-sandbrand-50">Conference Brochure</button>
               <button type="button" data-pdf-kind="programme" class="rounded-xl border border-stone-300 bg-white px-2 py-3 text-xs font-semibold text-slate-800 hover:bg-sandbrand-50">Scientific Programme</button>
@@ -696,12 +699,7 @@
               <button type="button" data-pdf-kind="places" class="rounded-xl border border-stone-300 bg-white px-2 py-3 text-xs font-semibold text-slate-800 hover:bg-sandbrand-50">Places of Interest</button>
             </nav>
             <div id="passDetailsGrid" class="bg-ivory border border-stone-200 rounded-xl p-4 sm:p-5 text-sm space-y-3"></div>
-            <div id="confirmedProofPreview" class="hidden rounded-xl border border-stone-200 bg-white p-4 no-print">
-              <p class="text-sm font-semibold text-slate-900 mb-2">Payment screenshot submitted</p>
-              <img id="confirmedProofImage" alt="Submitted bank transfer screenshot" class="max-h-80 max-w-full rounded-lg object-contain" />
-            </div>
-
-            <div id="additionalProofsPreview" class="hidden rounded-xl border border-stone-200 bg-white p-4 no-print"></div>
+            <p id="postRegistrationNote" class="rounded-xl border border-sandbrand-200 bg-sandbrand-50 p-4 text-sm text-slate-800 no-print">To add accompanying persons, add Friday stay, or update your details later, use <strong>Registrant Login</strong>.</p>
 
             <!-- Post-Login Room-Sharing Partner Preference -->
             <div id="passLoginInfo" class="rounded-xl bg-stone-50 border p-4 text-sm"><strong>Your registrant login</strong><p>Username: your registered email address. Password: your registered mobile number.</p><code id="passAccessCode" class="hidden"></code></div>
@@ -784,6 +782,32 @@
               </div>
               <p id="accompSaveStatus" role="status" aria-live="polite" class="hidden rounded-lg border p-3 text-sm"></p>
               <button id="saveAccompBtn" type="button" class="rounded-xl bg-sandbrand-700 px-4 py-2.5 text-sm font-semibold text-white disabled:bg-stone-400 disabled:cursor-wait">Save accompanying people</button>
+            </div>
+            <div id="stayAddPanel" class="hidden rounded-xl border border-sandbrand-200 bg-white p-5 space-y-4 no-print">
+              <div><h4 class="text-lg font-serif font-bold">Add stay dates</h4><p class="text-sm text-slate-600">Saturday night is included with registration. Add Friday, 8 January 2027, here. Booked nights cannot be removed online.</p></div>
+              <p id="currentStayText" class="text-sm font-semibold"></p>
+              <label for="newStayChoice" class="block text-sm font-semibold">Choose additional stay</label>
+              <select id="newStayChoice" class="w-full rounded-xl border border-stone-300 p-3"></select>
+              <div class="rounded-xl border border-sandbrand-200 bg-sandbrand-50 p-4"><p class="text-xs font-semibold uppercase">Additional amount to pay</p><p id="stayTotalAmount" class="text-2xl font-serif font-bold">₹0</p><p id="stayFeeExplanation" class="text-xs text-slate-600"></p></div>
+              <div id="stayPaymentPanel" class="hidden rounded-xl border border-stone-200 bg-stone-50 p-4 space-y-3">
+                <p class="text-sm font-semibold">Pay the additional amount, then upload the transfer screenshot.</p>
+                <div class="flex flex-wrap items-center justify-between gap-2"><span>Account number: <strong id="stayBankAccount">926020051905984</strong></span><button type="button" data-copy-bank="stayBankAccount" class="rounded-lg border px-3 py-1.5 text-xs font-semibold">Copy account number</button></div>
+                <div class="flex flex-wrap items-center justify-between gap-2"><span>IFSC: <strong id="stayBankIfsc">UTIB0000051</strong></span><button type="button" data-copy-bank="stayBankIfsc" class="rounded-lg border px-3 py-1.5 text-xs font-semibold">Copy IFSC</button></div>
+                <label for="stayProofFile" class="block text-sm font-semibold">Additional payment screenshot <span class="text-rose-600">*</span></label>
+                <input id="stayProofFile" type="file" accept="image/jpeg,image/png,image/webp" class="block w-full text-sm">
+                <p class="text-xs text-slate-600">JPG, PNG or WebP, up to 1.5 MB.</p>
+                <img id="stayProofPreview" alt="Additional stay payment screenshot preview" class="hidden max-h-72 max-w-full rounded-lg border object-contain">
+              </div>
+              <p id="staySaveStatus" role="status" aria-live="polite" class="hidden rounded-lg border p-3 text-sm"></p>
+              <button id="saveStayBtn" type="button" class="rounded-xl bg-sandbrand-700 px-4 py-2.5 text-sm font-semibold text-white disabled:bg-stone-400">Save added stay</button>
+            </div>
+            <div id="detailsEditPanel" class="hidden rounded-xl border border-sandbrand-200 bg-white p-5 space-y-3 no-print">
+              <h4 class="text-lg font-serif font-bold">Edit registration details</h4>
+              <p class="text-sm text-slate-600">Update your name, institution, designation, location, and accompanying persons' names. To remove a person or stay, email the organisers.</p>
+              <div id="detailsEditFields" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+              <div id="detailsAccompanyingFields" class="space-y-2"></div>
+              <p id="detailsSaveStatus" role="status" aria-live="polite" class="hidden rounded-lg border p-3 text-sm"></p>
+              <button id="saveDetailsBtn" type="button" class="rounded-xl bg-sandbrand-700 px-4 py-2.5 text-sm font-semibold text-white disabled:bg-stone-400">Save details</button>
             </div>
             <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-stone-200 no-print">
               <div class="flex flex-wrap gap-2">
@@ -1164,6 +1188,7 @@
       function saveRecordToRegistry(record) { /* Central registry is authoritative. */ }
       let delegateAccessCode = '';
       let roomStatus = null;
+      let registrationUpdatesReady = false;
       let selectedProofPreviewUrl = '';
       let selectedProofRegistrationId = '';
       async function roomRequest(action, partnerId) {
@@ -1454,6 +1479,11 @@
         state.mode = 'login';
         activeLoginPanel = 'pass';
         el('delegateAccountNav').classList.remove('hidden');
+        registrationUpdatesReady=false;
+        el('accountStayBtn').classList.add('hidden');
+        el('accountDetailsBtn').classList.add('hidden');
+        el('removalEmailLink').classList.remove('hidden');
+        el('removalEmailLink').href='mailto:keralaaroi@gmail.com?subject='+encodeURIComponent('AROICON 2027 removal or refund request — '+record.regId);
         el('loginDocumentNav').classList.remove('hidden');
         state.regId = record.regId;
         state.category = record.category;
@@ -1484,6 +1514,11 @@
 
         renderPassCard(record.payment?.status === 'PAID' ? 'Registration confirmed · Payment received' : record.payment?.status === 'PROOF_SUBMITTED' ? 'Registration received · Payment screenshot submitted' : 'Registration received · Payment pending verification');
         setLoginPanel('pass');
+        fetch('/api/registration-features',{cache:'no-store'}).then(r=>r.json()).then(data=>{
+          registrationUpdatesReady=Boolean(data.ready&&Number(data.version)>=3);
+          el('accountStayBtn').classList.toggle('hidden',!registrationUpdatesReady||state.accommodation==='fri_and_sat');
+          el('accountDetailsBtn').classList.toggle('hidden',!registrationUpdatesReady);
+        }).catch(()=>{});
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
 
@@ -1492,18 +1527,10 @@
         const t = state.tailoredData;
         el('passBannerLabel').textContent = bannerLabel;
         el('passName').textContent = `${b.salutation || ''} ${b.fullName || ''}`.trim();
-        el('passMeta').textContent = `${FEES[state.category].label} · ${TIER_LABELS[state.tier]} · ${formatINR(getTotalFee())}`;
+        el('passMeta').textContent = `${FEES[state.category].label} · ${TIER_LABELS[state.tier]} · ${formatINR(state.mode==='login' ? state.totalFee : getTotalFee())}`;
         el('passId').textContent = state.regId;
         el('passDetailsGrid').innerHTML = renderReviewHTML();
-        const extraProofs=(state.amendments||[]).filter(a=>a.proofViewUrl);
-        el('additionalProofsPreview').classList.toggle('hidden', !extraProofs.length || (state.mode==='login' && activeLoginPanel!=='pass'));
-        el('additionalProofsPreview').innerHTML=extraProofs.map((a,i)=>`<p class="text-sm font-semibold mb-2">Additional accompanying payment ${i+1}</p><a href="${escapeAttr(a.proofViewUrl)}" target="_blank" rel="noopener"><img src="${escapeAttr(a.proofViewUrl)}" alt="Additional payment screenshot" class="max-h-72 max-w-full rounded-lg object-contain mb-3"></a>`).join('');
-        const proofSource = state.tailoredData?.paymentProofViewUrl ||
-          (selectedProofRegistrationId === state.regId ? selectedProofPreviewUrl : '');
-        const showProof = state.payment?.status === 'PROOF_SUBMITTED' && Boolean(proofSource) && (state.mode!=='login' || activeLoginPanel==='pass');
-        el('confirmedProofPreview').classList.toggle('hidden', !showProof);
-        if (showProof) el('confirmedProofImage').src = proofSource;
-        else el('confirmedProofImage').removeAttribute('src');
+        el('postRegistrationNote').classList.toggle('hidden', state.mode === 'login');
 
         el('passAccessCode').textContent = delegateAccessCode;
         renderRoommatePreferenceCard();
@@ -1542,19 +1569,45 @@
         el('accompTotalAmount').textContent = formatINR(amount);
         el('accompPaymentPanel').classList.toggle('hidden', amount === 0);
       }
+      function registeredAccompanyingNames() {
+        const originalCount=Math.max(0,(Number(state.accompAbove10)||0)-(state.amendments||[]).reduce((n,a)=>n+(Number(a.addAbove)||0),0));
+        const original=Array.from({length:originalCount},(_,i)=>state.tailoredData?.[i?'accompanyingName'+(i+1):'accompanyingName']||'');
+        return [...original,...(state.amendments||[]).flatMap(a=>Array.from({length:Number(a.addAbove)||0},(_,i)=>a.names?.[i]||''))];
+      }
+      function stayAdditionFee() {
+        if(el('newStayChoice').value!=='fri_and_sat')return 0;
+        return getFridayRate()+1750*(Number(state.accompAbove10)||0);
+      }
+      function renderStayPanel() {
+        const current=state.accommodation;
+        el('currentStayText').textContent='Current booking: '+({none:'No hotel accommodation',sat_only:'Saturday night only',fri_and_sat:'Friday and Saturday nights'}[current]||current);
+        el('newStayChoice').innerHTML=current==='none'?'<option value="sat_only">Add Saturday night (included)</option><option value="fri_and_sat">Add Friday and Saturday nights</option>':'<option value="fri_and_sat">Add Friday night</option>';
+        updateStayFee();
+      }
+      function updateStayFee() {
+        const amount=stayAdditionFee();
+        el('stayTotalAmount').textContent=formatINR(amount);
+        el('stayFeeExplanation').textContent=amount?'Friday night: '+formatINR(getFridayRate())+' for you'+((Number(state.accompAbove10)||0)?' + '+(Number(state.accompAbove10)||0)+' accompanying people × ₹1,750':'')+'.':'Saturday night is included with registration.';
+        el('stayPaymentPanel').classList.toggle('hidden',amount===0);
+      }
+      function renderDetailsPanel() {
+        const labels={fullName:'Full name',college:'College / hospital',collegeRole:'Designation',state:'State',district:'District'};
+        el('detailsEditFields').innerHTML=Object.entries(labels).map(([key,label])=>'<div><label for="details_'+key+'" class="block text-xs font-semibold mb-1">'+label+'</label><input id="details_'+key+'" type="text" maxlength="200" value="'+escapeAttr(state.basicData?.[key]||'')+'" class="w-full rounded-xl border border-stone-300 p-2"></div>').join('');
+        el('detailsAccompanyingFields').innerHTML=registeredAccompanyingNames().map((name,i)=>'<div><label for="detailsAccomp'+i+'" class="block text-xs font-semibold mb-1">Accompanying person '+(i+1)+' name</label><input id="detailsAccomp'+i+'" type="text" maxlength="200" value="'+escapeAttr(name)+'" class="w-full rounded-xl border border-stone-300 p-2"></div>').join('');
+      }
       function setLoginPanel(panel) {
         el('accountAccompBtn').disabled=!roomStatus?.canAddAccompanying;
         activeLoginPanel=panel;
         el('passDetailsGrid').classList.toggle('hidden',panel!=='pass');
         el('passLoginInfo').classList.toggle('hidden',panel!=='pass');
-        const proofSource=state.tailoredData?.paymentProofViewUrl||'';
-        el('confirmedProofPreview').classList.toggle('hidden',panel!=='pass'||state.payment?.status!=='PROOF_SUBMITTED'||!proofSource);
-        el('additionalProofsPreview').classList.toggle('hidden',panel!=='pass'||!(state.amendments||[]).some(a=>a.proofViewUrl));
+        el('postRegistrationNote').classList.toggle('hidden', state.mode === 'login' || panel !== 'pass');
         el('accompanyingAddPanel').classList.toggle('hidden',panel!=='accompanying');
+        el('stayAddPanel').classList.toggle('hidden',panel!=='stay');
+        el('detailsEditPanel').classList.toggle('hidden',panel!=='details');
         el('roomPanelNoStay').classList.toggle('hidden',panel!=='room'||state.accommodation!=='none');
         el('roommatePreferenceCard').classList.add('hidden');
         el('roomAssignmentCard').classList.toggle('hidden',panel!=='room'||state.accommodation==='none');
-        for(const [name,id] of [['pass','accountPassBtn'],['room','accountRoomBtn'],['accompanying','accountAccompBtn']]){
+        for(const [name,id] of [['pass','accountPassBtn'],['room','accountRoomBtn'],['accompanying','accountAccompBtn'],['stay','accountStayBtn'],['details','accountDetailsBtn']]){
           const active=name===panel,button=el(id);
           button.classList.toggle('bg-sandbrand-700',active);
           button.classList.toggle('text-white',active);
@@ -1564,6 +1617,8 @@
         }
         if(panel==='room'&&state.accommodation!=='none')refreshRooms();
         if(panel==='accompanying')renderAccompanyingPanel();
+        if(panel==='stay')renderStayPanel();
+        if(panel==='details')renderDetailsPanel();
       }
 
       let pendingRoommateId = null;
@@ -1971,7 +2026,7 @@
         const b = state.basicData;
         const t = state.tailoredData;
         const baseFee = FEES[state.category][state.tier];
-        const fee = getTotalFee();
+        const fee = state.mode==='login' ? Number(state.totalFee)||0 : getTotalFee();
         const rows = [
           ['Attendee', `${b.salutation || ''} ${b.fullName || ''} (${b.age || ''} yrs, ${b.sex || ''})`.trim()],
           ['Email / Phone', `${b.email || ''} · ${b.phone || ''}`],
@@ -2007,7 +2062,7 @@
         if(state.mode==='login' && (state.amendments||[]).length){
           const additions=state.amendments.reduce((sum,a)=>sum+(Number(a.fee)||0),0);
           rows.push(['Original booking amount',formatINR((Number(state.totalFee)||0)-additions)]);
-          state.amendments.forEach((a,i)=>rows.push(['Additional accompanying people '+(i+1),formatINR(a.fee)]));
+          state.amendments.forEach((a,i)=>rows.push([a.type==='stay'?'Added stay '+(i+1):'Additional accompanying people '+(i+1),formatINR(a.fee)]));
         } else {
         if (state.hasAccompanying || state.accommodation === 'fri_and_sat') {
           rows.push(['Registration Fee', formatINR(baseFee)]);
@@ -2107,6 +2162,52 @@
       el('accountPassBtn').addEventListener('click',()=>setLoginPanel('pass'));
       el('accountRoomBtn').addEventListener('click',()=>setLoginPanel('room'));
       el('accountAccompBtn').addEventListener('click',()=>setLoginPanel('accompanying'));
+      el('accountStayBtn').addEventListener('click',()=>setLoginPanel('stay'));
+      el('accountDetailsBtn').addEventListener('click',()=>setLoginPanel('details'));
+      el('newStayChoice').addEventListener('change',()=>{pendingStayAmendmentId='';updateStayFee();});
+      let pendingStayAmendmentId='';
+      let stayProofPreviewUrl='';
+      el('stayProofFile').addEventListener('change',()=>{
+        pendingStayAmendmentId='';
+        if(stayProofPreviewUrl)URL.revokeObjectURL(stayProofPreviewUrl);
+        const file=el('stayProofFile').files?.[0];
+        stayProofPreviewUrl=file?URL.createObjectURL(file):'';
+        el('stayProofPreview').classList.toggle('hidden',!file);
+        if(file)el('stayProofPreview').src=stayProofPreviewUrl;
+        else el('stayProofPreview').removeAttribute('src');
+      });
+      el('saveStayBtn').addEventListener('click',async()=>{
+        const button=el('saveStayBtn'),status=el('staySaveStatus'),fee=stayAdditionFee();
+        const file=el('stayProofFile').files?.[0];
+        status.classList.remove('hidden');
+        if(fee>0&&(!file||!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>1500000)){status.textContent='Upload a JPG, PNG or WebP payment screenshot, up to 1.5 MB.';return;}
+        if(!pendingStayAmendmentId)pendingStayAmendmentId=crypto.randomUUID();
+        button.disabled=true;button.textContent='Saving stay…';status.textContent='Saving your added stay…';
+        try{
+          const proof=fee>0?await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve({mime:file.type,base64:String(reader.result).split(',')[1]});reader.onerror=()=>reject(new Error('Could not read the screenshot.'));reader.readAsDataURL(file);}):null;
+          const response=await fetch('/api/update-registration',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'addStay',regId:state.regId,accessCode:delegateAccessCode,amendmentId:pendingStayAmendmentId,expectedAccommodation:state.accommodation,target:el('newStayChoice').value,proof})});
+          const result=await response.json();if(!response.ok||!result.ok)throw new Error(result.error||'Could not save the stay.');
+          Object.assign(state,result.record);state.mode='login';pendingStayAmendmentId='';
+          el('stayProofFile').value='';if(stayProofPreviewUrl)URL.revokeObjectURL(stayProofPreviewUrl);stayProofPreviewUrl='';el('stayProofPreview').classList.add('hidden');
+          el('accountStayBtn').classList.toggle('hidden',state.accommodation==='fri_and_sat');
+          renderPassCard('Registration updated · Stay added');setLoginPanel('pass');showToast('Stay added. Your pass is updated.');
+        }catch(error){status.textContent=error.message||'Could not save the stay. Please retry.';}
+        finally{button.disabled=false;button.textContent='Save added stay';}
+      });
+      el('saveDetailsBtn').addEventListener('click',async()=>{
+        const button=el('saveDetailsBtn'),status=el('detailsSaveStatus');
+        const fields=Object.fromEntries(['fullName','college','collegeRole','state','district'].map(key=>[key,el('details_'+key).value.trim()]));
+        fields.accompanyingNames=[...el('detailsAccompanyingFields').querySelectorAll('input')].map(input=>input.value.trim());
+        status.classList.remove('hidden');
+        if(!fields.fullName||!fields.college||fields.accompanyingNames.some(x=>!x)){status.textContent='Enter your name, institution, and each accompanying person’s name.';return;}
+        button.disabled=true;button.textContent='Saving details…';status.textContent='Saving your details…';
+        try{
+          const response=await fetch('/api/update-registration',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'updateDetails',regId:state.regId,accessCode:delegateAccessCode,fields})});
+          const result=await response.json();if(!response.ok||!result.ok)throw new Error(result.error||'Could not save details.');
+          Object.assign(state,result.record);state.mode='login';renderPassCard('Registration details updated');setLoginPanel('pass');showToast('Registration details saved.');
+        }catch(error){status.textContent=error.message||'Could not save details. Please retry.';}
+        finally{button.disabled=false;button.textContent='Save details';}
+      });
 
       el('loginForm').addEventListener('submit', async (e) => {
         e.preventDefault();
