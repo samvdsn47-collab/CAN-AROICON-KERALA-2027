@@ -1948,8 +1948,11 @@
         if (!ready) { ticketStatus('The ticket picture could not be made. Use Download ticket (PDF) instead.'); return; }
         const file = new File([ready.png], 'AROICON-2027-pass-' + state.regId + '.png', { type: 'image/png' });
         const isApple = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-        if (isApple && navigator.canShare && navigator.canShare({ files: [file] })) {
-          try { await navigator.share({ files: [file], title: 'AROICON 2027 pass' }); ticketStatus('Choose "Save Image" to keep the pass in Photos.'); return; }
+        const isAndroid = /Android/i.test(navigator.userAgent);
+        // Phones get the share sheet: iPhone shows "Save Image"; Android shows Photos / Gallery.
+        if ((isApple || isAndroid) && navigator.canShare && navigator.canShare({ files: [file] })) {
+          ticketStatus(isApple ? 'Choose "Save Image" to keep the pass in Photos.' : 'Choose Photos or Gallery to keep the pass.');
+          try { await navigator.share({ files: [file], title: 'AROICON 2027 pass' }); return; }
           catch (error) { if (error && error.name === 'AbortError') return; }
         }
         const a = document.createElement('a'); a.href = URL.createObjectURL(ready.png); a.download = file.name;
