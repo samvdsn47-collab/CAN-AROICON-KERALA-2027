@@ -58,6 +58,8 @@
       .no-print { display: none !important; }
       body { background: #ffffff !important; }
     }
+    /* Phone-only total bar during registration; the summary sidebar is visible on large screens. */
+    @media (min-width: 1024px) { #mobileTotalBar { display: none !important; } }
     /* "51 years of AROI" badge, same lettering as the brochure cover (Cormorant Garamond 600, gold). */
     .aroi51 { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 600; line-height: 1; }
     .aroi51-num { font-size: 33px; line-height: .8; }
@@ -101,6 +103,20 @@
         </div>
       </div>
       <div class="relative min-h-0 flex-1 bg-[#e9e4d8]"><p id="popupLoading" class="absolute inset-0 flex items-center justify-center text-sm font-semibold text-sandbrand-800">Loading…</p><iframe id="popupFrame" title="Conference information" class="h-full w-full border-0" loading="lazy"></iframe></div>
+    </div>
+  </div>
+
+  <!-- Phone: total amount kept in view at the bottom of the screen during registration -->
+  <div id="mobileTotalBar" class="hidden fixed inset-x-0 bottom-0 z-40 no-print border-t border-sandbrand-200 bg-white/95 backdrop-blur px-4 pt-2.5 shadow-[0_-4px_16px_rgba(0,0,0,0.08)]" style="padding-bottom: calc(10px + env(safe-area-inset-bottom));" aria-live="polite">
+    <div class="mx-auto flex max-w-3xl items-center justify-between gap-3">
+      <div class="min-w-0">
+        <p class="text-[11px] font-semibold uppercase tracking-wide text-sandbrand-800">Total amount</p>
+        <p id="mobileTotalMeta" class="truncate text-xs text-slate-600"></p>
+      </div>
+      <div class="flex shrink-0 items-center gap-3">
+        <span id="mobileTotalAmount" class="text-xl font-serif font-bold text-sandbrand-700">—</span>
+        <button id="mobileTotalDetails" type="button" class="rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-stone-50">Details</button>
+      </div>
     </div>
   </div>
 
@@ -1847,6 +1863,29 @@
           el('sumExtraNote').textContent = 'Includes scientific sessions, delegate kit, lunch & banquet, and 9 Jan (Sat) accommodation.';
         }
       }
+
+      // Phone total bar: mirrors the sidebar total while a registration step is on screen.
+      function syncMobileTotalBar() {
+        const bar = el('mobileTotalBar');
+        if (!bar) return;
+        const visible = (node) => node && !node.classList.contains('hidden');
+        const show = visible(el('workspaceGrid')) && visible(el('sidebarCol')) &&
+          [1, 2, 3, 4, 5].some(n => visible(el('step' + n + 'View')));
+        bar.classList.toggle('hidden', !show);
+        document.body.style.paddingBottom = show && window.innerWidth < 1024 ? '84px' : '';
+        if (!show) return;
+        const total = el('sumTotal').textContent.trim();
+        el('mobileTotalAmount').textContent = total;
+        el('mobileTotalMeta').textContent = total === '—' ? 'Choose your designation to see the fee'
+          : [el('sumCategory').textContent, el('sumAccom').textContent].map(s => s.trim()).filter(s => s && s !== '—').join(' · ');
+      }
+      el('mobileTotalDetails').addEventListener('click', () => el('sidebarCol').scrollIntoView({ behavior: 'smooth', block: 'start' }));
+      new MutationObserver(syncMobileTotalBar).observe(el('workspaceGrid'), { attributes: true, attributeFilter: ['class'] });
+      new MutationObserver(syncMobileTotalBar).observe(el('sidebarCol'), { attributes: true, attributeFilter: ['class'] });
+      new MutationObserver(syncMobileTotalBar).observe(el('sumTotal'), { childList: true, characterData: true, subtree: true });
+      [1, 2, 3, 4, 5].forEach(n => new MutationObserver(syncMobileTotalBar).observe(el('step' + n + 'View'), { attributes: true, attributeFilter: ['class'] }));
+      window.addEventListener('resize', syncMobileTotalBar);
+      syncMobileTotalBar();
 
       function setStepper(step) {
         state.step = step;

@@ -17,7 +17,7 @@ html,body{margin:0;background:#e9e4d8}
 .wrap{display:flex;flex-direction:column;align-items:center;gap:14px;padding:14px 0 24px}
 .pg{width:210mm;height:297mm;overflow:hidden;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.18);zoom:var(--z,1)}
 .B0{margin:0}
-</style></head><body><div class="wrap">
+@media (max-width:700px){html{-webkit-text-size-adjust:100%}.wrap{padding:8px 0 20px;gap:10px}.pg:not(.pgfix){width:calc(100% - 12px)!important;height:auto!important;zoom:1!important;border-radius:10px}}</style></head><body><div class="wrap">
 <div class="pg"><template shadowrootmode="open"><style>
 
 
@@ -166,13 +166,44 @@ a.pl{text-decoration:none;color:inherit}
 .qrc .tx2{font-size:6.6pt;line-height:1.25;color:#4d6468;max-width:36mm}
 .qrc b{display:block;color:#0c6670;font-size:7.2pt}
 .mapnote{position:absolute;left:10.5mm;right:10.5mm;bottom:12.5mm;font-size:7.4pt;color:#6d6252;text-align:center}
-</style><div class="H0"><div class="B0"><section class="page">
+@media (max-width:700px){
+section{width:auto!important;height:auto!important;min-height:0!important;padding:18px 15px 16px!important;overflow:hidden}
+section *{max-width:100%;box-sizing:border-box}
+section [class]{position:relative!important;width:auto!important;height:auto!important;min-height:0!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;transform:none!important;grid-template-columns:1fr!important;grid-column:auto!important;grid-row:auto!important}
+section img{height:auto!important;max-height:200px;width:100%!important;object-fit:cover}
+section h1{font-size:26px!important;line-height:1.15!important}
+section table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
+section td{white-space:nowrap}
+section footer{position:static!important;margin-top:14px!important;font-size:11px}
+section .ph{width:96px!important;height:96px!important;margin:0 auto 8px!important}
+section .ph img{width:100%!important;height:100%!important;max-height:none!important}
+section .talk .n{width:18px!important;height:18px!important}
+section .r{width:118px!important;flex:none}
+section .tl{padding-left:0!important}
+section .tl:before,section .it .dot,section .ar{display:none!important}
+section .it .tm{text-align:left!important;margin:0 0 4px!important}
+section .dayband{flex-wrap:wrap!important}
+section .dayband i{margin-left:0!important;flex-basis:100%}
+section .row,section .two,section .sigs{display:grid!important;grid-template-columns:1fr 1fr!important;gap:10px!important}
+section .row .card{flex:initial!important}
+section .hero h1{padding-left:0!important;text-align:left!important}
+section .hero{margin:0 0 10px!important;height:auto!important;padding:calc(36.2% + 12px) 0 2px!important;background-size:100% auto!important;background-position:top center!important;background-color:#fffdf8!important;border-radius:6px;align-items:flex-start!important;text-align:left!important}
+section .hero .sub1{margin-top:4px!important}
+section .g3{gap:10px!important}
+section .pl{flex-direction:row-reverse!important;align-items:stretch!important}
+section .pl .ph2{width:104px!important;height:auto!important;min-height:92px!important;flex:none!important}
+section .pl .tx{flex:1 1 auto!important;padding:10px 12px!important;justify-content:center}
+section .pl h3{font-size:16px!important}
+section .pl .km{font-size:11px!important}
+section .pl p{font-size:13px!important}
+section .pl .tag{font-size:10px!important;padding:2px 6px!important}
+}</style><div class="H0"><div class="B0"><section class="page">
 <div class="hero" style="background-image:url(assets/img/hero_city.jpg)">
 <h1>Around Kozhikode</h1>
 <div class="sub1" style="line-height:1.5">In the city · walking distance<br/>or a short ride</div>
 </div>
 <div class="g3 g4"><a class="pl" href="https://www.google.com/maps/place/Sarovaram+Biopark/data=!4m2!3m1!1s0x3ba6594d1f3f32df:0x6e70ffe8b620e3e6"><div class="ph2" style="background-image:url(assets/img/sarovaram.jpg)"></div><div class="tx"><h3>Sarovaram Bio Park</h3><div class="km">Opposite the venue</div><p>Mangrove boardwalks by the canal.</p><div class="tag">Best: Morning</div></div></a><a class="pl" href="https://www.google.com/maps/place/Kozhikode+Beach/data=!4m2!3m1!1s0x3ba6592f11eb8511:0xf103dcf3408d910e"><div class="ph2" style="background-image:url(assets/img/beach.jpg)"></div><div class="tx"><h3>Kozhikode Beach</h3><div class="km">In the city</div><p>Sunsets, pier ruins and street snacks.</p><div class="tag">Best: Evening</div></div></a><a class="pl" href="https://www.google.com/maps/place/Mananchira+Square/data=!4m2!3m1!1s0x3ba659a799de4c57:0x364431f5ae04da8c"><div class="ph2" style="background-image:url(assets/img/mananchira.jpg)"></div><div class="tx"><h3>Mananchira Square</h3><div class="km">In the city</div><p>Green square around the old tank.</p><div class="tag">Best: Evening</div></div></a><a class="pl" href="https://www.google.com/maps/place/Mittayi+Theruvu/data=!4m2!3m1!1s0x3ba659000171ef6d:0xdb89f9ffd812a79b"><div class="ph2" style="background-image:url(assets/img/smstreet.jpg)"></div><div class="tx"><h3>SM Street</h3><div class="km">In the city</div><p>Halwa, chips and shopping.</p><div class="tag">Best: Evening</div></div></a><a class="pl" href="https://www.google.com/maps/place/Mishkal+Mosque/data=!4m2!3m1!1s0x3ba659163f0e1fbb:0xfec5fdfa19462a9a"><div class="ph2" style="background-image:url(assets/img/mishkal.jpg)"></div><div class="tx"><h3>Kuttichira and Mishkal Mosque</h3><div class="km">In the city</div><p>Old quarter and timber mosque. Dress modestly.</p><div class="tag">Best: Morning</div></div></a><a class="pl" href="https://www.google.com/maps/place/Tali+Maha+Shiva+Kshetram/data=!4m2!3m1!1s0x3ba65941d72de8df:0x6390e4e6ab306f85"><div class="ph2" style="background-image:url(assets/img/tali.jpg)"></div><div class="tx"><h3>Tali Temple</h3><div class="km">In the city</div><p>Zamorin-era Shiva temple. Dress code inside.</p><div class="tag">Best: Early morning</div></div></a><a class="pl" href="https://www.google.com/maps/place/CSI+Cathedral+Calicut/data=!4m2!3m1!1s0x3ba659b154f10ee7:0x64dad82a0bfdfd3d"><div class="ph2" style="background-image:url(assets/img/csi.jpg)"></div><div class="tx"><h3>CSI Cathedral</h3><div class="km">In the city</div><p>Landmark church in the town centre.</p><div class="tag">Best: Morning</div></div></a><a class="pl" href="https://www.google.com/maps/place/Pazhassi+Raja+Archaeological+Museum/data=!4m2!3m1!1s0x3ba65eea21e399c3:0xfdfbf79956ef1d85"><div class="ph2" style="background-image:url(assets/img/museum.jpg)"></div><div class="tx"><h3>Pazhassiraja Museum</h3><div class="km">East Hill</div><p>Archaeology, coins and murals.</p><div class="tag">Best: Daytime</div></div></a><a class="pl" href="https://www.google.com/maps/place/HiLITE+Mall/data=!4m2!3m1!1s0x3ba65bbe359ced81:0xc17c381f72b87e02"><div class="ph2" style="background-image:url(assets/img/hilite.jpg)"></div><div class="tx"><h3>HiLITE Mall</h3><div class="km">Palazhi</div><p>Shops, food court and cinema.</p><div class="tag">Best: Evening</div></div></a><a class="pl" href="https://www.google.com/maps/place/Gudhaam+Antiques+%26+Art+Cafe/data=!4m2!3m1!1s0x3ba65986023109b9:0x72ff2c5fa2e7a845"><div class="ph2" style="background-image:url(assets/img/gudham.jpg)"></div><div class="tx"><h3>Gujarati Street and Gudham Café</h3><div class="km">Near the beach</div><p>Old warehouse street; café in a godown.</p><div class="tag">Best: Afternoon</div></div></a><a class="pl" href="https://www.google.com/maps/place/Kerala+Lalithakala+Academy+Art+Gallery/data=!4m2!3m1!1s0x3ba65939422f5687:0x9c2056ae37f06611"><div class="ph2" style="background-image:url(assets/img/lalitha.jpg)"></div><div class="tx"><h3>Lalithakala Akademi Art Gallery</h3><div class="km">In the city</div><p>Changing art exhibitions.</p><div class="tag">Best: Daytime</div></div></a><a class="pl" href="https://www.google.com/maps/place/Regional+Science+Centre+And+Planetarium+Calicut/data=!4m2!3m1!1s0x3ba6594984a66edf:0x64e21ef611940bc0"><div class="ph2" style="background-image:url(assets/img/planetarium.jpg)"></div><div class="tx"><h3>Science Centre and Planetarium</h3><div class="km">In the city</div><p>Science galleries and sky shows.</p><div class="tag">Best: Afternoon</div></div></a></div>
-<footer><span>AROI Kerala Chapter</span><span class="maphint">Tap any place to open it in Google Maps</span><span>Page 10</span></footer>
+<footer><span>AROI Kerala Chapter</span><span class="maphint">Tap any place to open it in Google Maps</span></footer>
 </section></div></div></template></div>
 <div class="pg"><template shadowrootmode="open"><style>
 
@@ -258,10 +289,27 @@ td.t{color:#4d6468;text-align:right;white-space:nowrap;font-variant-numeric:tabu
 .lb{position:absolute;background:#fcfaf5;display:flex;flex-direction:column;justify-content:center;padding-left:2.4mm;z-index:3;pointer-events:none;box-sizing:border-box}
 .lb b{font-family:Outfit,sans-serif;font-weight:700;font-size:14.6pt;line-height:1.1;color:#0b5a5c;white-space:nowrap}
 .lb span{font-family:Outfit,sans-serif;font-size:9.6pt;color:#4d5b5c;margin-top:.9mm;white-space:nowrap}
-.lb span i{font-style:normal;font-weight:700;color:#8b6206}</style><div class="H0"><div class="B0"><section class="dt"><div class="th"><h1>Day trips</h1><div class="bar"></div><div class="s">Coast, river and hills from the venue</div></div><a target="_blank" rel="noopener" href="https://www.google.com/maps/place/Kakkayam+Dam/data=!4m2!3m1!1s0x3ba670237eec692f:0xae6923f3eb71ad6f" style="position:absolute;left:10.4mm;top:25.9mm;width:78.2mm;height:53.3mm;display:block"></a><a target="_blank" rel="noopener" href="https://www.google.com/maps/place/Lakkidi+View+Point/data=!4m2!3m1!1s0x3ba66db777ba4b3f:0xa26eb557eb6ed41a" style="position:absolute;left:121.0mm;top:25.9mm;width:78.6mm;height:53.3mm;display:block"></a><a target="_blank" rel="noopener" href="https://www.google.com/maps/place/Kariyathumpara/data=!4m2!3m1!1s0x3ba6651b9e80789b:0x8afd0f934edf5fd1" style="position:absolute;left:9.6mm;top:86.0mm;width:72.1mm;height:48.6mm;display:block"></a><a target="_blank" rel="noopener" href="https://www.google.com/maps/place/Thamarassery+Churam/data=!4m2!3m1!1s0x3ba66c4c7455ba79:0xe22fc2e2882e0689" style="position:absolute;left:105.9mm;top:110.9mm;width:66.3mm;height:45.4mm;display:block"></a><a target="_blank" rel="noopener" href="https://www.google.com/maps/place/Kappad+Beach/data=!4m2!3m1!1s0x3ba6603cce555555:0x1b9c250e6688c21" style="position:absolute;left:10.4mm;top:140.5mm;width:66.3mm;height:48.2mm;display:block"></a><a target="_blank" rel="noopener" href="https://www.google.com/maps/place/Thusharagiri+Waterfalls/data=!4m2!3m1!1s0x3ba66c90fe6e5007:0xa6471f1078aed465" style="position:absolute;left:136.9mm;top:163.6mm;width:63.7mm;height:50.0mm;display:block"></a><a target="_blank" rel="noopener" href="https://www.google.com/maps/place/Beypore+Beach/data=!4m2!3m1!1s0x3ba657682dc1d19d:0xe32e8ec12d917adf" style="position:absolute;left:9.6mm;top:235.5mm;width:68.5mm;height:51.2mm;display:block"></a><a target="_blank" rel="noopener" href="https://www.google.com/maps/place/Kadalundi+Bird+Sanctuary/data=!4m2!3m1!1s0x3ba65142faf2fb4b:0x7ce624d515e8531d" style="position:absolute;left:116.4mm;top:233.9mm;width:83.8mm;height:52.7mm;display:block"></a><a target="_blank" rel="noopener" href="https://www.google.com/maps/place/KPM+Tripenta+Hotel/data=!4m2!3m1!1s0x3ba659f860e349d3:0xada70f570af9dcae" style="position:absolute;left:60.5mm;top:211mm;width:60mm;height:15.5mm;display:block"></a><style>.lb{position:absolute;background:#fcfaf5;display:flex;flex-direction:column;justify-content:center;padding-left:2.4mm;z-index:3;pointer-events:none;box-sizing:border-box}
+.lb span i{font-style:normal;font-weight:700;color:#8b6206}.mlist{display:none}
+@media (max-width:700px){
+.dt{width:auto!important;height:auto!important;background:#fffdf8!important;padding:18px 15px 16px!important}
+.dt>a,.dt .lb{display:none!important}
+.dt .th{position:relative!important;left:auto!important;top:auto!important;flex-wrap:wrap;gap:4px 10px!important}
+.dt .th h1{font-size:26px!important}
+.dt .th .bar{display:none}
+.dt .th .s{font-size:11px!important;letter-spacing:.14em!important;flex-basis:100%}
+.mlist{display:grid;gap:10px;margin-top:14px;font-family:Outfit,sans-serif}
+.mcard{display:flex;align-items:stretch;background:#fbf6ea;border:1px solid #e5d8c1;border-radius:6px;overflow:hidden;text-decoration:none;color:#173036}
+.mtx{flex:1;padding:10px 12px;display:flex;flex-direction:column;justify-content:center}
+.mtx h3{color:#0c6670;font-weight:600;font-size:16px;line-height:1.2;margin:0}
+.mtx .km{color:#8a5a12;font-weight:700;font-size:11px;letter-spacing:.08em;text-transform:uppercase;margin-top:3px}
+.mtx p{font-size:13px;color:#33484c;margin:4px 0 0}
+.mtx .tag{display:inline-block;align-self:flex-start;background:#0c6670;color:#fff;font-weight:600;font-size:10px;letter-spacing:.06em;text-transform:uppercase;padding:2px 6px;border-radius:4px;margin-top:6px}
+.mcard img{width:104px;min-height:92px;object-fit:cover;flex:none;display:block}
+.mnote{font-size:12px;color:#8a5a12;font-weight:600;margin-top:12px;text-align:center}
+}</style><div class="H0"><div class="B0"><section class="dt"><div class="th"><h1>Day trips</h1><div class="bar"></div><div class="s">Coast, river and hills from the venue</div></div><a target="_blank" rel="noopener" href="https://www.google.com/maps/place/Kakkayam+Dam/data=!4m2!3m1!1s0x3ba670237eec692f:0xae6923f3eb71ad6f" style="position:absolute;left:10.4mm;top:25.9mm;width:78.2mm;height:53.3mm;display:block"></a><a target="_blank" rel="noopener" href="https://www.google.com/maps/place/Lakkidi+View+Point/data=!4m2!3m1!1s0x3ba66db777ba4b3f:0xa26eb557eb6ed41a" style="position:absolute;left:121.0mm;top:25.9mm;width:78.6mm;height:53.3mm;display:block"></a><a target="_blank" rel="noopener" href="https://www.google.com/maps/place/Kariyathumpara/data=!4m2!3m1!1s0x3ba6651b9e80789b:0x8afd0f934edf5fd1" style="position:absolute;left:9.6mm;top:86.0mm;width:72.1mm;height:48.6mm;display:block"></a><a target="_blank" rel="noopener" href="https://www.google.com/maps/place/Thamarassery+Churam/data=!4m2!3m1!1s0x3ba66c4c7455ba79:0xe22fc2e2882e0689" style="position:absolute;left:105.9mm;top:110.9mm;width:66.3mm;height:45.4mm;display:block"></a><a target="_blank" rel="noopener" href="https://www.google.com/maps/place/Kappad+Beach/data=!4m2!3m1!1s0x3ba6603cce555555:0x1b9c250e6688c21" style="position:absolute;left:10.4mm;top:140.5mm;width:66.3mm;height:48.2mm;display:block"></a><a target="_blank" rel="noopener" href="https://www.google.com/maps/place/Thusharagiri+Waterfalls/data=!4m2!3m1!1s0x3ba66c90fe6e5007:0xa6471f1078aed465" style="position:absolute;left:136.9mm;top:163.6mm;width:63.7mm;height:50.0mm;display:block"></a><a target="_blank" rel="noopener" href="https://www.google.com/maps/place/Beypore+Beach/data=!4m2!3m1!1s0x3ba657682dc1d19d:0xe32e8ec12d917adf" style="position:absolute;left:9.6mm;top:235.5mm;width:68.5mm;height:51.2mm;display:block"></a><a target="_blank" rel="noopener" href="https://www.google.com/maps/place/Kadalundi+Bird+Sanctuary/data=!4m2!3m1!1s0x3ba65142faf2fb4b:0x7ce624d515e8531d" style="position:absolute;left:116.4mm;top:233.9mm;width:83.8mm;height:52.7mm;display:block"></a><a target="_blank" rel="noopener" href="https://www.google.com/maps/place/KPM+Tripenta+Hotel/data=!4m2!3m1!1s0x3ba659f860e349d3:0xada70f570af9dcae" style="position:absolute;left:60.5mm;top:211mm;width:60mm;height:15.5mm;display:block"></a><style>.lb{position:absolute;background:#fcfaf5;display:flex;flex-direction:column;justify-content:center;padding-left:2.4mm;z-index:3;pointer-events:none;box-sizing:border-box}
 .lb b{font-family:Outfit,sans-serif;font-weight:700;font-size:14.6pt;line-height:1.1;color:#0b5a5c;white-space:nowrap}
 .lb span{font-family:Outfit,sans-serif;font-size:9.6pt;color:#4d5b5c;margin-top:.9mm;white-space:nowrap}
-.lb span i{font-style:normal;font-weight:700;color:#8b6206}</style><div class="lb" style="left:12.7mm;top:64.2mm;width:74.6mm;height:13.9mm"><b>Kakkayam</b><span><i>61 km by road</i> · Best: Morning</span></div><div class="lb" style="left:123.5mm;top:63.7mm;width:75.5mm;height:13.9mm"><b>Lakkidi · Wayanad</b><span><i>55 km by road</i> · Best: Full day</span></div><div class="lb" style="left:11.5mm;top:119.6mm;width:69.7mm;height:13.9mm"><b>Kariyathumpara</b><span><i>44 km by road</i> · Best: Early morning</span></div><div class="lb" style="left:108.1mm;top:142.2mm;width:64.2mm;height:12.9mm"><b>Thamarassery Churam</b><span>Ghat road up to Wayanad</span></div><div class="lb" style="left:12.7mm;top:174.3mm;width:63.5mm;height:13.9mm"><b>Kappad Beach</b><span><i>18 km by road</i> · Best: Evening</span></div><div class="lb" style="left:138.5mm;top:198.6mm;width:61.9mm;height:13.9mm"><b>Thusharagiri Waterfalls</b><span><i>49 km by road</i> · Best: Morning</span></div><div class="lb" style="left:11.5mm;top:271.5mm;width:66.3mm;height:13.9mm"><b>Beypore</b><span><i>14 km by road</i> · Best: Late afternoon</span></div><div class="lb" style="left:118.2mm;top:271.5mm;width:82.2mm;height:13.9mm"><b>Kadalundi Bird Sanctuary</b><span><i>21 km by road</i> · Best: Early morning</span></div></section></div></div></template></div>
+.lb span i{font-style:normal;font-weight:700;color:#8b6206}</style><div class="lb" style="left:12.7mm;top:64.2mm;width:74.6mm;height:13.9mm"><b>Kakkayam</b><span><i>61 km by road</i> · Best: Morning</span></div><div class="lb" style="left:123.5mm;top:63.7mm;width:75.5mm;height:13.9mm"><b>Lakkidi · Wayanad</b><span><i>55 km by road</i> · Best: Full day</span></div><div class="lb" style="left:11.5mm;top:119.6mm;width:69.7mm;height:13.9mm"><b>Kariyathumpara</b><span><i>44 km by road</i> · Best: Early morning</span></div><div class="lb" style="left:108.1mm;top:142.2mm;width:64.2mm;height:12.9mm"><b>Thamarassery Churam</b><span>Ghat road up to Wayanad</span></div><div class="lb" style="left:12.7mm;top:174.3mm;width:63.5mm;height:13.9mm"><b>Kappad Beach</b><span><i>18 km by road</i> · Best: Evening</span></div><div class="lb" style="left:138.5mm;top:198.6mm;width:61.9mm;height:13.9mm"><b>Thusharagiri Waterfalls</b><span><i>49 km by road</i> · Best: Morning</span></div><div class="lb" style="left:11.5mm;top:271.5mm;width:66.3mm;height:13.9mm"><b>Beypore</b><span><i>14 km by road</i> · Best: Late afternoon</span></div><div class="lb" style="left:118.2mm;top:271.5mm;width:82.2mm;height:13.9mm"><b>Kadalundi Bird Sanctuary</b><span><i>21 km by road</i> · Best: Early morning</span></div><div class="mlist"><a class="mcard" href="https://www.google.com/maps/place/Kakkayam+Dam/data=!4m2!3m1!1s0x3ba670237eec692f:0xae6923f3eb71ad6f"><div class="mtx"><h3>Kakkayam</h3><div class="km">61 km by road</div><div class="tag">Best: Morning</div></div><img src="trips/kakkayam.jpg" alt="" loading="lazy"></a><a class="mcard" href="https://www.google.com/maps/place/Lakkidi+View+Point/data=!4m2!3m1!1s0x3ba66db777ba4b3f:0xa26eb557eb6ed41a"><div class="mtx"><h3>Lakkidi · Wayanad</h3><div class="km">55 km by road</div><div class="tag">Best: Full day</div></div><img src="trips/wayanad.jpg" alt="" loading="lazy"></a><a class="mcard" href="https://www.google.com/maps/place/Kariyathumpara/data=!4m2!3m1!1s0x3ba6651b9e80789b:0x8afd0f934edf5fd1"><div class="mtx"><h3>Kariyathumpara</h3><div class="km">44 km by road</div><div class="tag">Best: Early morning</div></div><img src="trips/kariyathumpara.jpg" alt="" loading="lazy"></a><a class="mcard" href="https://www.google.com/maps/place/Thamarassery+Churam/data=!4m2!3m1!1s0x3ba66c4c7455ba79:0xe22fc2e2882e0689"><div class="mtx"><h3>Thamarassery Churam</h3><p>Ghat road up to Wayanad</p></div><img src="trips/churam.jpg" alt="" loading="lazy"></a><a class="mcard" href="https://www.google.com/maps/place/Kappad+Beach/data=!4m2!3m1!1s0x3ba6603cce555555:0x1b9c250e6688c21"><div class="mtx"><h3>Kappad Beach</h3><div class="km">18 km by road</div><div class="tag">Best: Evening</div></div><img src="trips/kappad.jpg" alt="" loading="lazy"></a><a class="mcard" href="https://www.google.com/maps/place/Thusharagiri+Waterfalls/data=!4m2!3m1!1s0x3ba66c90fe6e5007:0xa6471f1078aed465"><div class="mtx"><h3>Thusharagiri Waterfalls</h3><div class="km">49 km by road</div><div class="tag">Best: Morning</div></div><img src="trips/thusharagiri.jpg" alt="" loading="lazy"></a><a class="mcard" href="https://www.google.com/maps/place/Beypore+Beach/data=!4m2!3m1!1s0x3ba657682dc1d19d:0xe32e8ec12d917adf"><div class="mtx"><h3>Beypore</h3><div class="km">14 km by road</div><div class="tag">Best: Late afternoon</div></div><img src="trips/beypore.jpg" alt="" loading="lazy"></a><a class="mcard" href="https://www.google.com/maps/place/Kadalundi+Bird+Sanctuary/data=!4m2!3m1!1s0x3ba65142faf2fb4b:0x7ce624d515e8531d"><div class="mtx"><h3>Kadalundi Bird Sanctuary</h3><div class="km">21 km by road</div><div class="tag">Best: Early morning</div></div><img src="trips/kadalundi.jpg" alt="" loading="lazy"></a><div class="mnote">Tap any place to open it in Google Maps</div></div></section></div></div></template></div>
 <div class="pg"><template shadowrootmode="open"><style>
 
 
@@ -410,14 +458,45 @@ a.pl{text-decoration:none;color:inherit}
 .qrc .tx2{font-size:6.6pt;line-height:1.25;color:#4d6468;max-width:36mm}
 .qrc b{display:block;color:#0c6670;font-size:7.2pt}
 .mapnote{position:absolute;left:10.5mm;right:10.5mm;bottom:12.5mm;font-size:7.4pt;color:#6d6252;text-align:center}
-</style><div class="H0"><div class="B0"><section class="page">
+@media (max-width:700px){
+section{width:auto!important;height:auto!important;min-height:0!important;padding:18px 15px 16px!important;overflow:hidden}
+section *{max-width:100%;box-sizing:border-box}
+section [class]{position:relative!important;width:auto!important;height:auto!important;min-height:0!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;transform:none!important;grid-template-columns:1fr!important;grid-column:auto!important;grid-row:auto!important}
+section img{height:auto!important;max-height:200px;width:100%!important;object-fit:cover}
+section h1{font-size:26px!important;line-height:1.15!important}
+section table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
+section td{white-space:nowrap}
+section footer{position:static!important;margin-top:14px!important;font-size:11px}
+section .ph{width:96px!important;height:96px!important;margin:0 auto 8px!important}
+section .ph img{width:100%!important;height:100%!important;max-height:none!important}
+section .talk .n{width:18px!important;height:18px!important}
+section .r{width:118px!important;flex:none}
+section .tl{padding-left:0!important}
+section .tl:before,section .it .dot,section .ar{display:none!important}
+section .it .tm{text-align:left!important;margin:0 0 4px!important}
+section .dayband{flex-wrap:wrap!important}
+section .dayband i{margin-left:0!important;flex-basis:100%}
+section .row,section .two,section .sigs{display:grid!important;grid-template-columns:1fr 1fr!important;gap:10px!important}
+section .row .card{flex:initial!important}
+section .hero h1{padding-left:0!important;text-align:left!important}
+section .hero{margin:0 0 10px!important;height:auto!important;padding:calc(36.2% + 12px) 0 2px!important;background-size:100% auto!important;background-position:top center!important;background-color:#fffdf8!important;border-radius:6px;align-items:flex-start!important;text-align:left!important}
+section .hero .sub1{margin-top:4px!important}
+section .g3{gap:10px!important}
+section .pl{flex-direction:row-reverse!important;align-items:stretch!important}
+section .pl .ph2{width:104px!important;height:auto!important;min-height:92px!important;flex:none!important}
+section .pl .tx{flex:1 1 auto!important;padding:10px 12px!important;justify-content:center}
+section .pl h3{font-size:16px!important}
+section .pl .km{font-size:11px!important}
+section .pl p{font-size:13px!important}
+section .pl .tag{font-size:10px!important;padding:2px 6px!important}
+}</style><div class="H0"><div class="B0"><section class="page">
 <div class="hero" style="background-image:url(assets/img/hero_food.jpg)">
 <h1>Taste of Kozhikode</h1>
 <div class="sub1" style="line-height:1.5">Biryani, halwa,<br/>chips and sarbath</div>
 </div>
 <p class="lead2">Six local favourites to try while you are in town.</p>
 <div class="g3 big"><a class="pl" href="https://www.google.com/maps/place/Paragon+Restaurant/data=!4m2!3m1!1s0x3ba65933741e5001:0x2cb600171e0f8aa"><div class="ph2" style="background-image:url(assets/img/paragon.jpg)"></div><div class="tx"><h3>Paragon</h3><div class="km">Chicken biryani</div><p>Malabar biryani and seafood.</p></div></a><a class="pl" href="https://www.google.com/maps/search/?api=1&amp;query=Topform+Restaurant%2C+Kozhikode"><div class="ph2" style="background-image:url(assets/img/topform.jpg)"></div><div class="tx"><h3>Topform Restaurant</h3><div class="km">Chicken biryani</div><p>A local favourite for biryani.</p></div></a><a class="pl" href="https://www.google.com/maps/search/?api=1&amp;query=Rahmath+Hotel%2C+Kozhikode"><div class="ph2" style="background-image:url(assets/img/rahmath.jpg)"></div><div class="tx"><h3>Rahmath Hotel</h3><div class="km">Beef biryani</div><p>Famous for beef biryani. Expect a queue.</p></div></a><a class="pl" href="https://www.google.com/maps/place/Sankaran+Bakery/data=!4m2!3m1!1s0x3ba659e67f222b53:0x2fcbf789bf9dc539"><div class="ph2" style="background-image:url(assets/img/halwa.jpg)"></div><div class="tx"><h3>Sankaran Bakery</h3><div class="km">Kozhikode halwa</div><p>Halwa in every colour, sold by weight.</p></div></a><a class="pl" href="https://www.google.com/maps/place/Kumari+Banana+Chips/data=!4m2!3m1!1s0x3ba65939f335eab7:0x4c5e85d0fbbd5c5a"><div class="ph2" style="background-image:url(assets/img/chips.jpg)"></div><div class="tx"><h3>Kumari Banana Chips</h3><div class="km">Banana chips</div><p>Fresh chips fried in coconut oil.</p></div></a><a class="pl" href="https://www.google.com/maps/place/Bhaskarettante+Sarbath+Shop/data=!4m2!3m1!1s0x3ba659b3f814c47d:0x4f3bd92c072f0d58"><div class="ph2" style="background-image:url(assets/img/sarbath.jpg)"></div><div class="tx"><h3>Bhaskarettante Sarbath Shop</h3><div class="km">VIP milk sarbath</div><p>Order the VIP milk sarbath.</p></div></a></div>
-<footer><span>AROI Kerala Chapter</span><span class="maphint">Tap any place to open it in Google Maps</span><span>Page 12</span></footer>
+<footer><span>AROI Kerala Chapter</span><span class="maphint">Tap any place to open it in Google Maps</span></footer>
 </section></div></div></template></div>
 
 </div>
