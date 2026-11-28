@@ -4,3 +4,6 @@
 node_modules/
 .tmp/
 repo.zip
+dist/
+.wrangler/
+.dev.vars

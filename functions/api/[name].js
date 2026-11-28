@@ -1,0 +1,116 @@
+// Cloudflare Pages adapter: runs the existing Vercel-style handlers in api/ unchanged.
+// /api/document and /api/payment-proof read files from Vercel Blob storage, so they are
+// forwarded to the Vercel deployment named by VERCEL_ORIGIN.
+import addAccompanying from '../../api/add-accompanying.js';
+import checkRegistration from '../../api/check-registration.js';
+import createOrder from '../../api/create-order.js';
+import registrationFeatures from '../../api/registration-features.js';
+import reserveRegistrationId from '../../api/reserve-registration-id.js';
+import rooms from '../../api/rooms.js';
+import saveRegistration from '../../api/save-registration.js';
+import updateRegistration from '../../api/update-registration.js';
+import updateRoomPreference from '../../api/update-room-preference.js';
+import verifyPayment from '../../api/verify-payment.js';
+
+const ROUTES = {
+  'add-accompanying': addAccompanying,
+  'check-registration': checkRegistration,
+  'create-order': createOrder,
+  'registration-features': registrationFeatures,
+  'reserve-registration-id': reserveRegistrationId,
+  'rooms': rooms,
+  'save-registration': saveRegistration,
+  'update-registration': updateRegistration,
+  'update-room-preference': updateRoomPreference,
+  'verify-payment': verifyPayment,
+};
+const FORWARDED = new Set(['document', 'payment-proof']);
+
+export async function onRequest({ request, env, params }) {
+  const name = String(params.name || '');
+  if (FORWARDED.has(name)) return forward(request, env, name);
+  const handler = ROUTES[name];
+  if (!handler) return new Response(null, { status: 404 });
+
+  for (const [key, value] of Object.entries(env)) {
+    if (typeof value === 'string') process.env[key] = value;
+  }
+  const req = await toNodeRequest(request);
+  const { res, state } = nodeResponse();
+  try {
+    await handler(req, res);
+  } catch {
+    return Response.json({ error: 'Server error' }, { status: 500, headers: { 'Cache-Control': 'no-store' } });
+  }
+  return toResponse(state);
+}
+
+async function forward(request, env, name) {
+  const origin = env.VERCEL_ORIGIN;
+  if (!origin || request.method !== 'GET') return new Response(null, { status: origin ? 405 : 503 });
+  const target = new URL('/api/' + name + new URL(request.url).search, origin);
+  const headers = new Headers();
+  const range = request.headers.get('range');
+  if (range) headers.set('range', range);
+  const upstream = await fetch(target, { headers, redirect: 'manual' });
+  return new Response(upstream.body, { status: upstream.status, headers: new Headers(upstream.headers) });
+}
+
+async function toNodeRequest(request) {
+  const url = new URL(request.url);
+  const headers = {};
+  for (const [key, value] of request.headers) headers[key] = value;
+  if (!headers.host) headers.host = url.host;
+  let body;
+  if (request.method !== 'GET' && request.method !== 'HEAD') {
+    const text = await request.text();
+    body = text;
+    if (text && String(headers['content-type'] || '').includes('application/json')) {
+      try { body = JSON.parse(text); } catch { body = text; }
+    }
+  }
+  return { method: request.method, url: url.pathname + url.search, headers, query: Object.fromEntries(url.searchParams), body };
+}
+
+function nodeResponse() {
+  const state = { status: 200, headers: new Headers(), body: null, chunks: [] };
+  const encoder = new TextEncoder();
+  const res = {
+    get statusCode() { return state.status; },
+    set statusCode(code) { state.status = code; },
+    status(code) { state.status = code; return res; },
+    setHeader(key, value) { state.headers.set(key, String(value)); return res; },
+    getHeader(key) { return state.headers.get(key); },
+    json(value) {
+      if (!state.headers.has('content-type')) state.headers.set('content-type', 'application/json; charset=utf-8');
+      state.body = JSON.stringify(value);
+      return res;
+    },
+    send(value) {
+      if (value !== null && typeof value === 'object' && !(value instanceof Uint8Array)) return res.json(value);
+      state.body = value ?? null;
+      return res;
+    },
+    write(chunk) { state.chunks.push(typeof chunk === 'string' ? encoder.encode(chunk) : chunk); return true; },
+    end(chunk) { if (chunk) res.write(chunk); return res; },
+    redirect(a, b) {
+      const [code, location] = typeof a === 'number' ? [a, b] : [302, a];
+      state.status = code;
+      state.headers.set('location', location);
+      return res;
+    },
+  };
+  return { res, state };
+}
+
+function toResponse(state) {
+  let body = state.body;
+  if (body === null && state.chunks.length) {
+    const total = state.chunks.reduce((sum, c) => sum + c.byteLength, 0);
+    body = new Uint8Array(total);
+    let offset = 0;
+    for (const c of state.chunks) { body.set(c, offset); offset += c.byteLength; }
+  }
+  if ([101, 204, 205, 304].includes(state.status)) body = null;
+  return new Response(body, { status: state.status, headers: state.headers });
+}

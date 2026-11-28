@@ -19,3 +19,13 @@ The Google Apps Script deployment is separate from Vercel. Replace its `Code.gs`
 ## Local validation
 
 Run `node --test tests/*.test.mjs` and check the API files with `node --check`. A full checkout test requires Vercel functions, an accessible Apps Script deployment, and Razorpay test mode. Open the registration page, complete a registration, click **Pay securely with Razorpay**, use Razorpay's documented test payment details, and confirm the test label in the dashboard. Also test adding an accompanying person and Friday stay from Registrant Login.
+
+## Cloudflare Pages hosting
+
+The same code also runs on Cloudflare Pages. `functions/api/[name].js` adapts the Vercel-style handlers in `api/` unchanged.
+
+- Build command: `node scripts/build-cloudflare.mjs` (copies only `index.html`, `assets/`, `popups/`, `documents/` into `dist/`)
+- Build output directory: `dist`
+- Settings come from `wrangler.toml` (`nodejs_compat` is required for `node:crypto`).
+- Environment variables (as secrets): `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `GOOGLE_SHEETS_WEBHOOK_URL`, `REGISTRATION_SECRET`, `REGISTRATION_MODE` (same value as on Vercel), and `VERCEL_ORIGIN=https://can-kerala-aroicon-2027.vercel.app`.
+- `/api/document` and `/api/payment-proof` read files from Vercel Blob storage, so Cloudflare forwards them to `VERCEL_ORIGIN`. Keep the Vercel deployment running for these.
