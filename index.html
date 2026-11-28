@@ -66,7 +66,7 @@
   <header class="bg-[#EFE4D2] text-slate-900 border-b border-[#DFCEB4] sticky top-0 z-30 no-print">
     <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
-        <span class="shrink-0 rounded-full border border-[#C9B08A] bg-[#E5D4BA] px-2.5 py-1 text-xs font-serif font-bold text-slate-900" aria-label="AROI Kerala Chapter, 51 years">51 years</span>
+        <span class="shrink-0 rounded-full border border-[#C9B08A] bg-[#E5D4BA] px-2.5 py-1 text-xs font-serif font-bold text-slate-900" aria-label="AROI Kerala Chapter, 51 years">AROI 51 years</span>
         <div class="min-w-0">
           <p class="text-[11px] uppercase tracking-wider text-sandbrand-900 font-semibold truncate">AROI Kerala Chapter</p>
           <h1 class="text-sm sm:text-base font-sans font-bold tracking-wider text-slate-900 truncate">CAN KERALA AROICON 2027</h1>
@@ -83,6 +83,19 @@
     </div>
   </header>
 
+  <div id="pdfModal" role="dialog" aria-modal="true" aria-labelledby="pdfModalTitle" class="hidden fixed inset-0 z-[80] bg-slate-950/70 p-2 sm:p-5 flex items-center justify-center no-print">
+    <div class="flex h-[94vh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl border border-stone-200">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-stone-200 px-4 py-3 sm:px-5">
+        <div><h2 id="pdfModalTitle" class="text-base sm:text-lg font-serif font-bold text-slate-900"></h2><p id="pdfModalHint" class="text-xs text-slate-600"></p></div>
+        <div class="flex items-center gap-2">
+          <a id="pdfDownloadBtn" href="#" target="_blank" rel="noopener" class="rounded-lg bg-sandbrand-700 px-3 py-2 text-xs sm:text-sm font-semibold text-white hover:bg-sandbrand-800">Download complete PDF</a>
+          <button id="pdfCloseBtn" type="button" class="rounded-lg border border-stone-300 px-3 py-2 text-xs sm:text-sm font-semibold text-slate-800 hover:bg-stone-50">Close</button>
+        </div>
+      </div>
+      <iframe id="pdfFrame" title="Conference PDF preview" class="min-h-0 w-full flex-1 bg-white" loading="lazy"></iframe>
+    </div>
+  </div>
+
   <!-- Hero Banner -->
   <section class="relative bg-gradient-to-br from-[#F5E8D0] via-[#ECD7B2] to-[#DFC08E] text-slate-900 border-b border-[#D5B582] overflow-hidden no-print">
     <div class="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-12 items-center">
@@ -97,9 +110,10 @@
           KPM Tripenta Hotel, Opposite Sarovaram Bio Park, Kozhikode. Register as a new delegate or sign in with your registered email address and mobile number to access your conference pass.
         </p>
       </div>
-      <div class="md:col-span-5 h-40 sm:h-48 md:h-full relative">
+      <div class="md:col-span-5 h-36 sm:h-44 md:h-full relative">
         <img
-          src="/assets/kozhi-malabar-hero.jpg"
+          src="/assets/aroicon-home-hero.svg"
+          width="1100" height="614" loading="eager" decoding="async" fetchpriority="high"
           alt="Kozhikode Malabar Coast Illustration"
           class="w-full h-full object-cover object-center"
         />
@@ -172,12 +186,12 @@
     <!-- LANDING VIEW: Register OR Login -->
     <section id="landingView" class="step-transition">
       <nav aria-label="Conference documents" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
-        <a href="/api/document?kind=brochure" target="_blank" rel="noopener" class="flex items-center justify-between gap-4 rounded-xl border border-[#CDB593] bg-[#FAF4EA] px-5 py-4 text-slate-900 shadow-sm hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sandbrand-700 transition">
-          <span><span class="block text-sm font-semibold">Conference Brochure</span><span class="block text-xs text-slate-600 mt-1">Full brochure · PDF · opens in a new tab</span></span>
+        <a href="/api/document?kind=brochure&view=1" data-pdf-kind="brochure" class="flex items-center justify-between gap-4 rounded-xl border border-[#CDB593] bg-[#FAF4EA] px-5 py-4 text-slate-900 shadow-sm hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sandbrand-700 transition">
+          <span><span class="block text-sm font-semibold">Conference Brochure</span><span class="block text-xs text-slate-600 mt-1">Full brochure · opens here</span></span>
           <span aria-hidden="true" class="text-xl text-sandbrand-700">↗</span>
         </a>
-        <a href="/api/document?kind=programme" target="_blank" rel="noopener" class="flex items-center justify-between gap-4 rounded-xl border border-[#CDB593] bg-[#FAF4EA] px-5 py-4 text-slate-900 shadow-sm hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sandbrand-700 transition">
-          <span><span class="block text-sm font-semibold">Scientific Programme</span><span class="block text-xs text-slate-600 mt-1">Sessions and schedule · PDF · opens in a new tab</span></span>
+        <a href="/api/document?kind=programme&view=1" data-pdf-kind="programme" class="flex items-center justify-between gap-4 rounded-xl border border-[#CDB593] bg-[#FAF4EA] px-5 py-4 text-slate-900 shadow-sm hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sandbrand-700 transition">
+          <span><span class="block text-sm font-semibold">Scientific Programme</span><span class="block text-xs text-slate-600 mt-1">Sessions and schedule · opens here</span></span>
           <span aria-hidden="true" class="text-xl text-sandbrand-700">↗</span>
         </a>
       </nav>
@@ -2464,6 +2478,34 @@
 
       el('newRegBtn').addEventListener('click', showLanding);
 
+      let previousPdfOverflow = '';
+      function openPdfModal(kind) {
+        const isBrochure = kind === 'brochure';
+        el('pdfModalTitle').textContent = isBrochure ? 'Conference Brochure' : 'Scientific Programme';
+        el('pdfModalHint').textContent = isBrochure ? 'Complete brochure preview' : 'Preview begins on page 2. Download includes the full programme.';
+        el('pdfDownloadBtn').href = '/api/document?kind=' + kind;
+        el('pdfFrame').src = '/api/document?kind=' + kind + '&view=1';
+        previousPdfOverflow = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+        el('pdfModal').classList.remove('hidden');
+        el('pdfCloseBtn').focus();
+      }
+      function closePdfModal() {
+        el('pdfModal').classList.add('hidden');
+        el('pdfFrame').src = 'about:blank';
+        document.body.style.overflow = previousPdfOverflow;
+      }
+      document.querySelectorAll('[data-pdf-kind]').forEach(link => link.addEventListener('click', event => {
+        event.preventDefault();
+        openPdfModal(link.dataset.pdfKind);
+      }));
+      el('pdfCloseBtn').addEventListener('click', closePdfModal);
+      el('pdfModal').addEventListener('click', event => {
+        if (event.target === el('pdfModal')) closePdfModal();
+      });
+      document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && !el('pdfModal').classList.contains('hidden')) closePdfModal();
+      });
       el('openInfoBtn').addEventListener('click', () => el('infoModal').classList.remove('hidden'));
       el('closeInfoBtn').addEventListener('click', () => el('infoModal').classList.add('hidden'));
       el('infoModal').addEventListener('click', (e) => {
