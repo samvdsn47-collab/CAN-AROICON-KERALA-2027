@@ -1,5 +1,6 @@
 import { accessCode } from './rooms.js';
 import { put } from '@vercel/blob';
+import { createHmac } from 'node:crypto';
 // Registration receiver bridge. Google credentials must never reach the browser.
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
@@ -53,6 +54,9 @@ export default async function handler(req, res) {
         access: 'private', contentType: proof.mime, allowOverwrite: true,
       });
       record.tailoredData.paymentProofUrl = blob.url;
+      record.tailoredData.paymentProofExt = ext;
+      record.tailoredData.paymentProofViewToken = createHmac('sha256', secret).update('proof-v1:' + record.regId).digest('hex');
+      record.tailoredData.paymentProofViewUrl = 'https://can-kerala-aroicon-2027.vercel.app/api/payment-proof?regId=' + encodeURIComponent(record.regId) + '&ext=' + ext + '&token=' + record.tailoredData.paymentProofViewToken;
     }
     const response = await fetch(url, {
       method: 'POST',
