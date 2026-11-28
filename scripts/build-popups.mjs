@@ -42,6 +42,12 @@ section img{height:auto!important;max-height:200px;width:100%!important;object-f
 section h1{font-size:26px!important;line-height:1.15!important}
 section table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
 section td{white-space:nowrap}
+section table.fees{display:table!important;width:100%!important;table-layout:auto}
+section .fees th{font-size:13px!important;height:auto!important;padding:5px 2px!important;line-height:1.1!important}
+section .fees th small{font-size:8.5px!important;margin-top:2px!important}
+section .fees td{height:auto!important;padding:7px 3px!important;font-size:12px!important}
+section .fees td.c{white-space:normal;padding-left:5px!important}
+section .fees td.v{width:auto!important;font-size:13px!important}
 section footer{position:static!important;margin-top:14px!important;font-size:11px}
 section .ph{width:96px!important;height:96px!important;margin:0 auto 8px!important}
 section .ph img{width:100%!important;height:100%!important;max-height:none!important}
