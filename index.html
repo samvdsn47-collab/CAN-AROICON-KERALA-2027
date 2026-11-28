@@ -1405,7 +1405,7 @@
           (!q || (r.basicData.fullName+' '+r.basicData.college).toLowerCase().includes(q)));
         el('roommateOptionsList').innerHTML=candidates.map(r=>`<button type="button" data-pick-roommate="${escapeAttr(r.regId)}"
           ${r.partnerId?'disabled':''} class="w-full text-left px-3.5 py-3 border-b hover:bg-stone-50 disabled:opacity-40">
-          <strong>${escapeHtml(r.basicData.fullName)}</strong><br><small>${escapeHtml(r.basicData.college || 'Institution not specified')}
+          <strong>${escapeAttr(r.basicData.fullName)}</strong><br><small>${escapeAttr(r.basicData.college || 'Institution not specified')}
           ${r.partnerId?' · Already paired':''}</small></button>`).join('') || '<p class="p-3 text-sm">No delegates with matching stay dates found.</p>';
       }
       function renderRoommatePreferenceCard() {
