@@ -620,11 +620,16 @@
               </div>
               <p class="text-xs text-slate-600">Enter these details in your banking app and check the recipient name there before sending money. A transfer is not automatically verified by this website.</p>
             </div>
+            <div id="paymentProofWrap" class="rounded-xl border border-stone-200 bg-stone-50 p-4 space-y-2">
+              <label for="paymentProofFile" class="block text-sm font-semibold text-slate-900">Upload bank transfer screenshot <span class="text-rose-600">*</span></label>
+              <input id="paymentProofFile" type="file" accept="image/jpeg,image/png,image/webp" class="block w-full text-sm text-slate-700" />
+              <p class="text-xs text-slate-600">JPG, PNG or WebP, up to 1.5 MB. Your registration continues after the screenshot is stored. Keep your bank transfer reference for your records.</p>
+            </div>
             <div id="payPanelUpi" class="hidden"></div>
             <div id="payPanelCard" class="hidden"></div>
             <div id="payPanelWallet" class="hidden"></div>
             <p id="sheetSaveStatus" role="status" aria-live="polite" class="text-sm text-slate-700 bg-amber-50 border border-amber-200 rounded-xl p-4">
-              Bank transfer details are shown above. Save your registration below. Payment will remain pending until the organizer checks the transfer.
+              Bank transfer details are shown above. Upload the transfer screenshot and save your registration. The screenshot is stored for organizer review; it does not independently verify the bank transfer.
             </p>
 
             <div class="flex items-center justify-between pt-3 border-t border-stone-200">
@@ -1374,7 +1379,7 @@
         el('reviewContainer').classList.add('hidden');
         el('confirmationContainer').classList.remove('hidden');
 
-        renderPassCard(record.payment?.status === 'PAID' ? 'Registration confirmed · Payment received' : 'Registration received · Payment pending verification');
+        renderPassCard(record.payment?.status === 'PAID' ? 'Registration confirmed · Payment received' : record.payment?.status === 'PROOF_SUBMITTED' ? 'Registration received · Payment screenshot submitted' : 'Registration received · Payment pending verification');
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
 
@@ -2014,6 +2019,7 @@
 
       function syncPaymentUI() {
         const total = getTotalFee();
+        el('paymentProofWrap').classList.toggle('hidden', total === 0);
         el('payTotalAmount').textContent = formatINR(total);
         el('paySummaryMeta').textContent = `${FEES[state.category].label}${state.hasAccompanying ? ' + Accompanying' : ''} · ${TIER_LABELS[state.tier]}`;
         el('confirmPayBtn').textContent = 'Save registration →';
@@ -2085,6 +2091,16 @@
 
       el('confirmPayBtn').addEventListener('click', async () => {
         if (!pendingSheetRecord && !checkRegistrationWindow()) return;
+        const proofFile = el('paymentProofFile').files[0];
+        if (getTotalFee() > 0 && !proofFile) {
+          showToast('Upload your bank transfer screenshot before saving.');
+          el('paymentProofFile').focus();
+          return;
+        }
+        if (proofFile && (!['image/jpeg', 'image/png', 'image/webp'].includes(proofFile.type) || proofFile.size > 1500000 || proofFile.size < 100)) {
+          showToast('Choose a JPG, PNG or WebP screenshot smaller than 1.5 MB.');
+          return;
+        }
         const btn = el('confirmPayBtn');
         if (btn.disabled) return;
         if (!pendingSheetRecord) {
@@ -2107,9 +2123,15 @@
         btn.disabled = true;
         btn.textContent = 'Saving to Google Sheets...';
         try {
+          const proof = proofFile ? await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve({ mime: proofFile.type, base64: String(reader.result).split(',')[1] });
+            reader.onerror = () => reject(new Error('Could not read the screenshot. Please choose it again.'));
+            reader.readAsDataURL(proofFile);
+          }) : null;
           const response = await fetch(CONFERENCE_CONFIG.REGISTRATION_API_URL, {
             method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ record: pendingSheetRecord }),
+            body: JSON.stringify({ record: pendingSheetRecord, proof }),
           });
           const result = await response.json();
           if (!response.ok || result.ok !== true || result.regId !== pendingSheetRecord.regId) {
@@ -2118,14 +2140,16 @@
           delegateAccessCode = result.accessCode;
           roomStatus = null;
           const saved = pendingSheetRecord;
+          saved.payment.status = result.paymentStatus;
+          if (result.proofUrl) saved.tailoredData.paymentProofUrl = result.proofUrl;
           Object.assign(state, saved);
           saveRecordToRegistry(saved);
           pendingSheetRecord = null;
           try { sessionStorage.removeItem(PENDING_SAVE_KEY); } catch (_) {}
-          renderPassCard('Registration received · Payment pending verification');
+          renderPassCard(saved.payment.status === 'NO_PAYMENT_REQUIRED' ? 'Registration received · No payment required' : 'Registration received · Payment screenshot submitted');
           el('paymentContainer').classList.add('hidden');
           el('confirmationContainer').classList.remove('hidden');
-          showToast('Registration saved. Payment remains pending organizer verification.');
+          showToast('Registration saved. Payment screenshot submitted.');
         } catch (error) {
           showToast(error.message || 'Save not confirmed. Please retry.');
           el('sheetSaveStatus').textContent = 'Save not confirmed. ' + (error.message || '') + ' Use Retry to resend the same registration.';
