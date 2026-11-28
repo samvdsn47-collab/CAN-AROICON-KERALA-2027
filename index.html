@@ -765,7 +765,7 @@
             <div id="roomPanelNoStay" class="hidden rounded-xl border border-stone-200 bg-white p-5 text-sm text-slate-700 no-print">Your registration does not include hotel accommodation, so room partner selection is unavailable.</div>
             <div id="accompanyingAddPanel" class="hidden rounded-xl border border-sandbrand-200 bg-white p-5 space-y-4 no-print">
               <div><h4 class="text-lg font-serif font-bold text-slate-900">Add accompanying person</h4><p class="text-sm text-slate-600">Add people to this registration. Children under 10 years are free. The registration tier and stay dates from your original booking apply.</p></div>
-              <div class="rounded-xl border border-stone-200 bg-ivory p-4"><h5 class="text-sm font-semibold text-slate-900">Currently registered</h5><p id="accompExistingCount" class="mt-1 text-sm text-slate-700"></p><ul id="accompExistingNames" class="mt-2 space-y-1 text-sm text-slate-800"></ul></div>
+              <div class="rounded-xl border border-stone-200 bg-ivory p-4"><h5 class="text-sm font-semibold text-slate-900">Currently registered</h5><p id="accompExistingCount" class="mt-1 text-sm text-slate-700"></p><ul id="accompExistingNames" class="mt-2 space-y-1 text-sm text-slate-800"></ul><div id="accompEditNames" class="hidden mt-3 space-y-2"></div><button id="saveExistingNamesBtn" type="button" class="hidden mt-3 rounded-lg border border-sandbrand-600 px-3 py-2 text-xs font-semibold text-sandbrand-700">Save corrected names</button><p id="existingNamesStatus" role="status" class="hidden mt-2 text-xs"></p></div>
               <div><label for="addAccompAbove" class="block text-sm font-semibold text-slate-800 mb-1">People age 10 years or above to add</label><input id="addAccompAbove" type="number" min="0" max="10" step="1" value="0" class="w-full rounded-xl border border-stone-300 px-3 py-2"></div>
               <div id="addAccompNames" class="space-y-2"></div>
               <div class="rounded-xl border border-stone-200 bg-white p-4"><h5 class="text-sm font-semibold text-slate-900 mb-2">Fees for new accompanying people</h5><dl id="accompFeeColumns" class="grid grid-cols-2 gap-2 text-sm"></dl></div>
@@ -1518,6 +1518,7 @@
           registrationUpdatesReady=Boolean(data.ready&&Number(data.version)>=3);
           el('accountStayBtn').classList.toggle('hidden',!registrationUpdatesReady||state.accommodation==='fri_and_sat');
           el('accountDetailsBtn').classList.toggle('hidden',!registrationUpdatesReady);
+          if(activeLoginPanel==='accompanying')renderAccompanyingPanel();
         }).catch(()=>{});
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
@@ -1557,6 +1558,10 @@
         el('accompExistingCount').textContent = (Number(state.accompAbove10) || 0) + ' people age 10 years or above' +
           ((Number(state.accompBelow10) || 0) ? ' · ' + Number(state.accompBelow10) + ' children under 10 years' : '');
         el('accompExistingNames').innerHTML = names.length ? names.map(name => '<li>• ' + escapeAttr(name) + '</li>').join('') : '<li class="text-slate-500">No accompanying names recorded yet.</li>';
+        const savedNames=registeredAccompanyingNames();
+        el('accompEditNames').innerHTML=savedNames.map((name,i)=>'<div><label for="editExistingName'+i+'" class="block text-xs font-semibold">Correct accompanying person '+(i+1)+' name</label><input id="editExistingName'+i+'" type="text" maxlength="200" value="'+escapeAttr(name)+'" class="w-full rounded-lg border border-stone-300 p-2 text-sm"></div>').join('');
+        el('accompEditNames').classList.toggle('hidden',!registrationUpdatesReady||!savedNames.length);
+        el('saveExistingNamesBtn').classList.toggle('hidden',!registrationUpdatesReady||!savedNames.length);
         renderAccompanyingNameInputs();
         const tier = getDefaultActiveTier();
         const registrationRate = FEES.accompanying[tier] || 0;
@@ -2207,6 +2212,21 @@
           Object.assign(state,result.record);state.mode='login';renderPassCard('Registration details updated');setLoginPanel('pass');showToast('Registration details saved.');
         }catch(error){status.textContent=error.message||'Could not save details. Please retry.';}
         finally{button.disabled=false;button.textContent='Save details';}
+      });
+      el('saveExistingNamesBtn').addEventListener('click',async()=>{
+        const button=el('saveExistingNamesBtn'),status=el('existingNamesStatus');
+        const names=[...el('accompEditNames').querySelectorAll('input')].map(input=>input.value.trim());
+        status.classList.remove('hidden');
+        if(names.some(name=>!name)){status.textContent='Enter every accompanying person’s name.';return;}
+        button.disabled=true;button.textContent='Saving names…';status.textContent='Saving corrected names…';
+        try{
+          const fields=Object.fromEntries(['fullName','college','collegeRole','state','district'].map(key=>[key,String(state.basicData?.[key]||'')]));
+          fields.accompanyingNames=names;
+          const response=await fetch('/api/update-registration',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'updateDetails',regId:state.regId,accessCode:delegateAccessCode,fields})});
+          const result=await response.json();if(!response.ok||!result.ok)throw new Error(result.error||'Could not save names.');
+          Object.assign(state,result.record);state.mode='login';renderAccompanyingPanel();status.textContent='Names saved.';renderPassCard('Registration details updated');
+        }catch(error){status.textContent=error.message||'Could not save names. Please retry.';}
+        finally{button.disabled=false;button.textContent='Save corrected names';}
       });
 
       el('loginForm').addEventListener('submit', async (e) => {
