@@ -1,5 +1,5 @@
 import { accessCode } from './rooms.js';
-import { initialParts, razorpayReady, verifiedPayment } from './razorpay.js';
+import { initialParts, razorpayReady, verifiedPayment } from '../lib/razorpay.js';
 
 export default async function handler(req,res) {
   res.setHeader('Cache-Control','no-store');

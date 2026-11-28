@@ -1,6 +1,6 @@
 import { accessCode } from './rooms.js';
 import { timingSafeEqual } from 'node:crypto';
-import { amendmentParts, verifiedPayment } from './razorpay.js';
+import { amendmentParts, verifiedPayment } from '../lib/razorpay.js';
 
 const validId=id=>/^AROI27-[A-Za-z0-9_-]{3,80}$/.test(id);
 

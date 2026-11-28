@@ -1,6 +1,6 @@
 import { accessCode } from './rooms.js';
 import { timingSafeEqual } from 'node:crypto';
-import { accompanyingRate, amendmentParts, currentTier, razorpayRequest, verifiedPayment } from './razorpay.js';
+import { accompanyingRate, amendmentParts, currentTier, razorpayRequest, verifiedPayment } from '../lib/razorpay.js';
 
 
 export default async function handler(req,res) {

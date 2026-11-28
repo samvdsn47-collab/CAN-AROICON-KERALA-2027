@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHmac} from 'node:crypto';
-import {registrationFee, verifyCheckoutSignature, verifiedPayment, createRazorpayOrder, initialParts, paymentFingerprint} from '../api/razorpay.js';
+import {registrationFee, verifyCheckoutSignature, verifiedPayment, createRazorpayOrder, initialParts, paymentFingerprint} from '../lib/razorpay.js';
 
 const before={...process.env};
 const key='rzp_test_example';

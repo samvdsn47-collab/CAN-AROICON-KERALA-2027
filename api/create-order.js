@@ -1,6 +1,6 @@
 import { timingSafeEqual } from 'node:crypto';
 import { accessCode } from './rooms.js';
-import { accompanyingRate, amendmentParts, createRazorpayOrder, currentTier, initialParts, registrationFee, razorpayReady } from './razorpay.js';
+import { accompanyingRate, amendmentParts, createRazorpayOrder, currentTier, initialParts, registrationFee, razorpayReady } from '../lib/razorpay.js';
 
 const sameAccess=(id,given,secret)=>{
   const expected=accessCode(id,secret),value=String(given||'').trim().toLowerCase();
