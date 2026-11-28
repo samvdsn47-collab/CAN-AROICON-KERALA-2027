@@ -226,7 +226,7 @@
                 <div class="relative"><input id="login_mobile" name="loginMobile" type="password" inputmode="numeric" pattern="[0-9]{10}" minlength="10" maxlength="10" autocomplete="current-password" required placeholder="Your registered mobile number" class="w-full rounded-xl border border-stone-300 px-3.5 pr-20 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-sandbrand-600" /><button id="toggleLoginPassword" type="button" aria-label="Show password" aria-pressed="false" class="absolute inset-y-0 right-2 px-2 text-sm font-semibold text-sandbrand-700">Show</button></div>
               </div>
               <p id="loginError" class="hidden text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2"></p>
-              <button id="loginSubmitBtn" type="submit" class="w-full py-3 px-5 rounded-xl bg-ochre-500 hover:bg-ochre-600 text-white font-semibold text-sm shadow-sm transition cursor-pointer">
+              <button id="loginSubmitBtn" type="submit" class="w-full py-3 px-5 rounded-xl bg-ochre-500 hover:bg-ochre-600 disabled:bg-stone-400 disabled:text-white disabled:cursor-wait disabled:opacity-70 text-white font-semibold text-sm shadow-sm transition cursor-pointer">
                 Login &amp; View My Pass &rarr;
               </button>
             </form>
@@ -1968,7 +1968,8 @@
           el('loginError').textContent='Enter your registered email and a 10-digit mobile number without a leading 0 or country code.';
           el('loginError').classList.remove('hidden'); return;
         }
-        const btn=el('loginSubmitBtn'); btn.disabled=true;
+        const btn=el('loginSubmitBtn'); btn.disabled=true; btn.textContent='Signing in…';
+        el('loginError').classList.add('hidden');
         try {
           const response=await fetch('/api/rooms',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'login',email,mobile})});
           const data=await response.json();if(!response.ok||!data.ok)throw new Error(data.error||'Login could not be completed. Please retry.');
@@ -1976,7 +1977,7 @@
           el('loginError').classList.add('hidden');enterLoginPassMode(data.record);el('login_mobile').value='';
         }
         catch(error) { el('loginError').textContent=error.message; el('loginError').classList.remove('hidden'); }
-        finally { btn.disabled=false; }
+        finally { btn.disabled=false; btn.textContent='Login & View My Pass →'; }
       });
 
       el('b_fullName').addEventListener('input', syncSidebarAndStep2UI);
