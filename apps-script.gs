@@ -271,7 +271,7 @@ function updateDetails_(payload) {
   const {sheet,row,record}=found, fields=payload.fields||{};
   const allowed=['fullName','college','collegeRole','state','district'];
   for(const key of allowed){if(typeof fields[key]!=='string'||fields[key].trim().length>(key==='fullName'?120:200))return {ok:false,error:'Check your registration details.'};}
-  if(!fields.fullName.trim()||!fields.college.trim())return {ok:false,error:'Name and college or hospital are required.'};
+  if(!fields.fullName.trim())return {ok:false,error:'Full name is required.'};
   const names=Array.isArray(fields.accompanyingNames)?fields.accompanyingNames.map(x=>String(x||'').trim()):[];
   const existingCount=(Number(record.accompAbove10)||0);
   if(names.length!==existingCount||names.some(x=>!x||x.length>200))return {ok:false,error:'Enter the name of each registered accompanying person.'};

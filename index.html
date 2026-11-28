@@ -2199,7 +2199,7 @@
         const fields=Object.fromEntries(['fullName','college','collegeRole','state','district'].map(key=>[key,el('details_'+key).value.trim()]));
         fields.accompanyingNames=[...el('detailsAccompanyingFields').querySelectorAll('input')].map(input=>input.value.trim());
         status.classList.remove('hidden');
-        if(!fields.fullName||!fields.college||fields.accompanyingNames.some(x=>!x)){status.textContent='Enter your name, institution, and each accompanying person’s name.';return;}
+        if(!fields.fullName||fields.accompanyingNames.some(x=>!x)){status.textContent='Enter your name and each accompanying person’s name.';return;}
         button.disabled=true;button.textContent='Saving details…';status.textContent='Saving your details…';
         try{
           const response=await fetch('/api/update-registration',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'updateDetails',regId:state.regId,accessCode:delegateAccessCode,fields})});
