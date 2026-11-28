@@ -452,7 +452,7 @@
                   <span class="text-sm font-semibold text-slate-900">Add Accompanying Person</span>
                   <span id="accompanyingPriceBadge" class="text-xs font-bold px-2 py-0.5 rounded-full bg-sandbrand-50 text-sandbrand-700">+ ₹4,500 / person</span>
                 </div>
-                <div id="accompanyingPriceSub" class="text-xs text-slate-500 mt-0.5">₹4,500 per person (10 yrs &amp; above; under 10 yrs free)</div>
+                <div id="accompanyingPriceSub" class="text-xs text-slate-500 mt-0.5">₹4,500 per person (10 yrs &amp; above; under 10 years free)</div>
               </button>
             </div>
             <div id="accompCountsWrap" class="hidden max-w-md mt-3 bg-sandbrand-50/40 border border-sandbrand-100 rounded-xl p-3.5">
@@ -464,7 +464,7 @@
                 <option value="3">3</option>
                 <option value="4">4</option>
               </select>
-              <p class="text-[11px] text-slate-500 mt-1">Accompanying-person registration: ₹3,500 early bird / ₹4,500 regular / ₹6,500 spot, plus ₹1,750 per person for Friday night. Children under 10 yrs are free (no registration or hotel room fee).</p>
+              <p class="text-[11px] text-slate-500 mt-1">Accompanying-person registration: ₹3,500 early bird / ₹4,500 regular / ₹6,500 spot, plus ₹1,750 per person for Friday night. Children under 10 years are free (no registration or hotel room fee).</p>
             </div>
           </div>
 
@@ -1639,7 +1639,7 @@
         const perAccomp = FEES.accompanying[state.tier];
         el('accompanyingPriceBadge').textContent = '+ ' + formatINR(perAccomp) + ' / person';
         if (el('accompanyingPriceSub')) {
-          el('accompanyingPriceSub').textContent = `${formatINR(perAccomp)} per person (10 yrs & above; under 10 yrs free)`;
+          el('accompanyingPriceSub').textContent = `${formatINR(perAccomp)} per person (10 yrs & above; under 10 years free)`;
         }
         if (el('accompCountsWrap')) {
           el('accompCountsWrap').classList.toggle('hidden', !state.hasAccompanying);
