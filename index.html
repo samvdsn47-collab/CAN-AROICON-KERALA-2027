@@ -83,6 +83,14 @@
     .aroi51-one { font-size: 62%; font-variant-numeric: lining-nums; font-feature-settings: 'lnum' 1; }
     .aroi51-years { font-size: 7.5px; letter-spacing: .36em; padding-left: .36em; margin-top: 3px; }
     .aroi51-aroi { font-size: 17.5px; letter-spacing: .06em; padding-left: .06em; line-height: .9; margin-top: 1px; -webkit-text-stroke: .3px #B89443; }
+    /* Phones: compact fixed header (badge 56px instead of 78px, less padding) to show more of the page. */
+    @media (max-width: 639px) {
+      header > div { padding-top: 6px !important; padding-bottom: 6px !important; }
+      .aroi51 { width: 56px !important; height: 56px !important; }
+      .aroi51-num { font-size: 24px; }
+      .aroi51-years { font-size: 5.4px; margin-top: 2px; }
+      .aroi51-aroi { font-size: 12.6px; -webkit-text-stroke: .2px #B89443; }
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-sandbrand-100 selection:text-sandbrand-900">
