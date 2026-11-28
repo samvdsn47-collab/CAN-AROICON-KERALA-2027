@@ -1960,8 +1960,12 @@
         ticketStatus(IS_PHONE ? 'Saved. Find the pass in your Gallery (Downloads) or Files.' : 'Saved to your Downloads folder.');
       }
       // Email works once the Apps Script has the emailTicket action (version v7); until then the button stays hidden.
+      // Switched off 28 Nov 2026: the organisers will email passes themselves later. Set to true to bring back
+      // the "Email my pass" button and the automatic email after registration.
+      const EMAIL_PASS_ON = false;
       let emailFeaturePromise = null;
       function emailFeatureReady() {
+        if (!EMAIL_PASS_ON) return Promise.resolve(false);
         emailFeaturePromise = emailFeaturePromise || fetch('/api/registration-features', { cache: 'no-store' }).then(r => r.json()).then(d => !!d.emailTicket).catch(() => false);
         return emailFeaturePromise;
       }
