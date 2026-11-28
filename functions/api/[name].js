@@ -5,6 +5,7 @@
 import addAccompanying from '../../api/add-accompanying.js';
 import checkRegistration from '../../api/check-registration.js';
 import createOrder from '../../api/create-order.js';
+import emailTicket from '../../api/email-ticket.js';
 import registrationFeatures from '../../api/registration-features.js';
 import reserveRegistrationId from '../../api/reserve-registration-id.js';
 import rooms from '../../api/rooms.js';
@@ -17,6 +18,7 @@ const ROUTES = {
   'add-accompanying': addAccompanying,
   'check-registration': checkRegistration,
   'create-order': createOrder,
+  'email-ticket': emailTicket,
   'registration-features': registrationFeatures,
   'reserve-registration-id': reserveRegistrationId,
   'rooms': rooms,

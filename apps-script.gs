@@ -33,7 +33,7 @@ function setup() {
 }
 
 function doGet(e) {
-  if (e && e.parameter && e.parameter.view === 'version') return json({service:'AROICON',version:'2026-11-28-v6'});
+  if (e && e.parameter && e.parameter.view === 'version') return json({service:'AROICON',version:'2026-11-28-v7'});
   if (e && e.parameter && e.parameter.view === 'dashboard') {
     try {
       requireOrganizer_();
@@ -48,13 +48,16 @@ function doPost(e) {
   let lock;
   try {
     const raw = e && e.postData && e.postData.contents;
-    if (!raw || raw.length > 20000) return json({ ok: false, error: 'Invalid request' });
+    // The pass email carries the ticket picture and PDF, so only that action may be larger.
+    const maxLength = raw && raw.indexOf('"action":"emailTicket"') !== -1 ? 4000000 : 20000;
+    if (!raw || raw.length > maxLength) return json({ ok: false, error: 'Invalid request' });
     const payload = JSON.parse(raw);
     const props = PropertiesService.getScriptProperties();
     const secret = props.getProperty('REGISTRATION_SECRET');
     if (!secret || payload.secret !== secret) return json({ ok: false, error: 'Unauthorized' });
 
-    if (payload.action === 'capabilities') return json({ok:true,version:4,sequenceIds:true,preferenceEdits:true,accompanyingNames:true,stayAdditions:true,detailEdits:true,razorpayPayments:true});
+    if (payload.action === 'capabilities') return json({ok:true,version:4,sequenceIds:true,preferenceEdits:true,accompanyingNames:true,stayAdditions:true,detailEdits:true,razorpayPayments:true,emailTicket:true});
+    if (payload.action === 'emailTicket') return json(emailTicket_(payload));
     if (payload.action === 'addStay' || payload.action === 'updateDetails') {
       lock = LockService.getScriptLock(); lock.waitLock(10000);
       return json(payload.action === 'addStay' ? addStay_(payload) : updateDetails_(payload));
@@ -192,6 +195,45 @@ function loginDelegate_(email,mobile) {
 }
 
 function book_() { return SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('SPREADSHEET_ID')); }
+// Emails the golden pass to the registered address: the pass picture inside the email, the PDF attached.
+function emailTicket_(p) {
+  const rec = records_().find(r => r.regId === String(p.regId || ''));
+  if (!rec) return {ok:false, error:'Registration not found.'};
+  const to = String((rec.basicData && rec.basicData.email) || '').trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) return {ok:false, error:'No email address is saved with this registration.'};
+  const cache = CacheService.getScriptCache(), key = 'mail:' + rec.regId, sent = Number(cache.get(key) || 0);
+  if (sent >= 5) return {ok:false, error:'This pass has been emailed several times today. Please check your inbox and spam folder.'};
+  if (MailApp.getRemainingDailyQuota() < 1) return {ok:false, error:'The daily email limit has been reached. Please try again tomorrow.'};
+  const fileBase = 'AROICON-2027-pass-' + rec.regId;
+  const picture = Utilities.newBlob(Utilities.base64Decode(String(p.image || '')), 'image/jpeg', fileBase + '.jpg');
+  const pdf = Utilities.newBlob(Utilities.base64Decode(String(p.pdf || '')), 'application/pdf', fileBase + '.pdf');
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const name = ((rec.basicData.salutation || '') + ' ' + (rec.basicData.fullName || '')).trim();
+  const site = 'https://can-aroicon-kerala-2027.pages.dev/';
+  const html =
+    '<div style="font-family:Arial,Helvetica,sans-serif;color:#173036;max-width:560px;margin:0 auto;line-height:1.5">' +
+    '<p style="font-size:15px">Dear ' + esc(name) + ',</p>' +
+    '<p style="font-size:15px">Your registration for <b>CAN Kerala AROICON 2027</b> is confirmed. Your delegate pass is below. ' +
+    'Please show it at the registration desk, on your phone or printed.</p>' +
+    '<p style="text-align:center;margin:18px 0"><img src="cid:pass" alt="CAN Kerala AROICON 2027 delegate pass ' + esc(rec.regId) + '" style="width:100%;max-width:420px;height:auto;border-radius:14px"></p>' +
+    '<p style="font-size:14px;margin:0">Registration no: <b>' + esc(rec.regId) + '</b><br>8–10 January 2027 · KPM Tripenta Hotel, Kozhikode</p>' +
+    '<p style="font-size:14px">The same pass is attached as a PDF. You can also open it anytime at ' +
+    '<a href="' + site + '" style="color:#0c6670">can-aroicon-kerala-2027.pages.dev</a> with your registered email and mobile number.</p>' +
+    '<p style="font-size:14px">Warm regards,<br>Organising Committee · CAN Kerala AROICON 2027<br>keralaaroi@gmail.com</p></div>';
+  MailApp.sendEmail({
+    to: to,
+    subject: 'Your CAN Kerala AROICON 2027 pass – ' + rec.regId,
+    body: 'Dear ' + name + ',\n\nYour registration ' + rec.regId + ' for CAN Kerala AROICON 2027 is confirmed. Your pass is attached as a PDF.\n' +
+      'You can also open it at ' + site + ' with your registered email and mobile number.\n\nOrganising Committee, CAN Kerala AROICON 2027',
+    htmlBody: html,
+    inlineImages: {pass: picture},
+    attachments: [pdf],
+    name: 'CAN Kerala AROICON 2027',
+    replyTo: 'keralaaroi@gmail.com'
+  });
+  cache.put(key, String(sent + 1), 21600);
+  return {ok:true, to: to.replace(/^(.)[^@]*(@.*)$/, '$1•••$2')};
+}
 function records_() {
   const sheet = book_().getSheetByName('Registrations'); checkHeaders(sheet);
   if (sheet.getLastRow() < 2) return [];

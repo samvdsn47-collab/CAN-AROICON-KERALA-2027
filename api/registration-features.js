@@ -7,6 +7,6 @@ export default async function handler(req,res) {
     const response=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({secret,action:'capabilities'}),redirect:'follow',signal:AbortSignal.timeout(20000)});
     const data=await response.json();
     if(!response.ok||!data.ok||Number(data.version)<4||!data.razorpayPayments||!data.sequenceIds||!data.preferenceEdits||!data.accompanyingNames)return res.status(503).json({ready:false});
-    return res.status(200).json({ready:true,version:data.version});
+    return res.status(200).json({ready:true,version:data.version,emailTicket:!!data.emailTicket});
   }catch{return res.status(503).json({ready:false})}
 }

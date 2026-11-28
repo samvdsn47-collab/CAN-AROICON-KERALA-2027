@@ -331,6 +331,20 @@
 
     <!-- LANDING VIEW: Register OR Login -->
     <section id="landingView" class="step-transition">
+      <!-- Shown when this device remembers a pass: opens the logged-in view without email/mobile. -->
+      <div id="myPassCard" class="hidden mb-5 rounded-2xl border border-[#C9A66E] bg-gradient-to-r from-[#F6E6A2] via-[#E9CF85] to-[#D4AF37] p-4 sm:p-5 no-print">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="min-w-0">
+            <p class="text-[11px] uppercase tracking-wider font-semibold text-[#5a4310]">Your pass on this device</p>
+            <p class="font-serif text-xl font-bold text-slate-900 truncate" id="myPassName"></p>
+            <p class="text-sm font-semibold text-[#5a4310]" id="myPassId"></p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            <button id="myPassOpenBtn" type="button" class="rounded-xl bg-[#2b1d05] px-4 py-2.5 text-sm font-semibold text-[#f6e6a2] hover:bg-black">Open my pass →</button>
+            <button id="myPassForgetBtn" type="button" class="text-xs font-semibold text-[#5a4310] underline underline-offset-2">Forget this device</button>
+          </div>
+        </div>
+      </div>
       <nav id="landingDocNav" aria-label="Conference information" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
         <a href="/popups/conference-brochure.html" data-pdf-kind="brochure" class="flex items-center justify-between gap-4 rounded-xl border border-[#CDB593] bg-[#FAF4EA] px-5 py-4 text-slate-900 shadow-sm hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sandbrand-700 transition">
           <span><span class="block text-sm font-semibold">Conference Brochure</span><span class="block text-xs text-slate-600 mt-1">Welcome and registration</span></span>
@@ -839,7 +853,10 @@
             </article>
             <div class="flex flex-wrap justify-center gap-2 no-print">
               <button id="downloadTicketBtn" type="button" class="rounded-xl bg-sandbrand-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-sandbrand-800">Download ticket (PDF)</button>
+              <button id="savePhotoBtn" type="button" class="rounded-xl border border-sandbrand-700 bg-white px-4 py-2.5 text-sm font-semibold text-sandbrand-800 hover:bg-sandbrand-50">Save to Photos</button>
+              <button id="emailPassBtn" type="button" class="hidden rounded-xl border border-sandbrand-700 bg-white px-4 py-2.5 text-sm font-semibold text-sandbrand-800 hover:bg-sandbrand-50">Email my pass</button>
             </div>
+            <p id="ticketActionStatus" role="status" aria-live="polite" class="hidden text-center text-sm text-slate-700 no-print"></p>
 
             <div id="delegateAccountNav" class="hidden grid grid-cols-1 sm:grid-cols-3 gap-2 no-print">
               <button id="accountPassBtn" type="button" class="rounded-xl border border-stone-300 bg-white px-3 py-3 text-sm font-semibold text-slate-800">View registration pass</button>
@@ -1780,6 +1797,8 @@
           box.innerHTML = '';
           new QRCode(box, { text: qrText, width: 256, height: 256, colorDark: '#2b1d05', colorLight: '#fffaf0', correctLevel: QRCode.CorrectLevel.L });
         }).catch(() => { box.textContent = state.regId; });
+        // Picture for Save to Photos / email, prepared now so phones still allow sharing on tap.
+        prepareTicketImage();
       }
       // The PDF contains only the ticket: print a one-page document built from it (A4 landscape).
       function ticketDocumentHtml() {
@@ -1815,6 +1834,188 @@
         const go = () => { frame.contentWindow.focus(); frame.contentWindow.print(); setTimeout(() => frame.remove(), 3000); };
         (doc.fonts && doc.fonts.ready ? doc.fonts.ready : Promise.resolve()).then(() => setTimeout(go, 250));
       }
+
+      // ---- Ticket picture (vertical golden ticket): used for Save to Photos, the email and its PDF ----
+      function roundRectPath(g, x, y, w, h, r) {
+        g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r);
+        g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
+      }
+      async function drawTicketCanvas() {
+        await loadQrLibrary();
+        if (document.fonts) await Promise.all(['700 40px Outfit', '600 40px Outfit', '500 40px Outfit', '700 40px "Cormorant Garamond"', '600 40px "Cormorant Garamond"'].map(f => document.fonts.load(f).catch(() => null)));
+        const S = { name: el('passName').textContent.trim(), inst: el('ticketInst').textContent.trim(), cat: el('ticketCategory').textContent, stay: el('ticketStay').textContent,
+          acc: el('ticketAccomp').textContent, meal: el('ticketMeal').textContent, id: state.regId, paid: !el('passTicket').classList.contains('unpaid'), qr: el('ticketQr').dataset.qrText || state.regId };
+        const W = 1080, X = 40, TW = 1000, P = 64, ink = '#2b1d05', soft = '#5a4310', cream = '#fffaf0', bg = '#F8F2E8';
+        const content = document.createElement('canvas'); content.width = W; content.height = 3000;
+        const g = content.getContext('2d');
+        const font = (w, s, serif) => w + ' ' + s + 'px ' + (serif ? '"Cormorant Garamond", Georgia, serif' : 'Outfit, Arial, sans-serif');
+        const spacing = v => { if ('letterSpacing' in g) g.letterSpacing = v; };
+        const line = (x1, y1, x2, y2) => { g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); };
+        const wrap = (text, maxW) => { const out = []; let cur = ''; for (const w of String(text).split(/\s+/).filter(Boolean)) { const t = cur ? cur + ' ' + w : w; if (g.measureText(t).width > maxW && cur) { out.push(cur); cur = w; } else cur = t; } if (cur) out.push(cur); return out.length ? out : ['']; };
+        let y = X + P;
+        // badge
+        const bx = X + P + 70, by = y + 70;
+        g.fillStyle = cream; g.beginPath(); g.arc(bx, by, 70, 0, Math.PI * 2); g.fill(); g.lineWidth = 3; g.strokeStyle = '#9e7626'; g.stroke();
+        g.fillStyle = '#9e7626'; g.textBaseline = 'alphabetic'; g.textAlign = 'left';
+        g.font = font(600, 62, true); const w5 = g.measureText('5').width; g.font = font(600, 38, true); const w1 = g.measureText('1').width;
+        g.font = font(600, 62, true); g.fillText('5', bx - (w5 + w1) / 2, by + 4); g.font = font(600, 38, true); g.fillText('1', bx - (w5 + w1) / 2 + w5, by - 12);
+        g.textAlign = 'center'; g.font = font(600, 13, true); spacing('4px'); g.fillText('YEARS OF', bx + 2, by + 24);
+        g.font = font(600, 33, true); spacing('2px'); g.fillText('AROI', bx + 1, by + 54); spacing('0px');
+        // event
+        const tx = X + P + 140 + 30; g.textAlign = 'left'; g.fillStyle = soft; g.font = font(700, 22); spacing('4px');
+        g.fillText('AROI KERALA CHAPTER', tx, y + 32); g.fillText('ANNUAL CONFERENCE', tx, y + 62);
+        g.fillStyle = ink; g.font = font(700, 54); spacing('3px'); g.fillText('CAN KERALA', tx, y + 124); g.fillText('AROICON 2027', tx, y + 182); spacing('0px');
+        y += 220;
+        // name and institution
+        g.fillStyle = ink; g.font = font(700, 82, true); for (const l of wrap(S.name, TW - 2 * P)) { y += 80; g.fillText(l, X + P, y); }
+        g.fillStyle = soft; g.font = font(400, 30); y += 8; for (const l of wrap(S.inst, TW - 2 * P)) { y += 40; g.fillText(l, X + P, y); }
+        // facts (2 x 2)
+        y += 40; const fx = X + P, fw = (TW - 2 * P) / 2, fh = 122;
+        g.strokeStyle = 'rgba(80,55,10,.35)'; g.lineWidth = 2;
+        line(fx, y, fx + 2 * fw, y); line(fx, y + fh, fx + 2 * fw, y + fh); line(fx, y + 2 * fh, fx + 2 * fw, y + 2 * fh); line(fx + fw, y, fx + fw, y + 2 * fh);
+        [['CATEGORY', S.cat], ['STAY', S.stay], ['ACCOMPANYING', S.acc], ['MEAL', S.meal]].forEach(([k, v], i) => {
+          const cx = fx + (i % 2) * fw + 24, cy = y + Math.floor(i / 2) * fh;
+          g.fillStyle = soft; g.font = font(700, 20); spacing('4px'); g.fillText(k, cx, cy + 42); spacing('0px');
+          g.fillStyle = ink; let size = 32; g.font = font(600, size); while (g.measureText(v).width > fw - 40 && size > 20) { size -= 2; g.font = font(600, size); }
+          g.fillText(v, cx, cy + 90);
+        });
+        y += 2 * fh + 52; g.fillStyle = soft; g.font = font(600, 26); spacing('3px');
+        g.fillText('8 – 10 JANUARY 2027', fx, y); y += 40; g.fillText('KPM TRIPENTA HOTEL · KOZHIKODE', fx, y); spacing('0px');
+        // perforation
+        y += 56; const perfY = y; g.setLineDash([14, 10]); g.strokeStyle = 'rgba(60,40,6,.45)'; g.lineWidth = 3; line(X + 50, perfY, X + TW - 50, perfY); g.setLineDash([]);
+        // stub
+        y += 56; const cx = X + TW / 2; g.textAlign = 'center';
+        g.font = font(700, 24); spacing('7px'); const rt = 'DELEGATE PASS', rw = g.measureText(rt).width + 56;
+        g.fillStyle = ink; roundRectPath(g, cx - rw / 2, y, rw, 54, 8); g.fill(); g.fillStyle = '#f6e6a2'; g.fillText(rt, cx + 3, y + 36); spacing('0px');
+        y += 54 + 52; g.fillStyle = soft; g.font = font(700, 22); spacing('6px'); g.fillText('REGISTRATION NO.', cx, y); spacing('0px');
+        y += 84; g.fillStyle = ink; g.font = font(700, 84, true); g.fillText(S.id, cx, y);
+        if (S.paid) { y += 28; g.font = font(700, 26); spacing('5px'); const pt = '✓ PAID', pw = g.measureText(pt).width + 48; g.fillStyle = '#0f6b4c'; roundRectPath(g, cx - pw / 2, y, pw, 48, 24); g.fill(); g.fillStyle = '#fff'; g.fillText(pt, cx + 2, y + 34); spacing('0px'); y += 48; }
+        y += 34;
+        const holder = document.createElement('div');
+        new QRCode(holder, { text: S.qr, width: 640, height: 640, colorDark: '#2b1d05', colorLight: '#fffaf0', correctLevel: QRCode.CorrectLevel.L });
+        const qrCanvas = holder.querySelector('canvas'), qs = 360;
+        g.fillStyle = cream; roundRectPath(g, cx - qs / 2 - 20, y, qs + 40, qs + 40, 18); g.fill(); g.strokeStyle = 'rgba(80,55,10,.3)'; g.lineWidth = 2; g.stroke();
+        g.imageSmoothingEnabled = false; g.drawImage(qrCanvas, cx - qs / 2, y + 20, qs, qs); g.imageSmoothingEnabled = true;
+        y += qs + 40 + 50; g.fillStyle = soft; g.font = font(500, 26); g.fillText('Show this pass at the registration desk', cx, y);
+        y += 40; g.font = font(500, 22); g.fillText('can-aroicon-kerala-2027.pages.dev', cx, y);
+        const endY = y + P - 8, TH = endY - X, H = endY + X;
+        // compose: page, ticket body, sheen, border, notches, then the content
+        const out = document.createElement('canvas'); out.width = W; out.height = H; const o = out.getContext('2d');
+        o.fillStyle = bg; o.fillRect(0, 0, W, H);
+        const grad = o.createLinearGradient(X, X, X + TW, X + TH);
+        [[0, '#8a6420'], [.2, '#d4af37'], [.44, '#f6e6a2'], [.62, '#cfa646'], [.84, '#9e7626'], [1, '#e6c76a']].forEach(([s, c]) => grad.addColorStop(s, c));
+        o.fillStyle = grad; roundRectPath(o, X, X, TW, TH, 48); o.fill();
+        const sheen = o.createLinearGradient(X, X + TH, X + TW, X);
+        sheen.addColorStop(.3, 'rgba(255,255,255,0)'); sheen.addColorStop(.42, 'rgba(255,255,255,.35)'); sheen.addColorStop(.54, 'rgba(255,255,255,0)');
+        o.fillStyle = sheen; roundRectPath(o, X, X, TW, TH, 48); o.fill();
+        o.strokeStyle = 'rgba(80,55,10,.35)'; o.lineWidth = 2; roundRectPath(o, X + 22, X + 22, TW - 44, TH - 44, 30); o.stroke();
+        o.fillStyle = bg; [X, X + TW].forEach(nx => { o.beginPath(); o.arc(nx, perfY, 36, 0, Math.PI * 2); o.fill(); });
+        o.drawImage(content, 0, 0, W, H, 0, 0, W, H);
+        return out;
+      }
+      let ticketImageReady = null;
+      function prepareTicketImage() {
+        ticketImageReady = drawTicketCanvas().then(canvas => new Promise(resolve => canvas.toBlob(png => resolve({ canvas, png }), 'image/png'))).catch(() => null);
+        return ticketImageReady;
+      }
+      const canvasJpeg = canvas => new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.88));
+      const blobBase64 = blob => new Promise((resolve, reject) => { const r = new FileReader(); r.onload = () => resolve(String(r.result).split(',')[1] || ''); r.onerror = reject; r.readAsDataURL(blob); });
+      // One-page A4 PDF holding the ticket picture (no PDF library needed).
+      function jpegToPdf(jpeg, iw, ih) {
+        const pw = 595.28, ph = 841.89, m = 28, s = Math.min((pw - 2 * m) / iw, (ph - 2 * m) / ih);
+        const dw = iw * s, dh = ih * s, dx = (pw - dw) / 2, dy = ph - m - dh;
+        const enc = new TextEncoder(), parts = [], offsets = []; let len = 0;
+        const push = b => { const bytes = typeof b === 'string' ? enc.encode(b) : b; parts.push(bytes); len += bytes.length; };
+        const obj = (n, body) => { offsets[n] = len; push(n + ' 0 obj\n'); body(); push('\nendobj\n'); };
+        push('%PDF-1.4\n');
+        obj(1, () => push('<< /Type /Catalog /Pages 2 0 R >>'));
+        obj(2, () => push('<< /Type /Pages /Kids [3 0 R] /Count 1 >>'));
+        obj(3, () => push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + pw + ' ' + ph + '] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>'));
+        obj(4, () => { push('<< /Type /XObject /Subtype /Image /Width ' + iw + ' /Height ' + ih + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + jpeg.length + ' >>\nstream\n'); push(jpeg); push('\nendstream'); });
+        const cs = 'q ' + dw.toFixed(2) + ' 0 0 ' + dh.toFixed(2) + ' ' + dx.toFixed(2) + ' ' + dy.toFixed(2) + ' cm /Im0 Do Q';
+        obj(5, () => push('<< /Length ' + cs.length + ' >>\nstream\n' + cs + '\nendstream'));
+        const xref = len;
+        push('xref\n0 6\n0000000000 65535 f \n' + [1, 2, 3, 4, 5].map(n => String(offsets[n]).padStart(10, '0') + ' 00000 n \n').join('') +
+          'trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF\n');
+        return new Blob(parts, { type: 'application/pdf' });
+      }
+      function ticketStatus(message) {
+        const p = el('ticketActionStatus'); p.textContent = message || ''; p.classList.toggle('hidden', !message);
+      }
+      // Save to Photos: iPhone share sheet has "Save Image"; Android and computers download into Gallery / Downloads.
+      async function saveTicketToPhotos() {
+        const ready = await (ticketImageReady || prepareTicketImage());
+        if (!ready) { ticketStatus('The ticket picture could not be made. Use Download ticket (PDF) instead.'); return; }
+        const file = new File([ready.png], 'AROICON-2027-pass-' + state.regId + '.png', { type: 'image/png' });
+        const isApple = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        if (isApple && navigator.canShare && navigator.canShare({ files: [file] })) {
+          try { await navigator.share({ files: [file], title: 'AROICON 2027 pass' }); ticketStatus('Choose "Save Image" to keep the pass in Photos.'); return; }
+          catch (error) { if (error && error.name === 'AbortError') return; }
+        }
+        const a = document.createElement('a'); a.href = URL.createObjectURL(ready.png); a.download = file.name;
+        document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+        ticketStatus(IS_PHONE ? 'Saved. Find the pass in your Gallery (Downloads) or Files.' : 'Saved to your Downloads folder.');
+      }
+      // Email works once the Apps Script has the emailTicket action (version v7); until then the button stays hidden.
+      let emailFeaturePromise = null;
+      function emailFeatureReady() {
+        emailFeaturePromise = emailFeaturePromise || fetch('/api/registration-features', { cache: 'no-store' }).then(r => r.json()).then(d => !!d.emailTicket).catch(() => false);
+        return emailFeaturePromise;
+      }
+      // Email: the pass picture inside the email body, plus the same pass as a PDF attachment.
+      async function emailTicket(automatic) {
+        if (!state.regId || !delegateAccessCode) return;
+        if (!(await emailFeatureReady())) { if (!automatic) ticketStatus('Email is not available yet. Please use Download ticket (PDF).'); return; }
+        const btn = el('emailPassBtn'); btn.disabled = true; btn.textContent = 'Sending…';
+        if (!automatic) ticketStatus('Sending your pass by email…');
+        try {
+          const ready = await (ticketImageReady || prepareTicketImage());
+          if (!ready) throw new Error('The ticket picture could not be made.');
+          const jpeg = await canvasJpeg(ready.canvas);
+          const jpegBytes = new Uint8Array(await jpeg.arrayBuffer());
+          const pdf = jpegToPdf(jpegBytes, ready.canvas.width, ready.canvas.height);
+          const response = await fetch('/api/email-ticket', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ regId: state.regId, accessCode: delegateAccessCode, image: await blobBase64(jpeg), pdf: await blobBase64(pdf) }) });
+          const data = await response.json().catch(() => ({}));
+          if (!response.ok || !data.ok) throw new Error(data.error || 'The email could not be sent.');
+          ticketStatus('Your pass has been emailed to ' + (data.to || 'your registered email') + '.');
+        } catch (error) {
+          ticketStatus((automatic ? 'We could not email your pass automatically. ' : '') + (error.message || 'The email could not be sent.') + ' Tap "Email my pass" to try again.');
+        } finally { btn.disabled = false; btn.textContent = 'Email my pass'; }
+      }
+      // Remember my pass on this device: only the registration number, private code and name are kept.
+      const MY_PASS_KEY = 'aroicon_my_pass_v1';
+      function rememberMyPass() {
+        if (!state.regId || !delegateAccessCode) return;
+        const name = el('passName').textContent.trim();
+        try { localStorage.setItem(MY_PASS_KEY, JSON.stringify({ regId: state.regId, code: delegateAccessCode, name })); } catch (_) {}
+        showMyPassCard();
+      }
+      function readMyPass() { try { const v = JSON.parse(localStorage.getItem(MY_PASS_KEY) || 'null'); return v && v.regId && v.code ? v : null; } catch (_) { return null; } }
+      function showMyPassCard() {
+        const saved = readMyPass();
+        el('myPassCard').classList.toggle('hidden', !saved);
+        if (saved) { el('myPassName').textContent = saved.name || 'Your registration'; el('myPassId').textContent = saved.regId; }
+      }
+      async function openMyPass() {
+        const saved = readMyPass(); if (!saved) return;
+        const btn = el('myPassOpenBtn'); btn.disabled = true; btn.textContent = 'Opening…';
+        try {
+          const response = await fetch('/api/rooms', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'rooms', regId: saved.regId, accessCode: saved.code }) });
+          const data = await response.json().catch(() => ({}));
+          if (response.status === 401) { localStorage.removeItem(MY_PASS_KEY); showMyPassCard(); throw new Error('This saved pass is no longer valid. Please log in with your email and mobile number.'); }
+          if (!response.ok || !data.ok || !data.record) throw new Error(data.error || 'Your pass could not be opened. Please retry.');
+          state.regId = data.record.regId; delegateAccessCode = saved.code; roomStatus = data; registry = data.candidates;
+          enterLoginPassMode(data.record);
+        } catch (error) { showToast(error.message); }
+        finally { btn.disabled = false; btn.textContent = 'Open my pass →'; }
+      }
+      el('myPassOpenBtn').addEventListener('click', openMyPass);
+      el('myPassForgetBtn').addEventListener('click', () => { try { localStorage.removeItem(MY_PASS_KEY); } catch (_) {} showMyPassCard(); showToast('This device no longer remembers your pass.'); });
+      el('savePhotoBtn').addEventListener('click', saveTicketToPhotos);
+      el('emailPassBtn').addEventListener('click', () => emailTicket(false));
+      emailFeatureReady().then(ok => el('emailPassBtn').classList.toggle('hidden', !ok));
+      showMyPassCard();
 
       function addedAccompanyingFee() {
         const above=Number(el('addAccompAbove').value)||0;
@@ -2545,7 +2746,7 @@
           const response=await fetch('/api/rooms',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'login',email,mobile})});
           const data=await response.json();if(!response.ok||!data.ok)throw new Error(data.error||'Login could not be completed. Please retry.');
           state.regId=data.record.regId;delegateAccessCode=data.accessCode;roomStatus=data;registry=data.candidates;
-          el('loginError').classList.add('hidden');enterLoginPassMode(data.record);el('login_mobile').value='';
+          el('loginError').classList.add('hidden');enterLoginPassMode(data.record);el('login_mobile').value='';rememberMyPass();
         }
         catch(error) { el('loginError').textContent=error.message; el('loginError').classList.remove('hidden'); }
         finally { btn.disabled=false; btn.textContent='Login & View My Pass →'; }
@@ -2794,6 +2995,7 @@
           renderPassCard(result.paymentMode==='test'?'Registration confirmed · Razorpay test payment':'Registration confirmed · Payment received');
           el('paymentContainer').classList.add('hidden');el('confirmationContainer').classList.remove('hidden');
           el('sheetSaveStatus').classList.add('hidden');showToast(result.paymentMode==='test'?'Test payment confirmed and registration saved.':'Payment confirmed and registration saved.');
+          rememberMyPass(); emailTicket(true);
         }catch(error){
           showToast(error.message||'Could not complete payment.');
           if(error.alreadyRegistered)el('duplicateSavedLoginBtn').classList.remove('hidden');
