@@ -92,7 +92,7 @@
           <button id="pdfCloseBtn" type="button" class="rounded-lg border border-stone-300 px-3 py-2 text-xs sm:text-sm font-semibold text-slate-800 hover:bg-stone-50">Close</button>
         </div>
       </div>
-      <div id="pdfPages" class="min-h-0 flex-1 overflow-y-auto bg-stone-100 p-2 sm:p-4" aria-label="Document page images"></div>
+      <div class="relative min-h-0 flex-1 bg-[#e9e4d8]"><p id="popupLoading" class="absolute inset-0 flex items-center justify-center text-sm font-semibold text-sandbrand-800">Loading…</p><iframe id="popupFrame" title="Conference information" class="h-full w-full border-0" loading="lazy"></iframe></div>
     </div>
   </div>
 
@@ -185,17 +185,24 @@
 
     <!-- LANDING VIEW: Register OR Login -->
     <section id="landingView" class="step-transition">
-      <nav aria-label="Conference documents" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
-        <a href="/api/document?kind=brochure&view=1" data-pdf-kind="brochure" class="flex items-center justify-between gap-4 rounded-xl border border-[#CDB593] bg-[#FAF4EA] px-5 py-4 text-slate-900 shadow-sm hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sandbrand-700 transition">
-          <span><span class="block text-sm font-semibold">Conference Brochure</span><span class="block text-xs text-slate-600 mt-1">Full brochure · opens here</span></span>
+      <nav aria-label="Conference information" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
+        <a href="/popups/conference-brochure.html" data-pdf-kind="brochure" class="flex items-center justify-between gap-4 rounded-xl border border-[#CDB593] bg-[#FAF4EA] px-5 py-4 text-slate-900 shadow-sm hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sandbrand-700 transition">
+          <span><span class="block text-sm font-semibold">Conference Brochure</span><span class="block text-xs text-slate-600 mt-1">Welcome and registration</span></span>
           <span aria-hidden="true" class="text-xl text-sandbrand-700">↗</span>
         </a>
-        <a href="/api/document?kind=programme&view=1" data-pdf-kind="programme" class="flex items-center justify-between gap-4 rounded-xl border border-[#CDB593] bg-[#FAF4EA] px-5 py-4 text-slate-900 shadow-sm hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sandbrand-700 transition">
-          <span><span class="block text-sm font-semibold">Scientific Programme</span><span class="block text-xs text-slate-600 mt-1">Sessions and schedule · opens here</span></span>
+        <a href="/popups/scientific-programme.html" data-pdf-kind="programme" class="flex items-center justify-between gap-4 rounded-xl border border-[#CDB593] bg-[#FAF4EA] px-5 py-4 text-slate-900 shadow-sm hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sandbrand-700 transition">
+          <span><span class="block text-sm font-semibold">Scientific Programme</span><span class="block text-xs text-slate-600 mt-1">Programme at a glance and daily sessions</span></span>
           <span aria-hidden="true" class="text-xl text-sandbrand-700">↗</span>
         </a>
-      </nav>
-      <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-stretch">
+        <a href="/popups/organising-committee.html" data-pdf-kind="committee" class="flex items-center justify-between gap-4 rounded-xl border border-[#CDB593] bg-[#FAF4EA] px-5 py-4 text-slate-900 shadow-sm hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sandbrand-700 transition">
+          <span><span class="block text-sm font-semibold">Organising Committee</span><span class="block text-xs text-slate-600 mt-1">Office bearers and conference committees</span></span>
+          <span aria-hidden="true" class="text-xl text-sandbrand-700">↗</span>
+        </a>
+        <a href="/popups/places-of-interest.html" data-pdf-kind="places" class="flex items-center justify-between gap-4 rounded-xl border border-[#CDB593] bg-[#FAF4EA] px-5 py-4 text-slate-900 shadow-sm hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sandbrand-700 transition">
+          <span><span class="block text-sm font-semibold">Places of Interest</span><span class="block text-xs text-slate-600 mt-1">Kozhikode sights, day trips and local food</span></span>
+          <span aria-hidden="true" class="text-xl text-sandbrand-700">↗</span>
+        </a>
+      </nav>     <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-stretch">
         <!-- New Registration Card -->
         <div class="md:col-span-6 bg-white rounded-2xl shadow-sm border border-stone-200 p-6 sm:p-7 flex flex-col justify-between">
           <div>
@@ -429,8 +436,8 @@
             </div>
           </div>
 
-          <!-- Q2: Accompanying Person Add-on (Always available) -->
-          <div class="hidden" aria-hidden="true">
+          <!-- Q2: Accompanying Person Add-on -->
+          <div class="mb-6">
             <label class="block text-sm font-semibold text-slate-800 mb-2.5">2. Accompanying Person (Optional Add-on)</label>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-2xl">
               <button type="button" data-accompanying="no" class="accomp-card p-3.5 rounded-xl border-2 text-left transition cursor-pointer">
@@ -463,7 +470,7 @@
 
           <!-- Q3: Registration Tier (Auto-gated by date) -->
           <div class="mb-6">
-            <label class="block text-sm font-semibold text-slate-800 mb-2.5">2. Registration Window <span class="text-rose-600">*</span></label>
+            <label class="block text-sm font-semibold text-slate-800 mb-2.5">3. Registration Window <span class="text-rose-600">*</span></label>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5" id="tierGrid">
               <button type="button" data-tier="early" class="tier-card p-3 rounded-xl border-2 text-left transition cursor-pointer"><div class="text-sm font-semibold text-slate-900">Early Bird</div><div class="text-xs text-slate-500" data-tier-sub="early">Till 6 Dec 2026</div></button>
               <button type="button" data-tier="regular" class="tier-card p-3 rounded-xl border-2 text-left transition cursor-pointer">
@@ -482,7 +489,7 @@
 
           <!-- Q4: Scientific Abstract -->
           <div id="abstractQuestionBlock" class="mb-6">
-            <label class="block text-sm font-semibold text-slate-800 mb-2.5">3. Will you be presenting an abstract / paper / poster?</label>
+            <label class="block text-sm font-semibold text-slate-800 mb-2.5">4. Will you be presenting an abstract / paper / poster?</label>
             <div class="grid grid-cols-2 gap-3 max-w-md">
               <button type="button" data-abstract="yes" class="abs-card p-3 rounded-xl border-2 text-left transition cursor-pointer">
                 <div class="text-sm font-semibold text-slate-900">Yes, presenting</div>
@@ -518,8 +525,8 @@
               </button>
             </div>
             <div id="roomSharingRegHint" class="mt-2.5 rounded-xl border border-sandbrand-200 bg-sandbrand-50/60 px-3.5 py-2.5 text-xs text-slate-700 leading-relaxed">
-              <span class="font-semibold text-sandbrand-900">Room-Sharing Partner Selection (After Login):</span>
-              After completing registration and logging into your account, you can choose whom to share your twin-sharing room with from a dropdown of <strong>registered delegates</strong> (Name &amp; Hospital). The other person must also be registered to appear in the list. Please complete this <strong>before 31 December 2026</strong> for prior room arrangements.
+              <span class="font-semibold text-sandbrand-900">Room-Sharing Preference:</span>
+              On the next page, you may enter a preferred partner's name and college or hospital. This is a request, and the final assignment will appear in Delegate Login once confirmed.
             </div>
           </div>
 
@@ -682,6 +689,12 @@
               <button id="accountRoomBtn" type="button" class="rounded-xl border border-stone-300 bg-white px-3 py-3 text-sm font-semibold text-slate-800">Room sharing partner</button>
               <button id="accountAccompBtn" type="button" class="rounded-xl border border-stone-300 bg-white px-3 py-3 text-sm font-semibold text-slate-800 disabled:bg-stone-200 disabled:text-stone-500 disabled:cursor-not-allowed">Add accompanying person</button>
             </div>
+            <nav id="loginDocumentNav" aria-label="Conference information" class="hidden grid grid-cols-2 sm:grid-cols-4 gap-2 no-print">
+              <button type="button" data-pdf-kind="brochure" class="rounded-xl border border-stone-300 bg-white px-2 py-3 text-xs font-semibold text-slate-800 hover:bg-sandbrand-50">Conference Brochure</button>
+              <button type="button" data-pdf-kind="programme" class="rounded-xl border border-stone-300 bg-white px-2 py-3 text-xs font-semibold text-slate-800 hover:bg-sandbrand-50">Scientific Programme</button>
+              <button type="button" data-pdf-kind="committee" class="rounded-xl border border-stone-300 bg-white px-2 py-3 text-xs font-semibold text-slate-800 hover:bg-sandbrand-50">Organising Committee</button>
+              <button type="button" data-pdf-kind="places" class="rounded-xl border border-stone-300 bg-white px-2 py-3 text-xs font-semibold text-slate-800 hover:bg-sandbrand-50">Places of Interest</button>
+            </nav>
             <div id="passDetailsGrid" class="bg-ivory border border-stone-200 rounded-xl p-4 sm:p-5 text-sm space-y-3"></div>
             <div id="confirmedProofPreview" class="hidden rounded-xl border border-stone-200 bg-white p-4 no-print">
               <p class="text-sm font-semibold text-slate-900 mb-2">Payment screenshot submitted</p>
@@ -736,6 +749,7 @@
               <button id="refreshRoomsBtn" type="button" class="text-sm underline">Refresh availability</button><p id="roommateCurrentStatus" class="text-xs text-slate-600"></p>
             </div>
 
+            <div id="roomAssignmentCard" class="hidden rounded-xl border border-sandbrand-200 bg-white p-5 text-sm text-slate-800 no-print"><h4 class="font-semibold text-slate-900 mb-2">Room-Sharing Partner</h4><p id="roomAssignmentStatus" role="status" aria-live="polite">Checking your room assignment…</p></div>
             <div id="roomPanelNoStay" class="hidden rounded-xl border border-stone-200 bg-white p-5 text-sm text-slate-700 no-print">Your registration does not include hotel accommodation, so room partner selection is unavailable.</div>
             <div id="accompanyingAddPanel" class="hidden rounded-xl border border-sandbrand-200 bg-white p-5 space-y-4 no-print">
               <div><h4 class="text-lg font-serif font-bold text-slate-900">Add accompanying person</h4><p class="text-sm text-slate-600">Add people to this registration. People under 10 are free. The registration tier and stay dates from your original booking apply.</p></div>
@@ -1147,10 +1161,9 @@
         return data;
       }
       async function refreshRooms() {
-        el('roommateDropdownBtn').disabled=true; el('saveRoommateBtn').disabled=true;
-        el('roommateCurrentStatus').textContent='Checking shared room availability…';
+        el('roomAssignmentStatus').textContent = 'Checking your room assignment…';
         try { await roomRequest('rooms'); renderRoommatePreferenceCard(); }
-        catch(e) { roomStatus=null; el('roommateCurrentStatus').textContent=e.message + ' Use Refresh availability to try again.'; }
+        catch (error) { roomStatus = null; el('roomAssignmentStatus').textContent = 'Room assignment could not be loaded. Please try this tab again.'; }
       }
 
       function normalizePhone(p) {
@@ -1393,6 +1406,7 @@
         state.regId = null;
         roomStatus = null; delegateAccessCode = ''; pendingRoommateId = null; roommateEditing = false; activeLoginPanel = 'pass';
         el('delegateAccountNav').classList.add('hidden');
+        el('loginDocumentNav').classList.add('hidden');
         el('duplicateRegistrationNotice').classList.add('hidden');
         el('duplicateSavedLoginBtn').classList.add('hidden');
         selectedProofRegistrationId = '';
@@ -1426,6 +1440,7 @@
         state.mode = 'login';
         activeLoginPanel = 'pass';
         el('delegateAccountNav').classList.remove('hidden');
+        el('loginDocumentNav').classList.remove('hidden');
         state.regId = record.regId;
         state.category = record.category;
         state.tier = record.tier;
@@ -1478,7 +1493,7 @@
 
         el('passAccessCode').textContent = delegateAccessCode;
         renderRoommatePreferenceCard();
-        if (state.accommodation !== 'none') refreshRooms();
+        if (state.mode === 'login') refreshRooms();
       }
 
       function addedAccompanyingFee() {
@@ -1500,7 +1515,8 @@
         el('additionalProofsPreview').classList.toggle('hidden',panel!=='pass'||!(state.amendments||[]).some(a=>a.proofViewUrl));
         el('accompanyingAddPanel').classList.toggle('hidden',panel!=='accompanying');
         el('roomPanelNoStay').classList.toggle('hidden',panel!=='room'||state.accommodation!=='none');
-        el('roommatePreferenceCard').classList.toggle('hidden',panel!=='room'||state.accommodation==='none');
+        el('roommatePreferenceCard').classList.add('hidden');
+        el('roomAssignmentCard').classList.toggle('hidden',panel!=='room'||state.accommodation==='none');
         for(const [name,id] of [['pass','accountPassBtn'],['room','accountRoomBtn'],['accompanying','accountAccompBtn']]){
           const active=name===panel,button=el(id);
           button.classList.toggle('bg-sandbrand-700',active);
@@ -1529,30 +1545,19 @@
           ${r.partnerId?' · Already paired':''}</small></button>`).join('') || '<p class="p-3 text-sm">No delegates with matching stay dates found.</p>';
       }
       function renderRoommatePreferenceCard() {
-        const show=['sat_only','fri_and_sat'].includes(state.accommodation);
-        el('roommatePreferenceCard').classList.toggle('hidden',!show || (state.mode==='login' && activeLoginPanel!=='room'));
-        if(!show) return;
-        const partner=registry.find(r=>r.regId===roomStatus?.partnerId);
-        state.tailoredData.preferredRoommateId=partner?.regId || '';
-        state.tailoredData.preferredRoommateLabel=partner ? partner.basicData.fullName+' — '+(partner.basicData.college||'') : '';
-        el('passDetailsGrid').innerHTML=renderReviewHTML();
-        const paired=!!roomStatus?.partnerId;
-        const canChange=paired && !!roomStatus?.canChangePartner && !roomStatus?.closed;
-        const locked=!roomStatus || roomStatus.closed || (paired && !roommateEditing);
-        el('changeRoommateBtn').classList.toggle('hidden', !canChange || roommateEditing);
-        el('roommatePickerControls').classList.toggle('hidden', !!roomStatus?.closed || (paired && !roommateEditing));
-        el('roommateSaveFeedback').classList.toggle('hidden', !roomStatus?.partnerId);
-        if (roomStatus?.partnerId) {
-          el('roommateSaveFeedback').textContent = 'Room partner confirmed: ' + (partner?.basicData?.fullName || 'assigned delegate') + '. The selection is saved for both delegates.' + (roommateEditing ? ' Choose an available replacement below.' : '');
-        }
-        el('roommateDropdownBtn').disabled=locked;
-        el('saveRoommateBtn').disabled=locked;
-        el('roommatePairedInfoBox').classList.add('hidden');
-        el('roommateDropdownMenu').classList.add('hidden');
-        el('roommateDropdownLabel').textContent=partner ? partner.basicData.fullName+' — '+(partner.basicData.college||'') : 'Select a delegate with the same stay dates…';
-        el('roommateCurrentStatus').textContent=partner ? 'Confirmed for both delegates: '+partner.basicData.fullName+(canChange ? '. You may change this partner before 31 December 2026.' : '. Contact organizers for changes.') :
-          roomStatus?.closed ? 'Partner selection has closed. Organizers will assign a partner if you remain unpaired.' : 'No partner selected. Choose here by 31 December 2026, or log in later to choose. If still unpaired, organizers will assign a partner after that date.';
-        renderRoommateDropdownList();
+        el('roommatePreferenceCard').classList.add('hidden');
+        if (state.accommodation === 'none') return;
+        const partner = registry.find(r => r.regId === roomStatus?.partnerId);
+        const preferredName = state.tailoredData?.preferredPartnerName || '';
+        const preferredCollege = state.tailoredData?.preferredPartnerCollege || '';
+        const status = roomStatus?.partnerId
+          ? 'Confirmed room partner: ' + (partner?.basicData?.fullName || 'assigned delegate') +
+            (partner?.basicData?.college ? ' — ' + partner.basicData.college : '') + '.'
+          : 'Your room partner has not yet been assigned.' +
+            (preferredName ? ' Your request: ' + preferredName + ' — ' + preferredCollege + '.' : '');
+        el('roomAssignmentStatus').textContent = status;
+        if (state.mode === 'login') el('accountAccompBtn').disabled = !roomStatus?.canAddAccompanying;
+        el('passDetailsGrid').innerHTML = renderReviewHTML();
       }
 
       function syncSidebarAndStep2UI() {
@@ -1629,7 +1634,7 @@
 
         const showAbstract = state.category === 'pg_resident' || state.category === 'delegate';
         el('abstractQuestionBlock').classList.toggle('hidden', !showAbstract);
-        el('accomQNum').textContent = showAbstract ? '4.' : '3.';
+        el('accomQNum').textContent = showAbstract ? '5.' : '4.';
         if (!showAbstract) {
           state.abstract = 'no';
         }
@@ -1826,9 +1831,21 @@
 
         let html = '';
 
-        html += `
-          <p class="rounded-xl border border-sandbrand-200 bg-sandbrand-50/40 p-3 text-xs text-slate-700">To add an accompanying person, complete your registration first, then use <strong>Add accompanying person</strong> in Delegate Login.</p>
-        `;
+        if (state.hasAccompanying) {
+          html += `
+            <div class="border border-stone-200 rounded-xl p-4 sm:p-5 space-y-4">
+              <h4 class="font-semibold text-slate-900 text-sm border-b border-stone-100 pb-2">Accompanying Person Details</h4>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                ${buildInput('accompanyingName', 'Accompanying Person Full Name', 'text', true, 'Full name')}
+                ${buildSelect('accompanyingRelation', 'Association', [
+                  { value: 'Family / Relative', label: 'Family / Relative' },
+                  { value: 'Friend / Colleague', label: 'Friend / Colleague' },
+                  { value: 'Companion', label: 'Companion' },
+                ])}
+              </div>
+            </div>
+          `;
+        }
 
         if (state.abstract === 'yes') {
           html += `
@@ -1856,19 +1873,13 @@
         if (state.accommodation !== 'none') {
           html += `
             <div class="border border-sandbrand-200 bg-sandbrand-50/30 rounded-xl p-4 sm:p-5 space-y-3">
-              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-sandbrand-100 pb-2">
-                <h4 class="font-semibold text-sandbrand-900 text-sm">Room-Sharing Partner Preference</h4>
-                <span class="text-[11px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">Choose by 31 Dec 2026</span>
+              <h4 class="font-semibold text-sandbrand-900 text-sm border-b border-sandbrand-100 pb-2">Preferred Twin-Sharing Partner</h4>
+              <p class="text-xs text-slate-700">You may suggest someone even if they have not registered yet. Leave both fields blank if you have no preference.</p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                ${buildInput('preferredPartnerName', 'Preferred Partner Name', 'text', false, 'Full name')}
+                ${buildInput('preferredPartnerCollege', 'Preferred Partner College / Hospital', 'text', false, 'College or hospital')}
               </div>
-              <p class="text-xs text-slate-700 leading-relaxed">
-                You can choose a room-sharing partner from the <strong>registered delegates</strong> list on the final page after completing registration, or later through <strong>Delegate Login</strong>. The other person must also be registered and have matching stay dates. Choose by <strong>31 December 2026</strong>. If you have not chosen a partner by then, the organizers will assign one after 31 December.
-              </p>
-              <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Preferred Room-Sharing Partner</label>
-                <div class="w-full rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-2 text-xs text-slate-500">
-                  Unlocked after registration &amp; login — select from registered delegates before 31 Dec 2026
-                </div>
-              </div>
+              <p class="text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded-lg p-2.5"><strong>Please note:</strong> This is a preference, not a confirmed room assignment. We will make every effort to accommodate your request, but matching depends on availability and compatible stay dates. If we cannot arrange your preferred partner, we will assign another suitable room partner.</p>
             </div>
           `;
         }
@@ -1891,6 +1902,13 @@
       function collectStep3Data() {
         const form=el('dynamicForm');
         if(!validateVisibleForm(form)) return false;
+        const preferredName = form.querySelector('[name="preferredPartnerName"]')?.value.trim() || '';
+        const preferredCollege = form.querySelector('[name="preferredPartnerCollege"]')?.value.trim() || '';
+        if (preferredName && !preferredCollege || preferredCollege && !preferredName) {
+          showToast('Enter both your preferred partner’s name and college / hospital, or leave both blank.');
+          form.querySelector('[name="' + (preferredName ? 'preferredPartnerCollege' : 'preferredPartnerName') + '"]').focus();
+          return false;
+        }
         form.querySelectorAll('input, select, textarea').forEach(inp=>{
           if(!inp.disabled && inp.getClientRects().length) state.tailoredData[inp.name]=inp.value.trim();
         });
@@ -1926,15 +1944,9 @@
 
         rows.push(['Accommodation', state.accommodation === 'none' ? ACCOM_LABELS[state.accommodation] : `${ACCOM_LABELS[state.accommodation]} (Twin-Sharing)`]);
         if (state.accommodation !== 'none') {
-          const pairedBy = typeof getSelectedByOther === 'function' ? getSelectedByOther(state.regId) : null;
-          const pairedByLabel = pairedBy
-            ? `${pairedBy.basicData?.salutation || ''} ${pairedBy.basicData?.fullName || ''}`.trim() + ` — ${pairedBy.basicData?.college || ''}` + ' (Selected you)'
-            : '';
-          rows.push([
-            'Room-Sharing Partner',
-            t.preferredRoommateLabel || pairedByLabel || 'Not selected yet — organizers will assign after 31 Dec 2026 if you do not choose',
-          ]);
-          rows.push(['Room-sharing selection', 'Choose on the final registration page or after login by 31 Dec 2026. If unpaired, organizers will assign a partner after 31 Dec.']);
+          rows.push(['Preferred twin-sharing partner', t.preferredPartnerName ? `${t.preferredPartnerName} — ${t.preferredPartnerCollege || ''} (request only)` : 'No preference provided']);
+          const assigned = registry.find(r => r.regId === roomStatus?.partnerId);
+          if (assigned) rows.push(['Confirmed room partner', `${assigned.basicData?.fullName || 'Assigned delegate'} — ${assigned.basicData?.college || ''}`]);
         }
         rows.push(['Lunch & Banquet', t.mealPref || 'Non-Vegetarian']);
         if (state.hasAccompanying) {
@@ -2453,21 +2465,21 @@
       el('newRegBtn').addEventListener('click', showLanding);
 
       let previousPdfOverflow = '';
+      const popupConfig = {
+        brochure: { title: 'Conference Brochure', hint: 'Welcome and registration information', page: '/popups/conference-brochure.html', download: '/api/document?kind=brochure' },
+        programme: { title: 'Scientific Programme', hint: 'Programme at a glance and daily sessions', page: '/popups/scientific-programme.html', download: '/api/document?kind=programme' },
+        committee: { title: 'Organising Committee', hint: 'Office bearers and conference committees', page: '/popups/organising-committee.html', download: '/api/document?kind=committee' },
+        places: { title: 'Places of Interest', hint: 'Explore Kozhikode and nearby destinations. Tap a place for directions.', page: '/popups/places-of-interest.html', download: '' },
+      };
       function openPdfModal(kind) {
-        const isBrochure = kind === 'brochure';
-        el('pdfModalTitle').textContent = isBrochure ? 'Conference Brochure' : 'Scientific Programme';
-        el('pdfModalHint').textContent = isBrochure ? 'Complete brochure preview' : 'Preview begins on page 2. Download includes the full programme.';
-        el('pdfDownloadBtn').href = '/api/document?kind=' + kind;
-        const pageNumbers = isBrochure ? Array.from({length: 13}, (_, i) => i + 1) : [2, 3, 4, 5, 6];
-        el('pdfPages').innerHTML = pageNumbers.map((page, index) => {
-          const pageId = String(page).padStart(2, '0');
-          const file = '/assets/previews/' + kind + '-' + pageId + '.svg';
-          return '<figure class="mx-auto mb-4 max-w-[850px] overflow-hidden rounded-lg bg-white shadow-sm">' +
-            '<img src="' + file + '" alt="' + (isBrochure ? 'Brochure' : 'Scientific programme') + ' page ' + page + '"' +
-            ' loading="' + (index === 0 ? 'eager' : 'lazy') + '" decoding="async" width="1000" height="1416" class="block h-auto w-full">' +
-            '<figcaption class="border-t border-stone-200 px-3 py-1.5 text-center text-xs text-slate-600">Page ' + page + '</figcaption></figure>';
-        }).join('');
-        el('pdfPages').scrollTop = 0;
+        const config = popupConfig[kind];
+        if (!config) return;
+        el('pdfModalTitle').textContent = config.title;
+        el('pdfModalHint').textContent = config.hint;
+        el('pdfDownloadBtn').classList.toggle('hidden', !config.download);
+        if (config.download) el('pdfDownloadBtn').href = config.download;
+        el('popupLoading').classList.remove('hidden');
+        el('popupFrame').src = config.page;
         previousPdfOverflow = document.body.style.overflow;
         document.body.style.overflow = 'hidden';
         el('pdfModal').classList.remove('hidden');
@@ -2475,9 +2487,10 @@
       }
       function closePdfModal() {
         el('pdfModal').classList.add('hidden');
-        el('pdfPages').innerHTML = '';
+        el('popupFrame').src = 'about:blank';
         document.body.style.overflow = previousPdfOverflow;
       }
+      el('popupFrame').addEventListener('load', () => el('popupLoading').classList.add('hidden'));
       document.querySelectorAll('[data-pdf-kind]').forEach(link => link.addEventListener('click', event => {
         event.preventDefault();
         openPdfModal(link.dataset.pdfKind);
