@@ -222,6 +222,7 @@
           <button id="startRegisterBtn" type="button" class="w-full py-3 px-5 rounded-xl bg-sandbrand-700 hover:bg-sandbrand-800 text-white font-semibold text-sm shadow-sm transition cursor-pointer">
             Start New Registration &rarr;
           </button>
+          <p id="savedDraftHint" class="hidden mt-2 text-xs text-slate-600">Your unfinished registration is saved on this device. Continue where you left off.</p>
         </div>
 
         <!-- Returning Registrant Login Card -->
@@ -1336,6 +1337,82 @@
       };
 
       const el = (id) => document.getElementById(id);
+      const REGISTRATION_DRAFT_KEY='aroicon_registration_draft_v1';
+      const REGISTRATION_PROOF_KEY='aroicon_registration_proof_v1';
+      let restoringDraft=false, draftSaveTimer=null;
+      function readRegistrationDraft() {
+        try {
+          const draft=JSON.parse(localStorage.getItem(REGISTRATION_DRAFT_KEY)||'null');
+          return draft?.version===1 && Date.now()-draft.savedAt<60*86400000 && draft.state?.mode==='register' ? draft : null;
+        } catch (_) { return null; }
+      }
+      function registrationFieldValues() {
+        const values={};
+        document.querySelectorAll('#basicForm [id], #dynamicForm [id], #policyConsent').forEach(field=>{
+          if(!field.matches('input,select,textarea')||field.type==='file'||field.type==='password')return;
+          values[field.id]=field.type==='checkbox'?field.checked:field.value;
+        });
+        return values;
+      }
+      function saveRegistrationDraft() {
+        if(restoringDraft||state.mode!=='register'||state.regId)return;
+        if(state.step===1&&!['b_fullName','b_email','b_phone'].some(id=>el(id)?.value.trim()))return;
+        try {
+          const draftState=Object.fromEntries(['step','category','hasAccompanying','accompAbove10','accompBelow10','categoryManuallyPicked','lockedCategory','tier','abstract','accommodation','basicData','tailoredData','payMethod','upiApp'].map(key=>[key,state[key]]));
+          localStorage.setItem(REGISTRATION_DRAFT_KEY,JSON.stringify({version:1,savedAt:Date.now(),step:state.step,state:{...draftState,mode:'register'},fields:registrationFieldValues()}));
+        } catch (_) { /* Storage may be disabled or full; the current form still works. */ }
+      }
+      function scheduleRegistrationDraft() {
+        if(state.mode!=='register')return;
+        clearTimeout(draftSaveTimer);
+        draftSaveTimer=setTimeout(saveRegistrationDraft,200);
+      }
+      function clearRegistrationDraft() {
+        clearTimeout(draftSaveTimer);
+        try {localStorage.removeItem(REGISTRATION_DRAFT_KEY);localStorage.removeItem(REGISTRATION_PROOF_KEY);}catch(_){}
+      }
+      function restoreDraftFields(fields,selector) {
+        document.querySelectorAll(selector).forEach(field=>{
+          if(!field.id||!(field.id in fields)||!field.matches('input,select,textarea'))return;
+          if(field.type==='checkbox')field.checked=Boolean(fields[field.id]);
+          else if(field.type!=='file'&&field.type!=='password')field.value=fields[field.id];
+        });
+      }
+      function resumeRegistrationDraft(draft) {
+        restoringDraft=true;
+        enterRegisterMode();
+        Object.assign(state,draft.state,{mode:'register',regId:null});
+        const fields=draft.fields||{};
+        for(const id of ['b_state','b_collegeRole','b_sector'])if(id in fields&&el(id))el(id).value=fields[id];
+        updateDistrictFieldMode();
+        populateCollegeDropdown();
+        restoreDraftFields(fields,'#basicForm [id]');
+        updateInstitutionFieldsVisibility();
+        renderStep3Tailored();
+        restoreDraftFields(fields,'#dynamicForm [id], #policyConsent');
+        el('f_preferredPartnerName')?.dispatchEvent(new Event('input'));
+        syncSidebarAndStep2UI();
+        const step=Math.max(1,Math.min(5,Number(draft.step)||1));
+        if(step>=4){el('reviewSummaryCard').innerHTML=renderReviewHTML();el('reviewContainer').classList.remove('hidden');el('confirmationContainer').classList.add('hidden');}
+        if(step===5){el('paymentContainer').classList.remove('hidden');syncPaymentUI();}
+        setStepper(step);
+        restoringDraft=false;
+        restoreRegistrationProof();
+        showToast('Your registration draft has been restored.');
+      }
+      function restoreRegistrationProof() {
+        try {
+          const saved=JSON.parse(localStorage.getItem(REGISTRATION_PROOF_KEY)||'null');
+          if(!saved?.dataUrl||!/^data:image\/(jpeg|png|webp);base64,/.test(saved.dataUrl))return;
+          const binary=atob(saved.dataUrl.split(',')[1]);
+          const bytes=Uint8Array.from(binary,c=>c.charCodeAt(0));
+          const file=new File([bytes],saved.name||'payment-screenshot',{type:saved.type});
+          if(file.size>1500000)return;
+          const transfer=new DataTransfer();transfer.items.add(file);
+          el('paymentProofFile').files=transfer.files;
+          el('paymentProofFile').dispatchEvent(new Event('change'));
+        } catch (_) { /* The visitor can choose the screenshot again if the browser blocks restoration. */ }
+      }
 
       function showToast(msg) {
         const box = el('toastBox');
@@ -1429,7 +1506,11 @@
       }
 
       function showLanding() {
+        saveRegistrationDraft();
         state.mode = 'landing';
+        const hasDraft=Boolean(readRegistrationDraft());
+        el('startRegisterBtn').textContent=hasDraft?'Continue Registration →':'Start New Registration →';
+        el('savedDraftHint').classList.toggle('hidden',!hasDraft);
         el('landingView').classList.remove('hidden');
         el('workspaceGrid').classList.add('hidden');
         el('regStepperBar').classList.add('hidden');
@@ -1817,6 +1898,7 @@
 
       function setStepper(step) {
         state.step = step;
+        saveRegistrationDraft();
         el('step1View').classList.toggle('hidden', step !== 1);
         el('step2View').classList.toggle('hidden', step !== 2);
         el('step3View').classList.toggle('hidden', step !== 3);
@@ -2148,7 +2230,11 @@
 
 
       // Landing Page Listeners
-      el('startRegisterBtn').addEventListener('click', enterRegisterMode);
+      el('startRegisterBtn').addEventListener('click', () => {
+        const draft=readRegistrationDraft();
+        if(draft)resumeRegistrationDraft(draft);
+        else enterRegisterMode();
+      });
       el('headerHomeBtn').addEventListener('click', showLanding);
       el('step1BackHomeBtn').addEventListener('click', showLanding);
 
@@ -2327,7 +2413,10 @@
       el('backToStep1FooterBtn').addEventListener('click', () => setStepper(1));
 
       el('toStep3Btn').addEventListener('click', () => {
+        saveRegistrationDraft();
         renderStep3Tailored();
+        restoreDraftFields(readRegistrationDraft()?.fields||{},'#dynamicForm [id]');
+        el('f_preferredPartnerName')?.dispatchEvent(new Event('input'));
         setStepper(3);
       });
 
@@ -2427,8 +2516,12 @@
         if (valid) {
           selectedProofPreviewUrl = URL.createObjectURL(file);
           el('paymentProofImage').src = selectedProofPreviewUrl;
+          const reader=new FileReader();
+          reader.onload=()=>{if(state.mode==='register')try{localStorage.setItem(REGISTRATION_PROOF_KEY,JSON.stringify({dataUrl:String(reader.result),name:file.name,type:file.type}));}catch(_){}};
+          reader.readAsDataURL(file);
         } else {
           el('paymentProofImage').removeAttribute('src');
+          try{localStorage.removeItem(REGISTRATION_PROOF_KEY);}catch(_){}
           if (file) showToast('Choose a JPG, PNG or WebP screenshot smaller than 1.5 MB.');
         }
       });
@@ -2505,6 +2598,7 @@
           saveRecordToRegistry(saved);
           pendingSheetRecord = null;
           try { sessionStorage.removeItem(PENDING_SAVE_KEY); } catch (_) {}
+          clearRegistrationDraft();
           renderPassCard(saved.payment.status === 'NO_PAYMENT_REQUIRED' ? 'Registration received · No payment required' : 'Registration received · Payment screenshot submitted');
           el('paymentContainer').classList.add('hidden');
           el('confirmationContainer').classList.remove('hidden');
@@ -2773,6 +2867,13 @@
         return !changed;
       }
 
+      document.querySelectorAll('#basicForm, #dynamicForm, #policyConsent').forEach(node=>{
+        node.addEventListener('input',scheduleRegistrationDraft);
+        node.addEventListener('change',scheduleRegistrationDraft);
+      });
+      el('workspaceGrid').addEventListener('click',scheduleRegistrationDraft);
+      window.addEventListener('pagehide',saveRegistrationDraft);
+      document.addEventListener('visibilitychange',()=>{if(document.hidden)saveRegistrationDraft();});
       showLanding();
       refreshRegistrationWindow();
       setInterval(refreshRegistrationWindow, 1000);
