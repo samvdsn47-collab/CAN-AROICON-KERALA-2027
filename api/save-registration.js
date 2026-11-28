@@ -42,7 +42,6 @@ export default async function handler(req, res) {
   }
   try {
     if (record.totalFee > 0) {
-      if (!process.env.BLOB_READ_WRITE_TOKEN) return res.status(503).json({ error: 'Screenshot storage is not connected yet. Please retry later.' });
       const bytes = Buffer.from(proof.base64, 'base64');
       if (bytes.length < 100 || bytes.length > 1500000) return res.status(400).json({ error: 'Screenshot must be 1.5 MB or smaller.' });
       const jpeg = proof.mime === 'image/jpeg' && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
