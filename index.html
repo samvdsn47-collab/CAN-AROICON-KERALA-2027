@@ -223,7 +223,7 @@
               </div>
               <div>
                 <label for="login_mobile" class="block text-xs font-semibold text-slate-700 mb-1">Password (Mobile Number) <span class="text-rose-600">*</span></label>
-                <input id="login_mobile" name="loginMobile" type="password" autocomplete="current-password" required placeholder="Your registered mobile number" class="w-full rounded-xl border border-stone-300 px-3.5 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-sandbrand-600" />
+                <div class="relative"><input id="login_mobile" name="loginMobile" type="password" inputmode="tel" autocomplete="current-password" required placeholder="Your registered mobile number" class="w-full rounded-xl border border-stone-300 px-3.5 pr-20 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-sandbrand-600" /><button id="toggleLoginPassword" type="button" aria-label="Show password" aria-pressed="false" class="absolute inset-y-0 right-2 px-2 text-sm font-semibold text-sandbrand-700">Show</button></div>
               </div>
               <p id="loginError" class="hidden text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2"></p>
               <button id="loginSubmitBtn" type="submit" class="w-full py-3 px-5 rounded-xl bg-ochre-500 hover:bg-ochre-600 text-white font-semibold text-sm shadow-sm transition cursor-pointer">
@@ -623,7 +623,11 @@
             <div id="paymentProofWrap" class="rounded-xl border border-stone-200 bg-stone-50 p-4 space-y-2">
               <label for="paymentProofFile" class="block text-sm font-semibold text-slate-900">Upload bank transfer screenshot <span class="text-rose-600">*</span></label>
               <input id="paymentProofFile" type="file" accept="image/jpeg,image/png,image/webp" class="block w-full text-sm text-slate-700" />
-              <p class="text-xs text-slate-600">JPG, PNG or WebP, up to 1.5 MB. Your registration continues after the screenshot is stored. Keep your bank transfer reference for your records.</p>
+              <p class="text-xs text-slate-600">JPG, PNG or WebP, up to 1.5 MB. Check the preview below. Choose another file to change it before saving.</p>
+              <div id="paymentProofPreview" class="hidden rounded-lg border border-stone-200 bg-white p-3">
+                <p class="text-xs font-semibold text-slate-800 mb-2">Screenshot selected for upload</p>
+                <img id="paymentProofImage" alt="Preview of the selected bank transfer screenshot" class="max-h-80 max-w-full rounded-lg object-contain" />
+              </div>
             </div>
             <div id="payPanelUpi" class="hidden"></div>
             <div id="payPanelCard" class="hidden"></div>
@@ -659,6 +663,10 @@
             </div>
 
             <div id="passDetailsGrid" class="bg-ivory border border-stone-200 rounded-xl p-4 sm:p-5 text-sm space-y-3"></div>
+            <div id="confirmedProofPreview" class="hidden rounded-xl border border-stone-200 bg-white p-4 no-print">
+              <p class="text-sm font-semibold text-slate-900 mb-2">Payment screenshot submitted</p>
+              <img id="confirmedProofImage" alt="Submitted bank transfer screenshot" class="max-h-80 max-w-full rounded-lg object-contain" />
+            </div>
 
             <!-- Post-Login Room-Sharing Partner Preference -->
             <div class="rounded-xl bg-stone-50 border p-4 text-sm"><strong>Your delegate login</strong><p>Username: your registered email address. Password: your registered mobile number.</p><code id="passAccessCode" class="hidden"></code></div>
@@ -673,7 +681,8 @@
                 <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 shrink-0">Before 31 Dec 2026</span>
               </div>
 
-              <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-start">
+              <div id="roommateSaveFeedback" role="status" aria-live="polite" class="hidden rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm font-semibold text-emerald-900"></div>
+              <div id="roommatePickerControls" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-start">
                 <div class="sm:col-span-9 relative" id="roommateDropdownWrap">
                   <label class="block text-xs font-semibold text-slate-700 mb-1">Preferred Roommate (Registered Delegates Only)</label>
                   <button id="roommateDropdownBtn" type="button" class="w-full flex items-center justify-between gap-2 rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-left text-sm text-slate-900 hover:border-sandbrand-600 focus:outline-none focus:ring-2 focus:ring-sandbrand-600 cursor-pointer">
@@ -708,9 +717,6 @@
               <div class="flex flex-wrap gap-2">
                 <button id="printPassBtn" type="button" class="px-4 py-2 rounded-xl border border-stone-300 bg-white hover:bg-stone-50 text-slate-800 text-xs sm:text-sm font-semibold transition cursor-pointer">
                   Print / Save PDF
-                </button>
-                <button id="downloadJsonBtn" type="button" class="px-4 py-2 rounded-xl border border-stone-300 bg-white hover:bg-stone-50 text-slate-800 text-xs sm:text-sm font-semibold transition cursor-pointer">
-                  Export Record (JSON)
                 </button>
               </div>
               <button id="newRegBtn" type="button" class="px-4 py-2 rounded-xl bg-sandbrand-700 hover:bg-sandbrand-800 text-white text-xs sm:text-sm font-semibold transition cursor-pointer">
@@ -1078,6 +1084,8 @@
       function saveRecordToRegistry(record) { /* Central registry is authoritative. */ }
       let delegateAccessCode = '';
       let roomStatus = null;
+      let selectedProofPreviewUrl = '';
+      let selectedProofRegistrationId = '';
       async function roomRequest(action, partnerId) {
         const response = await fetch('/api/rooms', {method:'POST', headers:{'Content-Type':'application/json'},
           body:JSON.stringify({action,regId:state.regId,accessCode:delegateAccessCode,partnerId})});
@@ -1329,6 +1337,12 @@
         state.lockedCategory = null;
         state.regId = null;
         roomStatus = null; delegateAccessCode = ''; pendingRoommateId = null;
+        selectedProofRegistrationId = '';
+        if (selectedProofPreviewUrl) URL.revokeObjectURL(selectedProofPreviewUrl);
+        selectedProofPreviewUrl = '';
+        el('paymentProofFile').value = '';
+        el('paymentProofPreview').classList.add('hidden');
+        el('paymentProofImage').removeAttribute('src');
         el('basicForm').reset();
         el('b_state').value = 'Kerala';
         updateDistrictFieldMode();
@@ -1391,6 +1405,12 @@
         el('passMeta').textContent = `${FEES[state.category].label} · ${TIER_LABELS[state.tier]} · ${formatINR(getTotalFee())}`;
         el('passId').textContent = state.regId;
         el('passDetailsGrid').innerHTML = renderReviewHTML();
+        const proofSource = state.tailoredData?.paymentProofViewUrl ||
+          (selectedProofRegistrationId === state.regId ? selectedProofPreviewUrl : '');
+        const showProof = state.payment?.status === 'PROOF_SUBMITTED' && Boolean(proofSource);
+        el('confirmedProofPreview').classList.toggle('hidden', !showProof);
+        if (showProof) el('confirmedProofImage').src = proofSource;
+        else el('confirmedProofImage').removeAttribute('src');
 
         el('passAccessCode').textContent = delegateAccessCode;
         renderRoommatePreferenceCard();
@@ -1417,6 +1437,11 @@
         state.tailoredData.preferredRoommateLabel=partner ? partner.basicData.fullName+' — '+(partner.basicData.college||'') : '';
         el('passDetailsGrid').innerHTML=renderReviewHTML();
         const locked=!roomStatus || roomStatus.closed || !!roomStatus.partnerId;
+        el('roommatePickerControls').classList.toggle('hidden', !!roomStatus?.partnerId || !!roomStatus?.closed);
+        el('roommateSaveFeedback').classList.toggle('hidden', !roomStatus?.partnerId);
+        if (roomStatus?.partnerId) {
+          el('roommateSaveFeedback').textContent = 'Room partner confirmed: ' + (partner?.basicData?.fullName || 'assigned delegate') + '. The selection is saved for both delegates.';
+        }
         el('roommateDropdownBtn').disabled=locked;
         el('saveRoommateBtn').disabled=locked;
         el('roommatePairedInfoBox').classList.add('hidden');
@@ -1921,6 +1946,15 @@
       el('headerHomeBtn').addEventListener('click', showLanding);
       el('step1BackHomeBtn').addEventListener('click', showLanding);
 
+      el('toggleLoginPassword').addEventListener('click', () => {
+        const input=el('login_mobile'), button=el('toggleLoginPassword');
+        const visible=input.type==='password';
+        input.type=visible?'text':'password';
+        button.textContent=visible?'Hide':'Show';
+        button.setAttribute('aria-label',visible?'Hide password':'Show password');
+        button.setAttribute('aria-pressed',String(visible));
+      });
+
       el('loginForm').addEventListener('submit', async (e) => {
         e.preventDefault();
         const email=el('login_email').value.trim(), mobile=el('login_mobile').value.trim();
@@ -2090,6 +2124,21 @@
         });
       });
 
+      el('paymentProofFile').addEventListener('change', () => {
+        if (selectedProofPreviewUrl) URL.revokeObjectURL(selectedProofPreviewUrl);
+        selectedProofPreviewUrl = '';
+        const file = el('paymentProofFile').files[0];
+        const valid = file && ['image/jpeg', 'image/png', 'image/webp'].includes(file.type) && file.size >= 100 && file.size <= 1500000;
+        el('paymentProofPreview').classList.toggle('hidden', !valid);
+        if (valid) {
+          selectedProofPreviewUrl = URL.createObjectURL(file);
+          el('paymentProofImage').src = selectedProofPreviewUrl;
+        } else {
+          el('paymentProofImage').removeAttribute('src');
+          if (file) showToast('Choose a JPG, PNG or WebP screenshot smaller than 1.5 MB.');
+        }
+      });
+
       el('confirmPayBtn').addEventListener('click', async () => {
         if (!pendingSheetRecord && !checkRegistrationWindow()) return;
         const proofFile = el('paymentProofFile').files[0];
@@ -2143,6 +2192,8 @@
           const saved = pendingSheetRecord;
           saved.payment.status = result.paymentStatus;
           if (result.proofUrl) saved.tailoredData.paymentProofUrl = result.proofUrl;
+          if (result.proofViewUrl) saved.tailoredData.paymentProofViewUrl = result.proofViewUrl;
+          selectedProofRegistrationId = saved.regId;
           Object.assign(state, saved);
           saveRecordToRegistry(saved);
           pendingSheetRecord = null;
@@ -2187,6 +2238,8 @@
         const match = registry.find((r) => r.regId === chosenId);
         if (!match) return;
         pendingRoommateId = chosenId;
+        el('roommateSaveFeedback').textContent = 'Selected ' + (match.basicData?.fullName || 'delegate') + '. Click Save Partner to confirm.';
+        el('roommateSaveFeedback').classList.remove('hidden');
         const label = `${match.basicData?.salutation || ''} ${match.basicData?.fullName || ''}`.trim() + ` — ${match.basicData?.college || ''}`;
         el('roommateDropdownLabel').textContent = label;
         el('roommateDropdownLabel').classList.remove('text-slate-500');
@@ -2202,11 +2255,34 @@
 
       el('refreshRoomsBtn').addEventListener('click',refreshRooms);
       el('saveRoommateBtn').addEventListener('click', async () => {
-        if(!pendingRoommateId) return showToast('Select a delegate first.');
-        const btn=el('saveRoommateBtn'); btn.disabled=true;
-        try { await roomRequest('pair',pendingRoommateId); pendingRoommateId=null; renderRoommatePreferenceCard(); showToast('Partner saved for both delegates.'); }
-        catch(e) { showToast(e.message); await refreshRooms(); }
-        finally { btn.disabled=!roomStatus || !!roomStatus.partnerId || roomStatus.closed; }
+        if (!pendingRoommateId) {
+          el('roommateSaveFeedback').textContent = 'Select a registered delegate before saving.';
+          el('roommateSaveFeedback').classList.remove('hidden');
+          return;
+        }
+        const btn = el('saveRoommateBtn');
+        btn.disabled = true;
+        btn.textContent = 'Saving partner…';
+        el('roommateSaveFeedback').textContent = 'Saving your room partner for both delegates…';
+        el('roommateSaveFeedback').classList.remove('hidden');
+        try {
+          await roomRequest('pair', pendingRoommateId);
+          pendingRoommateId = null;
+          renderRoommatePreferenceCard();
+          showToast('Room partner confirmed for both delegates.');
+        } catch (error) {
+          await refreshRooms();
+          if (roomStatus?.partnerId) {
+            pendingRoommateId = null;
+            renderRoommatePreferenceCard();
+          } else {
+            el('roommateSaveFeedback').textContent = error.message || 'Could not save partner. Refresh availability and try again.';
+            el('roommateSaveFeedback').classList.remove('hidden');
+          }
+        } finally {
+          btn.textContent = 'Save Partner';
+          btn.disabled = !roomStatus || !!roomStatus.partnerId || roomStatus.closed;
+        }
       });
 
       document.addEventListener('click', (e) => {
@@ -2217,31 +2293,6 @@
       });
 
       el('printPassBtn').addEventListener('click', () => window.print());
-
-      el('downloadJsonBtn').addEventListener('click', () => {
-        const payload = {
-          registrationId: state.regId,
-          conference: 'CAN Kerala AROICON 2027',
-          dates: '8-10 January 2027',
-          venue: 'KPM Tripenta Hotel, Kozhikode',
-          basicDetails: state.basicData,
-          category: FEES[state.category].label,
-          tier: TIER_LABELS[state.tier],
-          feeINR: FEES[state.category][state.tier],
-          abstractPresenting: state.abstract === 'yes',
-          accommodation: ACCOM_LABELS[state.accommodation],
-          tailoredDetails: state.tailoredData,
-        };
-        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `${state.regId || 'AROICON2027'}.json`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-      });
 
       el('newRegBtn').addEventListener('click', showLanding);
 
