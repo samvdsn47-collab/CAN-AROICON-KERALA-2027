@@ -62,6 +62,11 @@
     @media (min-width: 1024px) { #mobileTotalBar { display: none !important; } }
     /* Never wider than the screen (a wider page pushed the bar's Details button off screen). */
     html, body { overflow-x: clip; }
+    /* Phones: the five document buttons move into the header menu (☰). */
+    @media (max-width: 639px) { #landingDocNav, #loginDocumentNav { display: none !important; } }
+    #docMenu.open { pointer-events: auto; }
+    #docMenu.open #docMenuBackdrop { opacity: 1; }
+    #docMenu.open #docMenuPanel { transform: translateX(0); }
     /* Narrow phones: the step indicator shows only the current step's name. */
     @media (max-width: 420px) { #regStepperBar [id^="stepper-"]:not(.is-current) .sm\:hidden { display: none; } }
     /* "51 years of AROI" badge, same lettering as the brochure cover (Cormorant Garamond 600, gold). */
@@ -91,9 +96,30 @@
         <button id="openInfoBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-[#FAF4EA] hover:bg-white text-slate-900 border border-[#CDB593] shadow-xs transition cursor-pointer">
           Fees &amp; Info
         </button>
+        <button id="docMenuBtn" type="button" class="sm:hidden flex h-9 w-9 items-center justify-center rounded-lg border border-[#CDB593] bg-[#FAF4EA] text-slate-900 shadow-xs" aria-label="Open conference information menu" aria-expanded="false" aria-controls="docMenu">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
       </div>
     </div>
   </header>
+
+  <!-- Phones: the five conference documents live in a slide-in menu instead of on the page -->
+  <div id="docMenu" class="sm:hidden fixed inset-0 z-[75] no-print pointer-events-none" aria-hidden="true">
+    <div id="docMenuBackdrop" class="absolute inset-0 bg-slate-950/50 opacity-0 transition-opacity duration-200"></div>
+    <nav id="docMenuPanel" aria-label="Conference information" class="absolute right-0 top-0 flex h-full w-[84%] max-w-xs translate-x-full flex-col bg-[#FFFCF5] shadow-2xl transition-transform duration-200">
+      <div class="flex items-center justify-between border-b border-[#DFCEB4] bg-[#EFE4D2] px-4 py-3">
+        <p class="font-serif text-lg font-bold text-slate-900">Conference information</p>
+        <button id="docMenuClose" type="button" class="flex h-9 w-9 items-center justify-center rounded-lg border border-[#CDB593] bg-[#FAF4EA] text-slate-900" aria-label="Close menu">✕</button>
+      </div>
+      <div class="flex-1 overflow-y-auto p-3 space-y-2">
+        <button type="button" data-pdf-kind="brochure" class="doc-menu-item w-full rounded-xl border border-[#CDB593] bg-[#FAF4EA] px-4 py-3 text-left"><span class="block text-sm font-semibold text-slate-900">Conference Brochure</span><span class="block text-xs text-slate-600 mt-0.5">Welcome and registration</span></button>
+        <button type="button" data-pdf-kind="programme" class="doc-menu-item w-full rounded-xl border border-[#CDB593] bg-[#FAF4EA] px-4 py-3 text-left"><span class="block text-sm font-semibold text-slate-900">Scientific Programme</span><span class="block text-xs text-slate-600 mt-0.5">Programme at a glance and daily sessions</span></button>
+        <button type="button" data-pdf-kind="committee" class="doc-menu-item w-full rounded-xl border border-[#CDB593] bg-[#FAF4EA] px-4 py-3 text-left"><span class="block text-sm font-semibold text-slate-900">Organising Committee</span><span class="block text-xs text-slate-600 mt-0.5">Office bearers and conference committees</span></button>
+        <button type="button" data-pdf-kind="places" class="doc-menu-item w-full rounded-xl border border-[#CDB593] bg-[#FAF4EA] px-4 py-3 text-left"><span class="block text-sm font-semibold text-slate-900">Explore Kozhikode</span><span class="block text-xs text-slate-600 mt-0.5">Local sights, day trips and food</span></button>
+        <button type="button" data-pdf-kind="abstracts" class="doc-menu-item w-full rounded-xl border border-[#CDB593] bg-[#FAF4EA] px-4 py-3 text-left"><span class="block text-sm font-semibold text-slate-900">Call for Abstracts</span><span class="block text-xs text-slate-600 mt-0.5">Oral and e-poster presentations, and how to submit</span></button>
+      </div>
+    </nav>
+  </div>
 
   <div id="pdfModal" role="dialog" aria-modal="true" aria-labelledby="pdfModalTitle" class="hidden fixed inset-0 z-[80] bg-slate-950/70 p-2 sm:p-5 flex items-center justify-center no-print">
     <div class="flex h-[94vh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl border border-stone-200">
@@ -225,7 +251,7 @@
 
     <!-- LANDING VIEW: Register OR Login -->
     <section id="landingView" class="step-transition">
-      <nav aria-label="Conference information" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
+      <nav id="landingDocNav" aria-label="Conference information" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
         <a href="/popups/conference-brochure.html" data-pdf-kind="brochure" class="flex items-center justify-between gap-4 rounded-xl border border-[#CDB593] bg-[#FAF4EA] px-5 py-4 text-slate-900 shadow-sm hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sandbrand-700 transition">
           <span><span class="block text-sm font-semibold">Conference Brochure</span><span class="block text-xs text-slate-600 mt-1">Welcome and registration</span></span>
           <span aria-hidden="true" class="text-xl text-sandbrand-700">↗</span>
@@ -2866,13 +2892,25 @@
         event.preventDefault();
         openPdfModal(link.dataset.pdfKind);
       }));
+      // Phone menu (☰): slides in from the side; choosing an item closes it and opens that pop-up.
+      function setDocMenu(open) {
+        el('docMenu').classList.toggle('open', open);
+        el('docMenu').setAttribute('aria-hidden', open ? 'false' : 'true');
+        el('docMenuBtn').setAttribute('aria-expanded', open ? 'true' : 'false');
+        if (open) el('docMenuClose').focus();
+      }
+      el('docMenuBtn').addEventListener('click', () => setDocMenu(true));
+      el('docMenuClose').addEventListener('click', () => setDocMenu(false));
+      el('docMenuBackdrop').addEventListener('click', () => setDocMenu(false));
+      document.querySelectorAll('.doc-menu-item').forEach(item => item.addEventListener('click', () => setDocMenu(false)));
       el('pdfCloseBtn').addEventListener('click', closePdfModal);
       el('pdfModal').addEventListener('click', event => {
         if (event.target === el('pdfModal')) closePdfModal();
       });
       document.addEventListener('keydown', event => {
         if (event.key !== 'Escape') return;
-        if (!el('choiceModal').classList.contains('hidden')) closeChoice();
+        if (el('docMenu').classList.contains('open')) setDocMenu(false);
+        else if (!el('choiceModal').classList.contains('hidden')) closeChoice();
         else if (!el('pdfModal').classList.contains('hidden')) closePdfModal();
       });
       el('openInfoBtn').addEventListener('click', () => el('infoModal').classList.remove('hidden'));
