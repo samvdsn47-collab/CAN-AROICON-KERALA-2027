@@ -33,7 +33,7 @@ function setup() {
 }
 
 function doGet(e) {
-  if (e && e.parameter && e.parameter.view === 'version') return json({service:'AROICON',version:'2026-11-28-v3'});
+  if (e && e.parameter && e.parameter.view === 'version') return json({service:'AROICON',version:'2026-11-28-v4'});
   if (e && e.parameter && e.parameter.view === 'dashboard') {
     try {
       requireOrganizer_();
