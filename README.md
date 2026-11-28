@@ -40,3 +40,5 @@ The pop-ups and PDFs come from the design project (`../aroicon-2027-design/AROIC
 `scripts/build-popups.mjs` cuts the export into the five pop-ups, adds the phone layout (under 700px),
 removes page numbers, turns the Day trips map into boxes on phones, and writes the programme calendar file.
 Trip photos for those boxes: `python scripts/make-trip-thumbs.py <design>/src/places`.
+
+`popups/academic-guidelines.html` is hand-made on the website (Call for Abstracts content without dates) and is not produced by the design export; edit it here.
