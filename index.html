@@ -87,7 +87,9 @@
     <div class="flex h-[94vh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl border border-stone-200">
       <div class="flex flex-wrap items-center justify-between gap-3 border-b border-stone-200 px-4 py-3 sm:px-5">
         <div><h2 id="pdfModalTitle" class="text-base sm:text-lg font-serif font-bold text-slate-900"></h2><p id="pdfModalHint" class="text-xs text-slate-600"></p></div>
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <a id="pdfSubmitMailBtn" href="#" class="hidden text-xs font-semibold text-[#0c6670] underline underline-offset-2">Use another mail app</a>
+          <a id="pdfSubmitBtn" href="#" target="_blank" rel="noopener" class="hidden rounded-lg bg-[#0c6670] px-3 py-2 text-xs sm:text-sm font-semibold text-white hover:bg-[#09525a]">Submit abstract</a>
           <a id="pdfDownloadBtn" href="#" target="_blank" rel="noopener" class="rounded-lg bg-sandbrand-700 px-3 py-2 text-xs sm:text-sm font-semibold text-white hover:bg-sandbrand-800">Download complete PDF</a>
           <button id="pdfCloseBtn" type="button" class="rounded-lg border border-stone-300 px-3 py-2 text-xs sm:text-sm font-semibold text-slate-800 hover:bg-stone-50">Close</button>
         </div>
@@ -2666,14 +2668,21 @@
         programme: { title: 'Scientific Programme', hint: 'Programme at a glance and daily sessions', page: '/popups/scientific-programme.html', download: '/api/document?kind=programme' },
         committee: { title: 'Organising Committee', hint: 'Office bearers and conference committees', page: '/popups/organising-committee.html', download: '/api/document?kind=committee' },
         places: { title: 'Explore Kozhikode', hint: 'Local sights, day trips and food. Tap a place for directions.', page: '/popups/places-of-interest.html', download: '' },
-        abstracts: { title: 'Call for Abstracts', hint: 'Oral and e-poster presentations, and how to submit', page: '/popups/call-for-abstracts.html', download: '/api/document?kind=abstracts' },
+        abstracts: { title: 'Call for Abstracts', hint: 'Oral and e-poster presentations, and how to submit', page: '/popups/call-for-abstracts.html', download: '/api/document?kind=abstracts', submit: true },
       };
+      const ABSTRACT_EMAIL = 'keralaaroi@gmail.com';
+      const ABSTRACT_SUBJECT = 'Abstract submission – CAN Kerala AROICON 2027';
+      const ABSTRACT_BODY = 'Dear Scientific Committee,\n\nPlease find attached my abstract for CAN Kerala AROICON 2027.\n\nTitle:\nPresenting author:\nDesignation and institution:\nPreferred category (oral / e-poster):\nPhone:\n\nRegards,\n';
+      el('pdfSubmitBtn').href = 'https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent(ABSTRACT_EMAIL) + '&su=' + encodeURIComponent(ABSTRACT_SUBJECT) + '&body=' + encodeURIComponent(ABSTRACT_BODY);
+      el('pdfSubmitMailBtn').href = 'mailto:' + ABSTRACT_EMAIL + '?subject=' + encodeURIComponent(ABSTRACT_SUBJECT) + '&body=' + encodeURIComponent(ABSTRACT_BODY);
       function openPdfModal(kind) {
         const config = popupConfig[kind];
         if (!config) return;
         el('pdfModalTitle').textContent = config.title;
         el('pdfModalHint').textContent = config.hint;
         el('pdfDownloadBtn').classList.toggle('hidden', !config.download);
+        el('pdfSubmitBtn').classList.toggle('hidden', !config.submit);
+        el('pdfSubmitMailBtn').classList.toggle('hidden', !config.submit);
         if (config.download) el('pdfDownloadBtn').href = config.download;
         el('popupLoading').classList.remove('hidden');
         el('popupFrame').src = config.page;
