@@ -629,34 +629,7 @@
               <p id="payTotalAmount" class="text-2xl font-serif font-bold text-sandbrand-900">₹4,500</p>
             </div>
 
-            <div class="rounded-xl border border-sandbrand-200 bg-white p-4 space-y-3">
-              <p class="text-sm font-semibold text-slate-900">Bank transfer details</p>
-              <div class="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-stone-50 p-3">
-                <div><p class="text-xs text-slate-600">Account number</p><p id="bankAccountNumber" class="text-sm font-semibold text-slate-900">926020051905984</p></div>
-                <button type="button" data-copy-bank="bankAccountNumber" class="rounded-lg border border-sandbrand-300 bg-white px-3 py-2 text-xs font-semibold text-sandbrand-800 hover:bg-sandbrand-50">Copy account number</button>
-              </div>
-              <div class="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-stone-50 p-3">
-                <div><p class="text-xs text-slate-600">IFSC code</p><p id="bankIfscCode" class="text-sm font-semibold text-slate-900">UTIB0000051</p></div>
-                <button type="button" data-copy-bank="bankIfscCode" class="rounded-lg border border-sandbrand-300 bg-white px-3 py-2 text-xs font-semibold text-sandbrand-800 hover:bg-sandbrand-50">Copy IFSC code</button>
-              </div>
-              <div class="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-stone-50 p-3">
-                <div><p class="text-xs text-slate-600">Account name</p><p id="bankAccountName" class="text-sm font-semibold text-slate-900">The Association of Radiation Oncologists</p></div>
-                <button type="button" data-copy-bank="bankAccountName" class="rounded-lg border border-sandbrand-300 bg-white px-3 py-2 text-xs font-semibold text-sandbrand-800 hover:bg-sandbrand-50">Copy account name</button>
-              </div>
-              <p class="text-xs text-slate-600">Open your UPI or banking app and choose Bank Transfer. Use the Copy buttons above to copy the account number, IFSC and account name, then paste them into your app. Check the recipient name before sending money.</p>
-            </div>
-            <div id="paymentProofWrap" class="rounded-xl border border-stone-200 bg-stone-50 p-4 space-y-2">
-              <label for="paymentProofFile" class="block text-sm font-semibold text-slate-900">Upload bank transfer screenshot <span class="text-rose-600">*</span></label>
-              <input id="paymentProofFile" type="file" accept="image/jpeg,image/png,image/webp" class="block w-full text-sm text-slate-700" />
-              <p class="text-xs text-slate-600">JPG, PNG or WebP, up to 1.5 MB. Check the preview below. Choose another file to change it before saving.</p>
-              <div id="paymentProofPreview" class="hidden rounded-lg border border-stone-200 bg-white p-3">
-                <p class="text-xs font-semibold text-slate-800 mb-2">Screenshot selected for upload</p>
-                <img id="paymentProofImage" alt="Preview of the selected bank transfer screenshot" class="max-h-80 max-w-full rounded-lg object-contain" />
-              </div>
-            </div>
-            <div id="payPanelUpi" class="hidden"></div>
-            <div id="payPanelCard" class="hidden"></div>
-            <div id="payPanelWallet" class="hidden"></div>
+            <p class="rounded-xl border border-sandbrand-200 bg-white p-4 text-sm text-slate-700">Pay securely using Razorpay. Your registration is saved after Razorpay confirms the payment.</p>
             <p id="sheetSaveStatus" role="status" aria-live="polite" class="hidden text-sm text-slate-700 bg-amber-50 border border-amber-200 rounded-xl p-4">
               
             </p>
@@ -668,7 +641,7 @@
                 &larr; Back
               </button>
               <button id="confirmPayBtn" type="button" class="px-6 py-2.5 rounded-xl bg-sandbrand-700 hover:bg-sandbrand-800 text-white font-semibold text-sm shadow-sm transition cursor-pointer">
-                Save registration &rarr;
+                Pay securely with Razorpay &rarr;
               </button>
             </div>
           </div>
@@ -776,18 +749,9 @@
               <div class="rounded-xl border border-stone-200 bg-white p-4"><h5 class="text-sm font-semibold text-slate-900 mb-2">Fees for new accompanying people</h5><dl id="accompFeeColumns" class="grid grid-cols-2 gap-2 text-sm"></dl></div>
               <p id="accompAddedFee" class="text-xs text-slate-600"></p>
               <div class="rounded-xl bg-sandbrand-50 border border-sandbrand-200 p-4"><p class="text-xs font-semibold uppercase tracking-wide text-sandbrand-800">Total additional amount to pay</p><p id="accompTotalAmount" class="mt-1 text-2xl font-serif font-bold text-sandbrand-900">₹0</p></div>
-              <div id="accompPaymentPanel" class="hidden rounded-xl border border-stone-200 bg-stone-50 p-4 space-y-3">
-                <p class="text-sm font-semibold text-slate-900">Pay the additional amount, then upload the transfer screenshot</p>
-                <div class="flex flex-wrap items-center justify-between gap-2"><span>Account number: <strong id="accompBankAccount">926020051905984</strong></span><button type="button" data-copy-bank="accompBankAccount" class="rounded-lg border px-3 py-1.5 text-xs font-semibold">Copy account number</button></div>
-                <div class="flex flex-wrap items-center justify-between gap-2"><span>IFSC: <strong id="accompBankIfsc">UTIB0000051</strong></span><button type="button" data-copy-bank="accompBankIfsc" class="rounded-lg border px-3 py-1.5 text-xs font-semibold">Copy IFSC</button></div>
-                <div class="flex flex-wrap items-center justify-between gap-2"><span>Account name: <strong id="accompBankName">The Association of Radiation Oncologists</strong></span><button type="button" data-copy-bank="accompBankName" class="rounded-lg border px-3 py-1.5 text-xs font-semibold">Copy account name</button></div>
-                <label for="accompProofFile" class="block text-sm font-semibold">Additional payment screenshot <span class="text-rose-600">*</span></label>
-                <input id="accompProofFile" type="file" accept="image/jpeg,image/png,image/webp" class="block w-full text-sm">
-                <p class="text-xs text-slate-600">JPG, PNG or WebP, up to 1.5 MB. You can change the file before saving.</p>
-                <img id="accompProofPreview" alt="Additional payment screenshot preview" class="hidden max-h-72 max-w-full rounded-lg border object-contain">
-              </div>
+              <p class="text-xs text-slate-600">Razorpay Checkout will collect the additional amount. Your registration updates after payment confirmation.</p>
               <p id="accompSaveStatus" role="status" aria-live="polite" class="hidden rounded-lg border p-3 text-sm"></p>
-              <button id="saveAccompBtn" type="button" class="rounded-xl bg-sandbrand-700 px-4 py-2.5 text-sm font-semibold text-white disabled:bg-stone-400 disabled:cursor-wait">Save accompanying people</button>
+              <button id="saveAccompBtn" type="button" class="rounded-xl bg-sandbrand-700 px-4 py-2.5 text-sm font-semibold text-white disabled:bg-stone-400 disabled:cursor-wait">Pay and add accompanying people</button>
             </div>
             <div id="stayAddPanel" class="hidden rounded-xl border border-sandbrand-200 bg-white p-5 space-y-4 no-print">
               <div><h4 class="text-lg font-serif font-bold">Add stay dates</h4><p class="text-sm text-slate-600">Saturday night is included with registration. Add Friday, 8 January 2027, here. Booked nights cannot be removed online.</p></div>
@@ -795,18 +759,9 @@
               <label for="newStayChoice" class="block text-sm font-semibold">Choose additional stay</label>
               <select id="newStayChoice" class="w-full rounded-xl border border-stone-300 p-3"></select>
               <div class="rounded-xl border border-sandbrand-200 bg-sandbrand-50 p-4"><p class="text-xs font-semibold uppercase">Additional amount to pay</p><p id="stayTotalAmount" class="text-2xl font-serif font-bold">₹0</p><p id="stayFeeExplanation" class="text-xs text-slate-600"></p></div>
-              <div id="stayPaymentPanel" class="hidden rounded-xl border border-stone-200 bg-stone-50 p-4 space-y-3">
-                <p class="text-sm font-semibold">Pay the additional amount, then upload the transfer screenshot.</p>
-                <div class="flex flex-wrap items-center justify-between gap-2"><span>Account number: <strong id="stayBankAccount">926020051905984</strong></span><button type="button" data-copy-bank="stayBankAccount" class="rounded-lg border px-3 py-1.5 text-xs font-semibold">Copy account number</button></div>
-                <div class="flex flex-wrap items-center justify-between gap-2"><span>IFSC: <strong id="stayBankIfsc">UTIB0000051</strong></span><button type="button" data-copy-bank="stayBankIfsc" class="rounded-lg border px-3 py-1.5 text-xs font-semibold">Copy IFSC</button></div>
-                <div class="flex flex-wrap items-center justify-between gap-2"><span>Account name: <strong id="stayBankName">The Association of Radiation Oncologists</strong></span><button type="button" data-copy-bank="stayBankName" class="rounded-lg border px-3 py-1.5 text-xs font-semibold">Copy account name</button></div>
-                <label for="stayProofFile" class="block text-sm font-semibold">Additional payment screenshot <span class="text-rose-600">*</span></label>
-                <input id="stayProofFile" type="file" accept="image/jpeg,image/png,image/webp" class="block w-full text-sm">
-                <p class="text-xs text-slate-600">JPG, PNG or WebP, up to 1.5 MB.</p>
-                <img id="stayProofPreview" alt="Additional stay payment screenshot preview" class="hidden max-h-72 max-w-full rounded-lg border object-contain">
-              </div>
+              <p class="text-xs text-slate-600">Razorpay Checkout will collect any additional Friday-stay fee.</p>
               <p id="staySaveStatus" role="status" aria-live="polite" class="hidden rounded-lg border p-3 text-sm"></p>
-              <button id="saveStayBtn" type="button" class="rounded-xl bg-sandbrand-700 px-4 py-2.5 text-sm font-semibold text-white disabled:bg-stone-400">Save added stay</button>
+              <button id="saveStayBtn" type="button" class="rounded-xl bg-sandbrand-700 px-4 py-2.5 text-sm font-semibold text-white disabled:bg-stone-400">Pay and add stay</button>
             </div>
             <div id="detailsEditPanel" class="hidden rounded-xl border border-sandbrand-200 bg-white p-5 space-y-3 no-print">
               <h4 class="text-lg font-serif font-bold">Edit registration details</h4>
@@ -1196,8 +1151,6 @@
       let delegateAccessCode = '';
       let roomStatus = null;
       let registrationUpdatesReady = false;
-      let selectedProofPreviewUrl = '';
-      let selectedProofRegistrationId = '';
       async function roomRequest(action, partnerId) {
         const response = await fetch('/api/rooms', {method:'POST', headers:{'Content-Type':'application/json'},
           body:JSON.stringify({action,regId:state.regId,accessCode:delegateAccessCode,partnerId})});
@@ -1218,12 +1171,10 @@
 
       const CONFERENCE_CONFIG = {
         REGISTRATION_API_URL: '/api/save-registration', // Private Google connection lives on Vercel
-        CASHFREE_MODE: 'sandbox',      // Change to 'production' when Cashfree live KYC is approved
-        USE_VERCEL_CASHFREE_API: true, // Calls /api/create-order on Vercel; auto-falls back to Demo if keys aren't set
         ORG_NAME: 'CAN Kerala AROICON 2027',
       };
 
-      // Required fields stay enforced even while payment collection is paused.
+      // Required fields stay enforced throughout checkout.
       const EXTRA_FRIDAY_STAY_FEES = { pg_resident: 1500, delegate: 1750, accompanying: 1750 };
       function getFridayRate(category = state.category) { return EXTRA_FRIDAY_STAY_FEES[category] ?? 0; }
 
@@ -1338,7 +1289,6 @@
 
       const el = (id) => document.getElementById(id);
       const REGISTRATION_DRAFT_KEY='aroicon_registration_draft_v1';
-      const REGISTRATION_PROOF_KEY='aroicon_registration_proof_v1';
       let restoringDraft=false, draftSaveTimer=null;
       function readRegistrationDraft() {
         try {
@@ -1369,7 +1319,7 @@
       }
       function clearRegistrationDraft() {
         clearTimeout(draftSaveTimer);
-        try {localStorage.removeItem(REGISTRATION_DRAFT_KEY);localStorage.removeItem(REGISTRATION_PROOF_KEY);}catch(_){}
+        try {localStorage.removeItem(REGISTRATION_DRAFT_KEY);}catch(_){}
       }
       function restoreDraftFields(fields,selector) {
         document.querySelectorAll(selector).forEach(field=>{
@@ -1397,21 +1347,7 @@
         if(step===5){el('paymentContainer').classList.remove('hidden');syncPaymentUI();}
         setStepper(step);
         restoringDraft=false;
-        restoreRegistrationProof();
         showToast('Your registration draft has been restored.');
-      }
-      function restoreRegistrationProof() {
-        try {
-          const saved=JSON.parse(localStorage.getItem(REGISTRATION_PROOF_KEY)||'null');
-          if(!saved?.dataUrl||!/^data:image\/(jpeg|png|webp);base64,/.test(saved.dataUrl))return;
-          const binary=atob(saved.dataUrl.split(',')[1]);
-          const bytes=Uint8Array.from(binary,c=>c.charCodeAt(0));
-          const file=new File([bytes],saved.name||'payment-screenshot',{type:saved.type});
-          if(file.size>1500000)return;
-          const transfer=new DataTransfer();transfer.items.add(file);
-          el('paymentProofFile').files=transfer.files;
-          el('paymentProofFile').dispatchEvent(new Event('change'));
-        } catch (_) { /* The visitor can choose the screenshot again if the browser blocks restoration. */ }
       }
 
       function showToast(msg) {
@@ -1535,12 +1471,6 @@
         el('loginDocumentNav').classList.add('hidden');
         el('duplicateRegistrationNotice').classList.add('hidden');
         el('duplicateSavedLoginBtn').classList.add('hidden');
-        selectedProofRegistrationId = '';
-        if (selectedProofPreviewUrl) URL.revokeObjectURL(selectedProofPreviewUrl);
-        selectedProofPreviewUrl = '';
-        el('paymentProofFile').value = '';
-        el('paymentProofPreview').classList.add('hidden');
-        el('paymentProofImage').removeAttribute('src');
         el('basicForm').reset();
         el('b_state').value = 'Kerala';
         updateDistrictFieldMode();
@@ -1599,7 +1529,7 @@
         el('reviewContainer').classList.add('hidden');
         el('confirmationContainer').classList.remove('hidden');
 
-        renderPassCard(record.payment?.status === 'PAID' ? 'Registration confirmed · Payment received' : record.payment?.status === 'PROOF_SUBMITTED' ? 'Registration received · Payment screenshot submitted' : 'Registration received · Payment pending verification');
+        renderPassCard(record.payment?.status === 'PAID' ? (record.payment?.mode==='test'?'Registration confirmed · Razorpay test payment':'Registration confirmed · Payment received') : record.payment?.status === 'PROOF_SUBMITTED' ? 'Registration received · Payment screenshot submitted' : 'Registration received · Payment pending verification');
         setLoginPanel('pass');
         fetch('/api/registration-features',{cache:'no-store'}).then(r=>r.json()).then(data=>{
           registrationUpdatesReady=Boolean(data.ready&&Number(data.version)>=3);
@@ -1659,7 +1589,6 @@
         const amount = addedAccompanyingFee();
         el('accompAddedFee').textContent = 'Calculated for ' + (Number(el('addAccompAbove').value) || 0) + ' new people age 10 years or above at ' + TIER_LABELS[tier] + ' rates.';
         el('accompTotalAmount').textContent = formatINR(amount);
-        el('accompPaymentPanel').classList.toggle('hidden', amount === 0);
       }
       function registeredAccompanyingNames() {
         const originalCount=Math.max(0,(Number(state.accompAbove10)||0)-(state.amendments||[]).reduce((n,a)=>n+(Number(a.addAbove)||0),0));
@@ -1680,7 +1609,6 @@
         const amount=stayAdditionFee();
         el('stayTotalAmount').textContent=formatINR(amount);
         el('stayFeeExplanation').textContent=amount?'Friday night: '+formatINR(getFridayRate())+' for you'+((Number(state.accompAbove10)||0)?' + '+(Number(state.accompAbove10)||0)+' accompanying people × ₹1,750':'')+'.':'Saturday night is included with registration.';
-        el('stayPaymentPanel').classList.toggle('hidden',amount===0);
       }
       function renderDetailsPanel() {
         const labels={fullName:'Full name',college:'College / hospital',collegeRole:'Designation',state:'State',district:'District'};
@@ -1717,7 +1645,6 @@
       let roommateEditing = false;
       let activeLoginPanel = 'pass';
       let pendingAmendmentId = '';
-      let accompProofPreviewUrl = '';
 
       function renderRoommateDropdownList(filterText='') {
         const q=filterText.trim().toLowerCase();
@@ -2263,34 +2190,31 @@
       el('accountDetailsBtn').addEventListener('click',()=>setLoginPanel('details'));
       el('newStayChoice').addEventListener('change',()=>{pendingStayAmendmentId='';updateStayFee();});
       let pendingStayAmendmentId='';
-      let stayProofPreviewUrl='';
-      el('stayProofFile').addEventListener('change',()=>{
-        pendingStayAmendmentId='';
-        if(stayProofPreviewUrl)URL.revokeObjectURL(stayProofPreviewUrl);
-        const file=el('stayProofFile').files?.[0];
-        stayProofPreviewUrl=file?URL.createObjectURL(file):'';
-        el('stayProofPreview').classList.toggle('hidden',!file);
-        if(file)el('stayProofPreview').src=stayProofPreviewUrl;
-        else el('stayProofPreview').removeAttribute('src');
-      });
       el('saveStayBtn').addEventListener('click',async()=>{
-        const button=el('saveStayBtn'),status=el('staySaveStatus'),fee=stayAdditionFee();
-        const file=el('stayProofFile').files?.[0];
-        status.classList.remove('hidden');
-        if(fee>0&&(!file||!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>1500000)){status.textContent='Upload a JPG, PNG or WebP payment screenshot, up to 1.5 MB.';return;}
-        if(!pendingStayAmendmentId)pendingStayAmendmentId=crypto.randomUUID();
-        button.disabled=true;button.textContent='Saving stay…';status.textContent='Saving your added stay…';
+        const button=el('saveStayBtn'),status=el('staySaveStatus');
+        status.classList.remove('hidden');button.disabled=true;button.textContent='Processing stay…';
         try{
-          const proof=fee>0?await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve({mime:file.type,base64:String(reader.result).split(',')[1]});reader.onerror=()=>reject(new Error('Could not read the screenshot.'));reader.readAsDataURL(file);}):null;
-          const response=await fetch('/api/update-registration',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'addStay',regId:state.regId,accessCode:delegateAccessCode,amendmentId:pendingStayAmendmentId,expectedAccommodation:state.accommodation,target:el('newStayChoice').value,proof})});
+          let pending=readPaidUpdate('stay',state.regId);
+          if(!pending){
+            const target=el('newStayChoice').value,fee=stayAdditionFee();
+            if(!pendingStayAmendmentId)pendingStayAmendmentId=crypto.randomUUID();
+            const request={regId:state.regId,accessCode:delegateAccessCode,amendmentId:pendingStayAmendmentId,
+              expectedAccommodation:state.accommodation,target};
+            const payment=fee>0?await razorpayCheckout('stay',request,'Additional Friday stay',{
+              name:state.basicData.fullName,email:state.basicData.email,contact:state.basicData.phone}):null;
+            pending={request,payment};
+            if(payment)writePaidUpdate('stay',state.regId,pending);
+          }
+          status.textContent=pending.payment?'Payment received. Updating your stay…':'Updating your stay…';
+          const response=await fetch('/api/update-registration',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'addStay',...pending.request,payment:pending.payment})});
           const result=await response.json();if(!response.ok||!result.ok)throw new Error(result.error||'Could not save the stay.');
-          Object.assign(state,result.record);state.mode='login';pendingStayAmendmentId='';
-          el('stayProofFile').value='';if(stayProofPreviewUrl)URL.revokeObjectURL(stayProofPreviewUrl);stayProofPreviewUrl='';el('stayProofPreview').classList.add('hidden');
+          Object.assign(state,result.record);state.mode='login';clearPaidUpdate('stay',state.regId);pendingStayAmendmentId='';
           el('accountStayBtn').classList.toggle('hidden',state.accommodation==='fri_and_sat');
           renderPassCard('Registration updated · Stay added');setLoginPanel('pass');showToast('Stay added. Your pass is updated.');
-        }catch(error){status.textContent=error.message||'Could not save the stay. Please retry.';}
-        finally{button.disabled=false;button.textContent='Save added stay';}
+        }catch(error){status.textContent=(readPaidUpdate('stay',state.regId)?'Payment may be captured. Do not pay again. ':'')+(error.message||'Could not save the stay.');}
+        finally{button.disabled=false;button.textContent='Pay and add stay';}
       });
+
       el('saveDetailsBtn').addEventListener('click',async()=>{
         const button=el('saveDetailsBtn'),status=el('detailsSaveStatus');
         const fields=Object.fromEntries(['fullName','college','collegeRole','state','district'].map(key=>[key,el('details_'+key).value.trim()]));
@@ -2437,27 +2361,50 @@
 
       function syncPaymentUI() {
         const total = getTotalFee();
-        el('paymentProofWrap').classList.toggle('hidden', total === 0);
         el('payTotalAmount').textContent = formatINR(total);
         el('paySummaryMeta').textContent = `${FEES[state.category].label}${state.hasAccompanying ? ' + Accompanying' : ''} · ${TIER_LABELS[state.tier]}`;
-        el('confirmPayBtn').textContent = 'Save registration →';
-        document.querySelectorAll('.pay-method-card').forEach((btn) => {
-          const active = btn.dataset.paymethod === state.payMethod;
-          btn.classList.toggle('border-sandbrand-700', active);
-          btn.classList.toggle('bg-sandbrand-50/50', active);
-          btn.classList.toggle('border-stone-200', !active);
-        });
-        el('payPanelUpi').classList.toggle('hidden', state.payMethod !== 'upi');
-        el('payPanelCard').classList.toggle('hidden', state.payMethod !== 'card');
-        el('payPanelWallet').classList.toggle('hidden', state.payMethod !== 'wallet');
-        document.querySelectorAll('.upi-app-chip').forEach((chip) => {
-          const active = chip.dataset.upiapp === state.upiApp;
-          chip.classList.toggle('bg-sandbrand-700', active);
-          chip.classList.toggle('text-white', active);
-          chip.classList.toggle('border-sandbrand-700', active);
-          chip.classList.toggle('bg-white', !active);
+        el('confirmPayBtn').textContent = 'Pay securely with Razorpay →';
+      }
+      let razorpayScriptPromise=null;
+      function loadRazorpayCheckout(){
+        if(window.Razorpay)return Promise.resolve();
+        if(!razorpayScriptPromise)razorpayScriptPromise=new Promise((resolve,reject)=>{
+          const script=document.createElement('script');
+          script.src='https://checkout.razorpay.com/v1/checkout.js';
+          script.onload=()=>window.Razorpay?resolve():reject(new Error('Could not load Razorpay Checkout.'));
+          script.onerror=()=>reject(new Error('Could not load Razorpay Checkout. Check your connection.'));
+          document.head.appendChild(script);
+        }).catch(error=>{razorpayScriptPromise=null;throw error;});
+        return razorpayScriptPromise;
+      }
+      async function razorpayCheckout(kind,request,description,prefill){
+        await loadRazorpayCheckout();
+        const response=await fetch('/api/create-order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind,...request})});
+        const order=await response.json();
+        if(!response.ok||!order.order_id||!order.key_id)throw new Error(order.error||'Could not create the payment order.');
+        return await new Promise((resolve,reject)=>{
+          let settled=false;
+          const checkout=new Razorpay({key:order.key_id,amount:order.amount,currency:order.currency,order_id:order.order_id,
+            name:'CAN Kerala AROICON 2027',description,prefill,theme:{color:'#7b643b'},
+            handler:async payment=>{
+              if(settled)return;settled=true;
+              try{
+                const verify=await fetch('/api/verify-payment',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payment)});
+                const result=await verify.json();
+                if(!verify.ok||!result.signatureValid)throw new Error(result.error||'Payment signature could not be verified.');
+                resolve(payment);
+              }catch(error){reject(error);}
+            },
+            modal:{ondismiss:()=>{if(!settled){settled=true;reject(new Error('Payment cancelled. Your registration details are saved; you can retry.'));}}}
+          });
+          checkout.on('payment.failed',failure=>showToast(failure?.error?.description||'Payment failed. Retry in Razorpay Checkout or close it.'));
+          checkout.open();
         });
       }
+      const paidUpdateKey=(kind,id)=>'aroicon_paid_update_'+kind+'_'+id;
+      function readPaidUpdate(kind,id){try{return JSON.parse(localStorage.getItem(paidUpdateKey(kind,id))||'null');}catch(_){return null;}}
+      function writePaidUpdate(kind,id,value){try{localStorage.setItem(paidUpdateKey(kind,id),JSON.stringify(value));}catch(_){}}
+      function clearPaidUpdate(kind,id){try{localStorage.removeItem(paidUpdateKey(kind,id));}catch(_){}}
 
       document.querySelectorAll('.pay-method-card').forEach((btn) => {
         btn.addEventListener('click', () => {
@@ -2489,129 +2436,58 @@
       el('backToStep4Btn').addEventListener('click', () => setStepper(4));
       el('backToStep4FooterBtn').addEventListener('click', () => setStepper(4));
 
-      // Keep the same ID and payload after a timeout: retries cannot add a second row.
-      const PENDING_SAVE_KEY = 'aroicon_pending_sheet_save_v1';
-      let pendingSheetRecord = null;
-      try { pendingSheetRecord = JSON.parse(sessionStorage.getItem(PENDING_SAVE_KEY)); } catch (_) {}
+      // Keep the captured Razorpay response across a failed Sheet save or browser return.
+      const PENDING_SAVE_KEY='aroicon_pending_sheet_save_v1';
+      const PENDING_PAYMENT_KEY='aroicon_pending_razorpay_payment_v1';
+      let pendingSheetRecord=null,pendingPayment=null;
+      try{pendingSheetRecord=JSON.parse(sessionStorage.getItem(PENDING_SAVE_KEY));}catch(_){}
+      try{pendingPayment=JSON.parse(localStorage.getItem(PENDING_PAYMENT_KEY));}catch(_){}
+      if(pendingPayment?.record)pendingSheetRecord=pendingPayment.record;
 
-      document.querySelectorAll('[data-copy-bank]').forEach((button) => {
-        button.addEventListener('click', async () => {
-          const id = button.dataset.copyBank;
-          const value = el(id).textContent.trim();
-          try {
-            await navigator.clipboard.writeText(value);
-            showToast(id.endsWith('Name') ? 'Account name copied.' : id.endsWith('Ifsc') || id === 'bankIfscCode' ? 'IFSC code copied.' : 'Account number copied.');
-          } catch (_) {
-            showToast('Could not copy automatically. Select and copy the detail shown above.');
-          }
-        });
-      });
-
-      el('paymentProofFile').addEventListener('change', () => {
-        if (selectedProofPreviewUrl) URL.revokeObjectURL(selectedProofPreviewUrl);
-        selectedProofPreviewUrl = '';
-        const file = el('paymentProofFile').files[0];
-        const valid = file && ['image/jpeg', 'image/png', 'image/webp'].includes(file.type) && file.size >= 100 && file.size <= 1500000;
-        el('paymentProofPreview').classList.toggle('hidden', !valid);
-        if (valid) {
-          selectedProofPreviewUrl = URL.createObjectURL(file);
-          el('paymentProofImage').src = selectedProofPreviewUrl;
-          const reader=new FileReader();
-          reader.onload=()=>{if(state.mode==='register')try{localStorage.setItem(REGISTRATION_PROOF_KEY,JSON.stringify({dataUrl:String(reader.result),name:file.name,type:file.type}));}catch(_){}};
-          reader.readAsDataURL(file);
-        } else {
-          el('paymentProofImage').removeAttribute('src');
-          try{localStorage.removeItem(REGISTRATION_PROOF_KEY);}catch(_){}
-          if (file) showToast('Choose a JPG, PNG or WebP screenshot smaller than 1.5 MB.');
+      el('confirmPayBtn').addEventListener('click',async()=>{
+        if(!pendingSheetRecord&&!checkRegistrationWindow())return;
+        const btn=el('confirmPayBtn');if(btn.disabled)return;
+        if(!pendingSheetRecord){
+          if(!state.basicData.fullName?.trim()||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(state.basicData.email||'')){showToast('Complete your name and email first.');return;}
+          pendingSheetRecord={requestId:crypto.randomUUID(),regId:'',category:state.category,tier:state.tier,abstract:state.abstract,
+            hasAccompanying:state.hasAccompanying,accompAbove10:Number(state.accompAbove10)||0,accompBelow10:Number(state.accompBelow10)||0,
+            accommodation:state.accommodation,totalFee:getTotalFee(),basicData:{...state.basicData},tailoredData:{...state.tailoredData}};
+          try{sessionStorage.setItem(PENDING_SAVE_KEY,JSON.stringify(pendingSheetRecord));}catch(_){}
         }
-      });
-
-      el('confirmPayBtn').addEventListener('click', async () => {
-        if (!pendingSheetRecord && !checkRegistrationWindow()) return;
-        const proofFile = el('paymentProofFile').files[0];
-        if (getTotalFee() > 0 && !proofFile) {
-          showToast('Upload your bank transfer screenshot before saving.');
-          el('paymentProofFile').focus();
-          return;
-        }
-        if (proofFile && (!['image/jpeg', 'image/png', 'image/webp'].includes(proofFile.type) || proofFile.size > 1500000 || proofFile.size < 100)) {
-          showToast('Choose a JPG, PNG or WebP screenshot smaller than 1.5 MB.');
-          return;
-        }
-        const btn = el('confirmPayBtn');
-        if (btn.disabled) return;
-        if (!pendingSheetRecord) {
-          if (!state.basicData.fullName?.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(state.basicData.email || '')) {
-            showToast('Please enter your name and a valid email address in Basic Details.');
-            return;
+        btn.disabled=true;btn.textContent=pendingPayment?'Confirming registration…':'Opening Razorpay…';
+        try{
+          if(!pendingSheetRecord.regId){
+            const reserve=await fetch('/api/reserve-registration-id',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({requestId:pendingSheetRecord.requestId,email:pendingSheetRecord.basicData.email,mobile:pendingSheetRecord.basicData.phone})});
+            const result=await reserve.json();
+            if(!reserve.ok||!result.ok)throw Object.assign(new Error(result.error||'Could not reserve a registration number.'),{alreadyRegistered:!!result.alreadyRegistered});
+            pendingSheetRecord.regId=result.regId;
+            try{sessionStorage.setItem(PENDING_SAVE_KEY,JSON.stringify(pendingSheetRecord));}catch(_){}
           }
-          pendingSheetRecord = {
-            requestId: crypto.randomUUID(), regId: '',
-            category: state.category, tier: state.tier, abstract: state.abstract,
-            hasAccompanying: state.hasAccompanying,
-            accompAbove10: Number(state.accompAbove10) || 0,
-            accompBelow10: Number(state.accompBelow10) || 0,
-            accommodation: state.accommodation, totalFee: getTotalFee(),
-            basicData: { ...state.basicData }, tailoredData: { ...state.tailoredData },
-            payment: { method: 'Bank transfer', txnId: '', status: 'PENDING_VERIFICATION' },
-          };
-          try { sessionStorage.setItem(PENDING_SAVE_KEY, JSON.stringify(pendingSheetRecord)); } catch (_) {}
-        }
-        btn.disabled = true;
-        btn.textContent = 'Saving to Google Sheets...';
-        try {
-          if (!pendingSheetRecord.regId) {
-            const reserveResponse = await fetch('/api/reserve-registration-id', {
-              method: 'POST', headers: {'Content-Type': 'application/json'},
-              body: JSON.stringify({requestId: pendingSheetRecord.requestId, email: pendingSheetRecord.basicData.email, mobile: pendingSheetRecord.basicData.phone}),
-            });
-            const reservation = await reserveResponse.json();
-            if (!reserveResponse.ok || !reservation.ok) throw Object.assign(
-              new Error(reservation.error || 'Could not reserve a registration number. Please retry.'),
-              {alreadyRegistered: !!reservation.alreadyRegistered}
-            );
-            pendingSheetRecord.regId = reservation.regId;
-            try { sessionStorage.setItem(PENDING_SAVE_KEY, JSON.stringify(pendingSheetRecord)); } catch (_) {}
+          if(pendingPayment&&pendingPayment.record?.regId!==pendingSheetRecord.regId)throw new Error('An earlier paid registration needs confirmation. Contact the organisers before paying again.');
+          if(!pendingPayment){
+            const payment=await razorpayCheckout('registration',{record:pendingSheetRecord},'Conference registration',{
+              name:pendingSheetRecord.basicData.fullName,email:pendingSheetRecord.basicData.email,contact:pendingSheetRecord.basicData.phone});
+            pendingPayment={record:pendingSheetRecord,payment};
+            try{localStorage.setItem(PENDING_PAYMENT_KEY,JSON.stringify(pendingPayment));}catch(_){}
           }
-          const proof = proofFile ? await new Promise((resolve, reject) => {
-            const reader = new FileReader();
-            reader.onload = () => resolve({ mime: proofFile.type, base64: String(reader.result).split(',')[1] });
-            reader.onerror = () => reject(new Error('Could not read the screenshot. Please choose it again.'));
-            reader.readAsDataURL(proofFile);
-          }) : null;
-          const response = await fetch(CONFERENCE_CONFIG.REGISTRATION_API_URL, {
-            method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ record: pendingSheetRecord, proof }),
-          });
-          const result = await response.json();
-          if (!response.ok || result.ok !== true || result.regId !== pendingSheetRecord.regId) {
-            throw Object.assign(new Error(result.error || 'The registration was not confirmed as saved.'),{alreadyRegistered:!!result.alreadyRegistered});
-          }
-          delegateAccessCode = result.accessCode;
-          roomStatus = null;
-          const saved = pendingSheetRecord;
-          saved.payment.status = result.paymentStatus;
-          if (result.proofUrl) saved.tailoredData.paymentProofUrl = result.proofUrl;
-          if (result.proofViewUrl) saved.tailoredData.paymentProofViewUrl = result.proofViewUrl;
-          selectedProofRegistrationId = saved.regId;
-          Object.assign(state, saved);
-          saveRecordToRegistry(saved);
-          pendingSheetRecord = null;
-          try { sessionStorage.removeItem(PENDING_SAVE_KEY); } catch (_) {}
+          const response=await fetch('/api/save-registration',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({record:pendingSheetRecord,payment:pendingPayment.payment})});
+          const result=await response.json();
+          if(!response.ok||!result.ok||result.regId!==pendingSheetRecord.regId)throw Object.assign(new Error(result.error||'Payment was captured, but registration save is not confirmed. Do not pay again; retry saving.'),{alreadyRegistered:!!result.alreadyRegistered});
+          delegateAccessCode=result.accessCode;roomStatus=null;
+          const saved={...pendingSheetRecord,payment:{method:'Razorpay',status:'PAID',mode:result.paymentMode,orderId:result.orderId,paymentId:result.paymentId,txnId:result.paymentId}};
+          Object.assign(state,saved);saveRecordToRegistry(saved);
+          pendingPayment=null;pendingSheetRecord=null;
+          try{localStorage.removeItem(PENDING_PAYMENT_KEY);sessionStorage.removeItem(PENDING_SAVE_KEY);}catch(_){}
           clearRegistrationDraft();
-          renderPassCard(saved.payment.status === 'NO_PAYMENT_REQUIRED' ? 'Registration received · No payment required' : 'Registration received · Payment screenshot submitted');
-          el('paymentContainer').classList.add('hidden');
-          el('confirmationContainer').classList.remove('hidden');
-          showToast('Registration saved. Payment screenshot submitted.');
-        } catch (error) {
-          showToast(error.message || 'Save not confirmed. Please retry.');
-          if(error.alreadyRegistered){pendingSheetRecord=null;try{sessionStorage.removeItem(PENDING_SAVE_KEY)}catch(_){}el('duplicateSavedLoginBtn').classList.remove('hidden');}
+          renderPassCard(result.paymentMode==='test'?'Registration confirmed · Razorpay test payment':'Registration confirmed · Payment received');
+          el('paymentContainer').classList.add('hidden');el('confirmationContainer').classList.remove('hidden');
+          el('sheetSaveStatus').classList.add('hidden');showToast(result.paymentMode==='test'?'Test payment confirmed and registration saved.':'Payment confirmed and registration saved.');
+        }catch(error){
+          showToast(error.message||'Could not complete payment.');
+          if(error.alreadyRegistered)el('duplicateSavedLoginBtn').classList.remove('hidden');
           el('sheetSaveStatus').classList.remove('hidden');
-          el('sheetSaveStatus').textContent = 'Save not confirmed. ' + (error.message || '') + ' Use Retry to resend the same registration.';
-        } finally {
-          btn.disabled = false;
-          btn.textContent = pendingSheetRecord ? 'Retry saving registration →' : 'Save registration →';
-        }
+          el('sheetSaveStatus').textContent=(pendingPayment?'Payment may have been captured. Do not pay again. ':'')+(error.message||'Please retry.');
+        }finally{btn.disabled=false;btn.textContent=pendingPayment?'Retry saving payment →':'Pay securely with Razorpay →';}
       });
 
       el('duplicateSavedLoginBtn').addEventListener('click',()=>{const email=state.basicData?.email||'';showLanding();el('login_email').value=email;el('login_mobile').focus();});
@@ -2661,50 +2537,32 @@
       el('addAccompAbove').addEventListener('input',()=>{
         pendingAmendmentId='';renderAccompanyingPanel();
       });
-      el('accompProofFile').addEventListener('change',()=>{
-        pendingAmendmentId='';
-        if(accompProofPreviewUrl)URL.revokeObjectURL(accompProofPreviewUrl);
-        const file=el('accompProofFile').files?.[0];
-        accompProofPreviewUrl=file?URL.createObjectURL(file):'';
-        el('accompProofPreview').classList.toggle('hidden',!file);
-        if(file)el('accompProofPreview').src=accompProofPreviewUrl;
-        else el('accompProofPreview').removeAttribute('src');
-      });
       el('saveAccompBtn').addEventListener('click',async()=>{
-        const addAbove=Number(el('addAccompAbove').value),addBelow=0;
-        const names=[...el('addAccompNames').querySelectorAll('input')].map(input=>input.value.trim());
-        const status=el('accompSaveStatus'),button=el('saveAccompBtn'),amount=addedAccompanyingFee();
-        const fail=message=>{status.textContent=message;status.classList.remove('hidden');};
-        if(!Number.isInteger(addAbove)||addAbove<1||addAbove>10){fail('Choose 1 to 10 people age 10 years or above to add.');return;}
-        if(names.length!==addAbove||names.some(name=>!name||name.length>200)){fail('Enter the name of each accompanying person.');return;}
-        const file=el('accompProofFile').files?.[0];
-        if(amount>0&&(!file||!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>1500000)){fail('Upload a JPG, PNG or WebP screenshot of the additional bank transfer, up to 1.5 MB.');return;}
-        if(!pendingAmendmentId)pendingAmendmentId=crypto.randomUUID();
-        button.disabled=true;button.textContent='Saving accompanying people…';status.textContent='Saving your updated registration…';status.classList.remove('hidden');
+        const status=el('accompSaveStatus'),button=el('saveAccompBtn');status.classList.remove('hidden');
+        let pending=readPaidUpdate('accompanying',state.regId);
+        if(!pending){
+          const addAbove=Number(el('addAccompAbove').value),names=[...el('addAccompNames').querySelectorAll('input')].map(input=>input.value.trim());
+          if(!Number.isInteger(addAbove)||addAbove<1||addAbove>10){status.textContent='Choose 1 to 10 people age 10 years or above.';return;}
+          if(names.length!==addAbove||names.some(name=>!name||name.length>200)){status.textContent='Enter the name of each accompanying person.';return;}
+          if(!pendingAmendmentId)pendingAmendmentId=crypto.randomUUID();
+          pending={request:{regId:state.regId,accessCode:delegateAccessCode,amendmentId:pendingAmendmentId,
+            expectedAbove:Number(state.accompAbove10)||0,expectedBelow:Number(state.accompBelow10)||0,addAbove,addBelow:0,names},payment:null};
+        }
+        button.disabled=true;button.textContent=pending.payment?'Confirming addition…':'Opening Razorpay…';
         try{
-          const proof=amount>0?await new Promise((resolve,reject)=>{
-            const reader=new FileReader();
-            reader.onload=()=>resolve({mime:file.type,base64:String(reader.result).split(',')[1]});
-            reader.onerror=()=>reject(new Error('Could not read the screenshot. Choose it again.'));
-            reader.readAsDataURL(file);
-          }):null;
-          const response=await fetch('/api/add-accompanying',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
-            regId:state.regId,accessCode:delegateAccessCode,amendmentId:pendingAmendmentId,
-            expectedAbove:Number(state.accompAbove10)||0,expectedBelow:Number(state.accompBelow10)||0,
-            addAbove,addBelow,names,proof
-          })});
-          const result=await response.json();
-          if(!response.ok||!result.ok)throw new Error(result.error||'Could not update registration.');
-          Object.assign(state,result.record);state.mode='login';
-          pendingAmendmentId='';
-          el('addAccompAbove').value='0';el('addAccompNames').innerHTML='';el('accompProofFile').value='';
-          if(accompProofPreviewUrl)URL.revokeObjectURL(accompProofPreviewUrl);
-          accompProofPreviewUrl='';el('accompProofPreview').classList.add('hidden');
-          renderPassCard('Registration updated · Accompanying people added');
-          setLoginPanel('pass');
-          showToast('Accompanying people added. Your pass is updated.');
-        }catch(error){fail(error.message||'Could not save accompanying people. Please retry.');}
-        finally{button.disabled=false;button.textContent='Save accompanying people';}
+          if(!pending.payment){
+            pending.payment=await razorpayCheckout('accompanying',pending.request,'Additional accompanying people',{
+              name:state.basicData.fullName,email:state.basicData.email,contact:state.basicData.phone});
+            writePaidUpdate('accompanying',state.regId,pending);
+          }
+          status.textContent='Payment received. Updating registration…';
+          const response=await fetch('/api/add-accompanying',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...pending.request,payment:pending.payment})});
+          const result=await response.json();if(!response.ok||!result.ok)throw new Error(result.error||'Could not update registration.');
+          Object.assign(state,result.record);state.mode='login';clearPaidUpdate('accompanying',state.regId);pendingAmendmentId='';
+          el('addAccompAbove').value='0';el('addAccompNames').innerHTML='';
+          renderPassCard('Registration updated · Accompanying people added');setLoginPanel('pass');showToast('Accompanying people added. Your pass is updated.');
+        }catch(error){status.textContent=(readPaidUpdate('accompanying',state.regId)?'Payment may be captured. Do not pay again. ':'')+(error.message||'Could not add accompanying people.');}
+        finally{button.disabled=false;button.textContent='Pay and add accompanying people';}
       });
 
       el('editRoomPreferenceBtn').addEventListener('click', () => {

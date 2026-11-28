@@ -1,9 +1,7 @@
 import { accessCode } from './rooms.js';
-import { put } from '@vercel/blob';
-import { createHmac, timingSafeEqual } from 'node:crypto';
+import { timingSafeEqual } from 'node:crypto';
+import { accompanyingRate, amendmentParts, currentTier, razorpayRequest, verifiedPayment } from './razorpay.js';
 
-const FEES={early:3500,regular:4500,spot:6500};
-const BASE='https://can-kerala-aroicon-2027.vercel.app';
 
 export default async function handler(req,res) {
   res.setHeader('Cache-Control','no-store');
@@ -29,29 +27,17 @@ export default async function handler(req,res) {
     const record=data.record;
     const previous=(record.amendments||[]).find(a=>a.id===body.amendmentId);
     if(previous)return res.status(200).json({ok:true,record,additionalFee:previous.fee,duplicate:true});
-    if(!['pg_resident','delegate'].includes(record.category)||!FEES[record.tier])return res.status(409).json({error:'This registration cannot add accompanying people.'});
+    if(!['pg_resident','delegate'].includes(record.category)||!accompanyingRate[record.tier])return res.status(409).json({error:'This registration cannot add accompanying people.'});
     const oldAbove=Number(record.accompAbove10)||0,oldBelow=Number(record.accompBelow10)||0;
     if(oldAbove!==Number(body.expectedAbove)||oldBelow!==Number(body.expectedBelow))return res.status(409).json({error:'Your registration changed. Log in again and retry.'});
-    const currentTier=Date.now()<Date.parse('2026-12-07T00:01:00+05:30')?'early':Date.now()<Date.parse('2027-01-01T00:01:00+05:30')?'regular':'spot';
-    const additionalFee=addAbove*(FEES[currentTier]+(record.accommodation==='fri_and_sat'?1750:0));
-    const proof=body.proof;
-    if(additionalFee>0&&(!proof||!['image/jpeg','image/png','image/webp'].includes(proof.mime)||typeof proof.base64!=='string'||proof.base64.length>2000000||!/^[A-Za-z0-9+/]+={0,2}$/.test(proof.base64)))return res.status(400).json({error:'Upload a JPG, PNG or WebP screenshot of the additional payment.'});
-    let proofInfo={};
-    if(additionalFee>0){
-      const bytes=Buffer.from(proof.base64,'base64');
-      if(bytes.length<100||bytes.length>1500000)return res.status(400).json({error:'Screenshot must be 1.5 MB or smaller.'});
-      const jpeg=proof.mime==='image/jpeg'&&bytes[0]===0xff&&bytes[1]===0xd8&&bytes[2]===0xff;
-      const png=proof.mime==='image/png'&&bytes.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10]));
-      const webp=proof.mime==='image/webp'&&bytes.toString('ascii',0,4)==='RIFF'&&bytes.toString('ascii',8,12)==='WEBP';
-      if(!jpeg&&!png&&!webp)return res.status(400).json({error:'Choose a valid screenshot.'});
-      const ext=jpeg?'jpg':png?'png':'webp';
-      const blob=await put('payment-proofs/'+id+'-accompanying-'+body.amendmentId+'.'+ext,bytes,{access:'private',contentType:proof.mime,allowOverwrite:true});
-      const token=createHmac('sha256',secret).update('proof-accompanying-v1:'+id+':'+body.amendmentId).digest('hex');
-      proofInfo={url:blob.url,ext,viewUrl:BASE+'/api/payment-proof?regId='+encodeURIComponent(id)+'&ext='+ext+'&amendmentId='+encodeURIComponent(body.amendmentId)+'&token='+token};
-    }
-    const response=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({secret,action:'addAccompanying',regId:id,amendmentId:body.amendmentId,addAbove,addBelow,names,expectedAbove:oldAbove,expectedBelow:oldBelow,proof:proofInfo}),redirect:'follow',signal:AbortSignal.timeout(20000)});
+    const order=await razorpayRequest('/orders/'+encodeURIComponent(String(body.payment?.razorpay_order_id||'')));
+    const orderTime=Number(order.created_at)*1000;
+    if(!Number.isFinite(orderTime)||orderTime<=0)return res.status(400).json({error:'Invalid payment order.'});
+    const additionalFee=addAbove*(accompanyingRate[currentTier(orderTime)]+(record.accommodation==='fri_and_sat'?1750:0));
+    const payment=await verifiedPayment(body.payment,'accompanying',amendmentParts('accompanying',id,body.amendmentId,additionalFee),additionalFee*100);
+    const response=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({secret,action:'addAccompanying',regId:id,amendmentId:body.amendmentId,addAbove,addBelow,names,expectedAbove:oldAbove,expectedBelow:oldBelow,payment}),redirect:'follow',signal:AbortSignal.timeout(20000)});
     const result=await response.json();
     if(!response.ok||!result.ok)return res.status(409).json({error:result.error||'Could not save accompanying people. Please retry.'});
     return res.status(200).json({ok:true,record:result.record,additionalFee:result.additionalFee});
-  }catch(error){return res.status(400).json({error:error?.message||'Could not add accompanying people.'})}
+  }catch(error){return res.status(error?.status||400).json({error:error?.message||'Could not add accompanying people.'})}
 }

@@ -1,8 +1,7 @@
 import { accessCode } from './rooms.js';
-import { put } from '@vercel/blob';
-import { createHmac, timingSafeEqual } from 'node:crypto';
+import { timingSafeEqual } from 'node:crypto';
+import { amendmentParts, verifiedPayment } from './razorpay.js';
 
-const BASE='https://can-kerala-aroicon-2027.vercel.app';
 const validId=id=>/^AROI27-[A-Za-z0-9_-]{3,80}$/.test(id);
 
 export default async function handler(req,res) {
@@ -44,26 +43,12 @@ export default async function handler(req,res) {
       if(record.accommodation!==body.expectedAccommodation)return res.status(409).json({error:'Your stay changed. Log in again and retry.'});
       if(body.target===record.accommodation)return res.status(400).json({error:'Choose an additional stay date.'});
       const fee=body.target==='fri_and_sat'?(record.category==='pg_resident'?1500:1750)+1750*(Number(record.accompAbove10)||0):0;
-      let proofInfo={};
-      if(fee>0){
-        const proof=body.proof||{};
-        if(!['image/jpeg','image/png','image/webp'].includes(proof.mime)||typeof proof.base64!=='string'||proof.base64.length>2000000||!/^[A-Za-z0-9+/]+={0,2}$/.test(proof.base64))return res.status(400).json({error:'Upload a JPG, PNG or WebP screenshot of the additional payment.'});
-        const bytes=Buffer.from(proof.base64,'base64');
-        if(bytes.length<100||bytes.length>1500000)return res.status(400).json({error:'Screenshot must be 1.5 MB or smaller.'});
-        const jpeg=proof.mime==='image/jpeg'&&bytes[0]===0xff&&bytes[1]===0xd8&&bytes[2]===0xff;
-        const png=proof.mime==='image/png'&&bytes.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10]));
-        const webp=proof.mime==='image/webp'&&bytes.toString('ascii',0,4)==='RIFF'&&bytes.toString('ascii',8,12)==='WEBP';
-        if(!jpeg&&!png&&!webp)return res.status(400).json({error:'Choose a valid screenshot.'});
-        const ext=jpeg?'jpg':png?'png':'webp';
-        const blob=await put('payment-proofs/'+id+'-accompanying-'+amendmentId+'.'+ext,bytes,{access:'private',contentType:proof.mime,allowOverwrite:true});
-        const token=createHmac('sha256',secret).update('proof-accompanying-v1:'+id+':'+amendmentId).digest('hex');
-        proofInfo={url:blob.url,ext,viewUrl:BASE+'/api/payment-proof?regId='+encodeURIComponent(id)+'&ext='+ext+'&amendmentId='+encodeURIComponent(amendmentId)+'&token='+token};
-      }
-      payload={...payload,amendmentId,target:body.target,expectedAccommodation:body.expectedAccommodation,proof:proofInfo};
+      const payment=fee>0?await verifiedPayment(body.payment,'stay',amendmentParts('stay',id,amendmentId,fee),fee*100):{method:'No payment required',status:'NO_PAYMENT_REQUIRED',amountPaise:0};
+      payload={...payload,amendmentId,target:body.target,expectedAccommodation:body.expectedAccommodation,payment};
     }
     const response=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),redirect:'follow',signal:AbortSignal.timeout(20000)});
     const result=await response.json();
     if(!response.ok||!result.ok)return res.status(409).json({error:result.error||'Could not update your registration.'});
     return res.status(200).json(result);
-  }catch(error){return res.status(503).json({error:error?.message||'Could not reach the registration database.'});}
+  }catch(error){return res.status(error?.status||503).json({error:error?.message||'Could not reach the registration database.'});}
 }

@@ -1,32 +1,16 @@
-export default async function handler(req, res) {
-  const { order_id } = req.query;
-  const appId = process.env.CASHFREE_APP_ID;
-  const secretKey = process.env.CASHFREE_SECRET_KEY;
-  const env = process.env.CASHFREE_ENV === 'production' ? 'production' : 'sandbox';
+import { razorpayReady, verifyCheckoutSignature } from './razorpay.js';
 
-  if (!appId || !secretKey || !order_id) {
-    return res.status(400).json({ paid: false });
-  }
-
-  const baseUrl = env === 'production'
-    ? `https://api.cashfree.com/pg/orders/${encodeURIComponent(order_id)}`
-    : `https://sandbox.cashfree.com/pg/orders/${encodeURIComponent(order_id)}`;
-
-  try {
-    const cfRes = await fetch(baseUrl, {
-      headers: {
-        'x-api-version': '2023-08-01',
-        'x-client-id': appId,
-        'x-client-secret': secretKey,
-      },
-    });
-    const data = await cfRes.json();
-    return res.status(200).json({
-      paid: data.order_status === 'PAID',
-      order_status: data.order_status,
-      payment_id: data.cf_order_id || order_id,
-    });
-  } catch (err) {
-    return res.status(500).json({ paid: false, error: err.message });
-  }
+export default async function handler(req,res) {
+  res.setHeader('Cache-Control','no-store');
+  if(req.method!=='POST')return res.status(405).json({error:'POST required'});
+  if(!razorpayReady())return res.status(503).json({error:'Payment gateway is not configured.'});
+  if(!String(req.headers['content-type']||'').includes('application/json'))return res.status(415).json({error:'JSON required'});
+  try{
+    const body=typeof req.body==='string'?JSON.parse(req.body):req.body;
+    if(!body||JSON.stringify(body).length>12000)return res.status(400).json({error:'Invalid payment response.'});
+    const {razorpay_order_id,razorpay_payment_id,razorpay_signature}=body;
+    if(!razorpay_order_id||!razorpay_payment_id||!razorpay_signature)return res.status(400).json({error:'Missing payment details.'});
+    if(!verifyCheckoutSignature(razorpay_order_id,razorpay_payment_id,razorpay_signature))return res.status(400).json({error:'Payment signature did not match.'});
+    return res.status(200).json({ok:true,signatureValid:true});
+  }catch{return res.status(500).json({error:'Could not verify payment signature.'});}
 }

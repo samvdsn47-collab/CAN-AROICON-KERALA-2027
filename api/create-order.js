@@ -1,52 +1,57 @@
-export default async function handler(req, res) {
-  if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
+import { timingSafeEqual } from 'node:crypto';
+import { accessCode } from './rooms.js';
+import { accompanyingRate, amendmentParts, createRazorpayOrder, currentTier, initialParts, registrationFee, razorpayReady } from './razorpay.js';
 
-  const appId = process.env.CASHFREE_APP_ID;
-  const secretKey = process.env.CASHFREE_SECRET_KEY;
-  const env = process.env.CASHFREE_ENV === 'production' ? 'production' : 'sandbox';
+const sameAccess=(id,given,secret)=>{
+  const expected=accessCode(id,secret),value=String(given||'').trim().toLowerCase();
+  return value.length===expected.length&&timingSafeEqual(Buffer.from(value),Buffer.from(expected));
+};
+const sheetPost=async(action,body={})=>{
+  const response=await fetch(process.env.GOOGLE_SHEETS_WEBHOOK_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({secret:process.env.REGISTRATION_SECRET,action,...body}),redirect:'follow',signal:AbortSignal.timeout(20000)});
+  const data=await response.json();
+  if(!response.ok||!data.ok)throw Object.assign(new Error(data.error||'Registration database unavailable.'),{status:502});
+  return data;
+};
 
-  if (!appId || !secretKey) {
-    return res.status(200).json({ demo: true });
-  }
-
-  const baseUrl = env === 'production'
-    ? 'https://api.cashfree.com/pg/orders'
-    : 'https://sandbox.cashfree.com/pg/orders';
-
-  const { amount, customerName, customerEmail, customerPhone, category } = req.body || {};
-  const orderId = 'AROI27_' + Date.now() + '_' + Math.floor(100 + Math.random() * 900);
-
+export default async function handler(req,res) {
+  res.setHeader('Cache-Control','no-store');
+  if(req.method!=='POST')return res.status(405).json({error:'POST required'});
+  if(!razorpayReady()||!process.env.REGISTRATION_SECRET||!process.env.GOOGLE_SHEETS_WEBHOOK_URL)return res.status(503).json({error:'Payment gateway is not configured.'});
+  if(!String(req.headers['content-type']||'').includes('application/json'))return res.status(415).json({error:'JSON required'});
+  if(req.headers.origin){try{if(new URL(req.headers.origin).host!==req.headers.host)return res.status(403).json({error:'Invalid origin'});}catch{return res.status(403).json({error:'Invalid origin'});}}
   try {
-    const cfRes = await fetch(baseUrl, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-api-version': '2023-08-01',
-        'x-client-id': appId,
-        'x-client-secret': secretKey,
-      },
-      body: JSON.stringify({
-        order_id: orderId,
-        order_amount: Number(amount),
-        order_currency: 'INR',
-        customer_details: {
-          customer_id: 'DEL_' + Date.now(),
-          customer_name: customerName || 'Delegate',
-          customer_email: customerEmail || 'delegate@aroi.org',
-          customer_phone: String(customerPhone || '9999999999').replace(/\D/g, '').slice(-10) || '9999999999',
-        },
-        order_note: `CAN Kerala AROICON 2027 - ${category || 'Registration'}`,
-      }),
-    });
-
-    const data = await cfRes.json();
-    if (!cfRes.ok) return res.status(cfRes.status).json(data);
-    return res.status(200).json({
-      order_id: data.order_id,
-      payment_session_id: data.payment_session_id,
-      mode: env,
-    });
-  } catch (err) {
-    return res.status(500).json({ error: err.message });
-  }
+    const body=typeof req.body==='string'?JSON.parse(req.body):req.body;
+    if(!body||JSON.stringify(body).length>10000)return res.status(400).json({error:'Invalid order request.'});
+    const kind=String(body.kind||'');
+    let parts,fee,receipt;
+    if(kind==='registration'){
+      const record=body.record;
+      fee=registrationFee(record);
+      if(!String(record.basicData?.fullName||'').trim()||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(record.basicData?.email||''))||!/^[0-9]{10}$/.test(String(record.basicData?.phone||'').replace(/\D/g,'').slice(-10)))return res.status(400).json({error:'Check the registrant name, email and mobile number.'});
+      if(fee!==Number(record.totalFee)||!/^[-a-f0-9]{36}$/.test(String(record.requestId||'')))return res.status(400).json({error:'Registration amount changed. Review your fees.'});
+      const duplicate=await sheetPost('checkDuplicate',{email:record.basicData.email,mobile:record.basicData.phone});
+      if(duplicate.alreadyRegistered)return res.status(409).json({error:'Already registered. Use Registrant Login.'});
+      const reservation=await sheetPost('checkReservation',{requestId:record.requestId,regId:record.regId});
+      if(!reservation.reserved)return res.status(409).json({error:'Registration number expired. Return to the previous page and retry.'});
+      parts=initialParts(record);receipt=record.regId;
+    }else if(kind==='accompanying'||kind==='stay'){
+      const id=String(body.regId||''),amendmentId=String(body.amendmentId||'');
+      if(!/^AROI27-[A-Za-z0-9_-]{3,80}$/.test(id)||!/^[-a-f0-9]{36}$/.test(amendmentId)||!sameAccess(id,body.accessCode,process.env.REGISTRATION_SECRET))return res.status(401).json({error:'Please log in again.'});
+      const data=await sheetPost('rooms',{regId:id}),record=data.record;
+      if(!record||record.regId!==id)return res.status(404).json({error:'Registration not found.'});
+      if((record.amendments||[]).some(a=>a.id===amendmentId))return res.status(409).json({error:'This registration update was already saved.'});
+      if(kind==='accompanying'){
+        const count=Number(body.addAbove);
+        if(!Number.isInteger(count)||count<1||count>10||!['pg_resident','delegate'].includes(record.category))return res.status(400).json({error:'Invalid accompanying person count.'});
+        fee=count*(accompanyingRate[currentTier()]+(record.accommodation==='fri_and_sat'?1750:0));
+      }else{
+        if(!['none','sat_only'].includes(record.accommodation)||body.expectedAccommodation!==record.accommodation||body.target!=='fri_and_sat')return res.status(400).json({error:'Choose an additional Friday stay.'});
+        if(data.partnerId)return res.status(409).json({error:'A room partner is already assigned. Contact the organisers.'});
+        fee=(record.category==='pg_resident'?1500:1750)+1750*(Number(record.accompAbove10)||0);
+      }
+      parts=amendmentParts(kind,id,amendmentId,fee);receipt=id+'-'+amendmentId.slice(0,8);
+    }else return res.status(400).json({error:'Invalid order type.'});
+    const order=await createRazorpayOrder(kind,parts,fee,receipt);
+    return res.status(200).json(order);
+  }catch(error){return res.status(error.status||500).json({error:error.message||'Could not create order.'});}
 }

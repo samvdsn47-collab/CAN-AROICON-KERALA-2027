@@ -1,79 +1,30 @@
 import { accessCode } from './rooms.js';
-import { put } from '@vercel/blob';
-import { createHmac } from 'node:crypto';
-// Registration receiver bridge. Google credentials must never reach the browser.
-export default async function handler(req, res) {
-  res.setHeader('Cache-Control', 'no-store');
-  if (req.method !== 'POST') {
-    res.setHeader('Allow', 'POST');
-    return res.status(405).json({ error: 'Method not allowed' });
-  }
-  const url = process.env.GOOGLE_SHEETS_WEBHOOK_URL;
-  const secret = process.env.REGISTRATION_SECRET;
-  if (!url || !/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(url) || !secret) {
-    return res.status(503).json({ error: 'The organizer has not finished connecting Google Sheets.' });
-  }
-  if (!String(req.headers['content-type'] || '').includes('application/json')) {
-    return res.status(415).json({ error: 'JSON required' });
-  }
-  const origin = req.headers.origin;
-  if (origin) {
-    try {
-      if (new URL(origin).host !== req.headers.host) return res.status(403).json({ error: 'Invalid origin' });
-    } catch { return res.status(403).json({ error: 'Invalid origin' }); }
-  }
-  let record;
-  let proof;
-  try {
-    const body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body;
-    record = body?.record;
-    proof = body?.proof;
-    if (!record || JSON.stringify(body).length > 2200000) throw new Error();
-    const b = record.basicData;
-    if (!/^AROI27-[A-Za-z0-9_-]{3,80}$/.test(record.regId || '') ||
-        !b || typeof b.fullName !== 'string' || !b.fullName.trim() || b.fullName.length > 200 ||
-        typeof b.email !== 'string' || b.email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(b.email) ||
-        !Number.isFinite(record.totalFee) || record.totalFee < 0) throw new Error();
-    if (record.totalFee > 0 && (!proof || !['image/jpeg', 'image/png', 'image/webp'].includes(proof.mime) || typeof proof.base64 !== 'string' || proof.base64.length > 2000000 || !/^[A-Za-z0-9+/]+={0,2}$/.test(proof.base64))) throw new Error();
-    if (record.totalFee === 0 && proof) throw new Error();
-    record = { ...record, tailoredData: { ...record.tailoredData, preferredRoommateId: '', preferredRoommateLabel: '' }, payment: { method: record.totalFee > 0 ? 'Bank transfer screenshot' : 'No payment required', txnId: '', status: record.totalFee > 0 ? 'PROOF_SUBMITTED' : 'NO_PAYMENT_REQUIRED' } };
-  } catch {
-    return res.status(400).json({ error: 'Enter a valid name and email address before submitting.' });
-  }
-  try {
-    const checkResponse=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({secret,action:'checkDuplicate',regId:record.regId,email:record.basicData.email,mobile:record.basicData.phone}),redirect:'follow',signal:AbortSignal.timeout(20000)});
-    const checkResult=await checkResponse.json();
-    if(checkResponse.ok&&checkResult.ok&&checkResult.alreadyRegistered)return res.status(409).json({alreadyRegistered:true,error:'This email and mobile number are already registered. Use Registrant Login to view your pass.'});
-    if (record.totalFee > 0) {
-      const bytes = Buffer.from(proof.base64, 'base64');
-      if (bytes.length < 100 || bytes.length > 1500000) return res.status(400).json({ error: 'Screenshot must be 1.5 MB or smaller.' });
-      const jpeg = proof.mime === 'image/jpeg' && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
-      const png = proof.mime === 'image/png' && bytes.subarray(0, 8).equals(Buffer.from([137,80,78,71,13,10,26,10]));
-      const webp = proof.mime === 'image/webp' && bytes.toString('ascii', 0, 4) === 'RIFF' && bytes.toString('ascii', 8, 12) === 'WEBP';
-      if (!jpeg && !png && !webp) return res.status(400).json({ error: 'Choose a valid JPG, PNG or WebP screenshot.' });
-      const ext = jpeg ? 'jpg' : png ? 'png' : 'webp';
-      const blob = await put('payment-proofs/' + record.regId + '.' + ext, bytes, {
-        access: 'private', contentType: proof.mime, allowOverwrite: true,
-      });
-      record.tailoredData.paymentProofUrl = blob.url;
-      record.tailoredData.paymentProofExt = ext;
-      record.tailoredData.paymentProofViewToken = createHmac('sha256', secret).update('proof-v1:' + record.regId).digest('hex');
-      record.tailoredData.paymentProofViewUrl = 'https://can-kerala-aroicon-2027.vercel.app/api/payment-proof?regId=' + encodeURIComponent(record.regId) + '&ext=' + ext + '&token=' + record.tailoredData.paymentProofViewToken;
-    }
-    const response = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ secret, record }),
-      redirect: 'follow',
-      signal: AbortSignal.timeout(20000),
-    });
-    const result = await response.json();
-    if (result.alreadyRegistered) return res.status(409).json({ alreadyRegistered: true, error: result.error || 'Already registered. Use Registrant Login to view your pass.' });
-    if (!response.ok || result.ok !== true || result.regId !== record.regId) {
-      return res.status(502).json({ error: 'Google Sheets did not confirm the save. Check the connection settings and retry.' });
-    }
-    return res.status(200).json({ ok: true, regId: record.regId, duplicate: !!result.duplicate, paymentStatus: record.payment.status, proofUrl: record.tailoredData.paymentProofUrl || '', proofViewUrl: record.tailoredData.paymentProofViewUrl || '', accessCode: accessCode(record.regId, secret) });
-  } catch {
-    return res.status(502).json({ error: 'Could not confirm the Google Sheets save. Retry with the same registration.' });
-  }
+import { initialParts, razorpayReady, verifiedPayment } from './razorpay.js';
+
+export default async function handler(req,res) {
+  res.setHeader('Cache-Control','no-store');
+  if(req.method!=='POST')return res.status(405).json({error:'POST required'});
+  const url=process.env.GOOGLE_SHEETS_WEBHOOK_URL,secret=process.env.REGISTRATION_SECRET;
+  if(!url||!secret||!razorpayReady())return res.status(503).json({error:'Registration payments are not configured.'});
+  if(!String(req.headers['content-type']||'').includes('application/json'))return res.status(415).json({error:'JSON required'});
+  if(req.headers.origin){try{if(new URL(req.headers.origin).host!==req.headers.host)return res.status(403).json({error:'Invalid origin'});}catch{return res.status(403).json({error:'Invalid origin'});}}
+  try{
+    const body=typeof req.body==='string'?JSON.parse(req.body):req.body;
+    if(!body||JSON.stringify(body).length>22000)return res.status(400).json({error:'Invalid registration request.'});
+    const record=body.record,b=record?.basicData;
+    if(!record||!/^AROI27-[A-Za-z0-9_-]{3,80}$/.test(String(record.regId||''))||!b||!String(b.fullName||'').trim()||
+       !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(b.email||''))||!Number.isFinite(record.totalFee)||record.totalFee<1)
+      return res.status(400).json({error:'Review the registration details.'});
+    const payment=await verifiedPayment(body.payment,'registration',initialParts(record),record.totalFee*100);
+    const duplicateResponse=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({secret,action:'checkDuplicate',regId:record.regId,email:b.email,mobile:b.phone}),redirect:'follow',signal:AbortSignal.timeout(20000)});
+    const duplicate=await duplicateResponse.json();
+    if(duplicate.alreadyRegistered)return res.status(409).json({alreadyRegistered:true,error:'Already registered. Use Registrant Login.'});
+    const saved={...record,tailoredData:{...record.tailoredData,preferredRoommateId:'',preferredRoommateLabel:''},payment:{...payment,txnId:payment.paymentId}};
+    delete saved.tailoredData.paymentProofUrl;delete saved.tailoredData.paymentProofViewUrl;delete saved.tailoredData.paymentProofViewToken;
+    const response=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({secret,record:saved}),redirect:'follow',signal:AbortSignal.timeout(20000)});
+    const result=await response.json();
+    if(result.alreadyRegistered)return res.status(409).json({alreadyRegistered:true,error:result.error||'Already registered.'});
+    if(!response.ok||!result.ok||result.regId!==record.regId)return res.status(502).json({error:result.error||'Payment was captured, but registration save was not confirmed. Retry saving with the same payment; do not pay again.'});
+    return res.status(200).json({ok:true,regId:record.regId,duplicate:!!result.duplicate,paymentStatus:'PAID',paymentMode:payment.mode,paymentId:payment.paymentId,orderId:payment.orderId,accessCode:accessCode(record.regId,secret)});
+  }catch(error){return res.status(error.status||502).json({error:error.message||'Could not save registration.'});}
 }

@@ -1,25 +1,21 @@
 # CAN Kerala AROICON 2027
 
-The Vercel portal saves test registrations to a private Google Sheet. Payment collection is paused; reported fees are not verified revenue. Existing pricing is unchanged, including Friday accommodation at INR 1,750 per person.
+Static registration portal on Vercel with Node serverless API routes and a private Google Sheet receiver (`apps-script.gs`). The organizer dashboard is served by the same Apps Script deployment.
+
+## Razorpay checkout
+
+The frontend opens Razorpay Standard Checkout for initial registration, additional accompanying people, and an added Friday stay. `POST /api/create-order` calculates the fee on the server and creates a Razorpay order. `POST /api/verify-payment` checks the checkout signature. Before saving a registration or amendment, the server checks the signature again and fetches the Razorpay order and payment to verify captured status, amount, currency, and order binding. The Sheet stores the payment ID and mode. A Saturday-only stay addition has no charge.
+
+The dashboard shows a green **Payment received** badge and includes the amount in verified revenue only for captured **live** Razorpay payments. Test payments are labelled as tests and excluded from revenue. Existing bank-transfer registrations remain in the Sheet for historical reference; new registrations use Razorpay only.
 
 ## Configuration
-Vercel production variables: REGISTRATION_MODE=test, GOOGLE_SHEETS_WEBHOOK_URL (Apps Script /exec URL), REGISTRATION_SECRET (matching private script property). Never put the secret in browser code or GitHub.
 
-## Organizer dashboard
-The Apps Script web app at /exec?view=dashboard contains responsive cards, clickable food/accommodation/category charts, searchable delegate lists, CSV export, Friday unpaired contacts and organizer partner assignment. It refreshes every minute and can be embedded in the private Google Site. It checks the active Google user against the script owner on every dashboard read and assignment. An empty or different identity is denied. The registration Sheet must remain restricted.
+Copy `.env.example` to `.env` for local development. Set `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `GOOGLE_SHEETS_WEBHOOK_URL`, and `REGISTRATION_SECRET` in Vercel's environment settings. The Razorpay key secret and registration secret must never appear in browser code or Git. `.env` is ignored. Node's built-in `fetch` calls Razorpay's REST API, so no Razorpay SDK or build step is required.
 
-## Room sharing
-Delegates retrieve their registration from any device using the registration ID and private access code shown on their pass. Codes are derived server-side and are never included in candidate lists. Candidate records expose only name, institution, stay dates and pairing availability. A script lock guards validation and a single RoomPairs row reserves both delegates atomically. Self-pairing, mismatched stay dates and occupied partners are rejected. Repeating the same pair is idempotent. Delegate selection ends on 31 December 2026 at 23:59:59 India time; organizers can assign afterward. Organizers should confirm suitability with delegates before assignment. A saved pairing is locked; changes currently require organizer maintenance of the RoomPairs sheet.
+The Google Apps Script deployment is separate from Vercel. Replace its `Code.gs` with `apps-script.gs`, save, and publish a **new version of the existing web app deployment** before deploying the matching Vercel code. `GET /api/registration-features` requires Apps Script capability version 4. Keep the Sheet private and the organizer Google account allowlist current.
 
-Friday follow-up includes Friday + Saturday delegates without a paired delegate. Saturday-included counts cover both Saturday-only and Friday + Saturday registrations. Food charts count registered delegates; accompanying guests do not have individual food preferences collected. No fabricated registrations are displayed. Test-only verification records are clearly named when present.
+**Test keys do not collect real money.** Configure live Razorpay credentials in Vercel before switching the production registration flow. Check at least one end-to-end live payment and its Sheet/dashboard status before public launch. If checkout captures a payment but the browser closes before saving, the user must return to the same browser to retry the saved payment response or contact the organizer. The site does not yet reconcile abandoned captured payments automatically.
 
-## Deployment and validation
-Upload api/save-registration.js and api/rooms.js to api/, then index.html to the root. Deploy the matching Apps Script source as a new version of the existing deployment. Local tests use node --test tests/*.test.mjs. Google Sheet receiver acknowledgements are required before confirming saves. Retried saves keep the same ID to prevent duplicate rows.
+## Local validation
 
-## Before live payments
-Email alerts are not configured. The dashboard shows new registrations on refresh. Local-only legacy records are not imported. Cashfree code is retained but checkout does not call it. Production launch requires server-calculated pricing, verified payments bound to registrations, recovery/webhooks, and end-to-end testing. To move accounts, deploy a new private registry under the organizer account and update the Vercel URL and secret.
-
-## Required fields
-Every visible required field is validated before advancing, including age/email/mobile formats and conditional fields for trade, accompanying guests and abstracts. Hidden and disabled fields are skipped. Required tailored dropdowns start with an empty Select option. Policy consent is required before submission. Payment test mode does not disable form validation.
-
-Apps Script source is backed up in apps-script.gs; its embedded dashboard HTML is also available in dashboard-source.html.txt. These sources contain no credentials.
+Run `node --test tests/*.test.mjs` and check the API files with `node --check`. A full checkout test requires Vercel functions, an accessible Apps Script deployment, and Razorpay test mode. Open the registration page, complete a registration, click **Pay securely with Razorpay**, use Razorpay's documented test payment details, and confirm the test label in the dashboard. Also test adding an accompanying person and Friday stay from Registrant Login.
