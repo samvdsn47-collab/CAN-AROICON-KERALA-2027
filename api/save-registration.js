@@ -1,5 +1,5 @@
 import { accessCode } from './rooms.js';
-import { initialParts, razorpayReady, verifiedPayment } from '../lib/razorpay.js';
+import { initialParts, labelPayment, razorpayReady, verifiedPayment } from '../lib/razorpay.js';
 
 export default async function handler(req,res) {
   res.setHeader('Cache-Control','no-store');
@@ -28,6 +28,8 @@ export default async function handler(req,res) {
     if(result.alreadyRegistered)return res.status(409).json({alreadyRegistered:true,error:result.error||'Already registered.'});
     const regId=record.regId||String(result.regId||'');
     if(!response.ok||!result.ok||!/^AROI27-[A-Za-z0-9_-]{3,80}$/.test(regId)||result.regId!==regId)return res.status(502).json({error:result.error||'Payment was captured, but registration save was not confirmed. Retry saving with the same payment; do not pay again.'});
+    // Registration number onto the Razorpay payment, done after the reply is sent so it never slows the delegate.
+    if(typeof req.waitUntil==='function')req.waitUntil(labelPayment(payment.paymentId,regId));
     return res.status(200).json({ok:true,regId,duplicate:!!result.duplicate,paymentStatus:'PAID',paymentMode:payment.mode,paymentId:payment.paymentId,orderId:payment.orderId,accessCode:accessCode(regId,secret)});
   }catch(error){return res.status(error.status||502).json({error:error.message||'Could not save registration.'});}
 }

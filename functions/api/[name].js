@@ -37,7 +37,7 @@ const DOCUMENTS = {
   abstracts: 'Kerala-AROICON-27-Call-for-Abstracts.pdf',
 };
 
-export async function onRequest({ request, env, params }) {
+export async function onRequest({ request, env, params, waitUntil }) {
   const name = String(params.name || '');
   if (name === 'document') return documentRedirect(request);
   if (FORWARDED.has(name)) return forward(request, env, name);
@@ -48,6 +48,8 @@ export async function onRequest({ request, env, params }) {
     if (typeof value === 'string') process.env[key] = value;
   }
   const req = await toNodeRequest(request);
+  // Lets a handler finish small background work after the reply has gone (e.g. labelling a Razorpay payment).
+  if (typeof waitUntil === 'function') req.waitUntil = promise => waitUntil(Promise.resolve(promise).catch(() => {}));
   const { res, state } = nodeResponse();
   try {
     await handler(req, res);
