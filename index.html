@@ -1029,6 +1029,9 @@
         delegate: { early: 3500, regular: 4500, spot: 6500, label: 'Delegate / Faculty' },
         accompanying: { early: 3500, regular: 4500, spot: 6500, label: 'Accompanying Person' },
       };
+      // TEMPORARY live-payment test (remove after the test): PG / Senior Resident early bird costs ₹1
+      // until 20:00 IST on 28 Nov 2026, then ₹2000 again. Must match TEST_PRICE_UNTIL in lib/razorpay.js.
+      if (Date.now() < Date.parse('2026-11-28T20:00:00+05:30')) FEES.pg_resident.early = 1;
 
       const TIER_LABELS = {
         early: 'Early Bird',
