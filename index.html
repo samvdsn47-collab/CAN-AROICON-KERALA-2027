@@ -608,29 +608,16 @@
               <p id="payTotalAmount" class="text-2xl font-serif font-bold text-sandbrand-900">₹4,500</p>
             </div>
 
-            <div>
-              <label class="block text-sm font-semibold text-slate-800 mb-2.5">Select Payment Method</label>
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5" id="payMethodGrid">
-                <button type="button" data-paymethod="upi" class="pay-method-card p-3 rounded-xl border-2 text-left transition cursor-pointer">
-                  <div class="text-sm font-semibold text-slate-900">UPI / QR</div>
-                  <div class="text-xs text-slate-500">GPay, PhonePe, Paytm, BHIM</div>
-                </button>
-                <button type="button" data-paymethod="card" class="pay-method-card p-3 rounded-xl border-2 text-left transition cursor-pointer">
-                  <div class="text-sm font-semibold text-slate-900">Credit / Debit Card</div>
-                  <div class="text-xs text-slate-500">Visa, Mastercard, RuPay</div>
-                </button>
-                <button type="button" data-paymethod="wallet" class="pay-method-card p-3 rounded-xl border-2 text-left transition cursor-pointer">
-                  <div class="text-sm font-semibold text-slate-900">Wallets</div>
-                  <div class="text-xs text-slate-500">Paytm, Amazon Pay, PhonePe</div>
-                </button>
-              </div>
+            <div class="rounded-xl border border-sandbrand-200 bg-white p-4 space-y-3">
+              <p class="text-sm font-semibold text-slate-900">UPI test payment · ₹1</p>
+              <a id="upiTestPaymentLink" href="upi://pay?pa=926020051905984@UTIB0000051.ifsc.npci&amp;pn=Your%20Society%20Name&amp;am=1&amp;cu=INR&amp;tn=Registration%20Fee" class="inline-flex items-center justify-center rounded-xl bg-sandbrand-700 px-5 py-3 text-sm font-semibold text-white hover:bg-sandbrand-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sandbrand-700">Open UPI app to pay ₹1 →</a>
+              <p class="text-xs text-slate-600">Your UPI app will display the recipient before you approve payment. This test link is fixed at ₹1; the full registration amount shown above is for reference.</p>
             </div>
-
             <div id="payPanelUpi" class="hidden"></div>
             <div id="payPanelCard" class="hidden"></div>
             <div id="payPanelWallet" class="hidden"></div>
             <p id="sheetSaveStatus" role="status" aria-live="polite" class="text-sm text-slate-700 bg-amber-50 border border-amber-200 rounded-xl p-4">
-              <strong>Test registration only.</strong> No payment will be collected. Submit to save a test entry to the organizer’s Google Sheet. Amounts shown are for reference; this is not a valid conference pass.
+              <strong>Test registration only.</strong> A ₹1 UPI test link is available above. Paying through it does not automatically verify or mark this registration as paid. Submit below to save an unverified test entry to the organizer’s Google Sheet; this is not a valid conference pass.
             </p>
 
             <div class="flex items-center justify-between pt-3 border-t border-stone-200">
