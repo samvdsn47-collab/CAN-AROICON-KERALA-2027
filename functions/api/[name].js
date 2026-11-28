@@ -27,10 +27,10 @@ const ROUTES = {
 };
 const FORWARDED = new Set(['payment-proof']);
 const DOCUMENTS = {
-  brochure: 'CAN-Kerala-AROICON-2027-Online-Final.pdf',
-  programme: 'CAN-Kerala-AROICON-2027-Scientific-Programme-Final.pdf',
+  brochure: 'Kerala-AROICON-27-Online.pdf',
+  programme: 'Kerala-AROICON-27-Scientific-Programme.pdf',
   committee: 'CAN-Kerala-AROICON-2027-Organising-Committee.pdf',
-  abstracts: 'CAN-Kerala-AROICON-2027-Call-for-Abstracts-Final.pdf',
+  abstracts: 'Kerala-AROICON-27-Call-for-Abstracts.pdf',
 };
 
 export async function onRequest({ request, env, params }) {
