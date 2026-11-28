@@ -60,6 +60,10 @@
     }
     /* Phone-only total bar during registration; the summary sidebar is visible on large screens. */
     @media (min-width: 1024px) { #mobileTotalBar { display: none !important; } }
+    /* Never wider than the screen (a wider page pushed the bar's Details button off screen). */
+    html, body { overflow-x: clip; }
+    /* Narrow phones: the step indicator shows only the current step's name. */
+    @media (max-width: 420px) { #regStepperBar [id^="stepper-"]:not(.is-current) .sm\:hidden { display: none; } }
     /* "51 years of AROI" badge, same lettering as the brochure cover (Cormorant Garamond 600, gold). */
     .aroi51 { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 600; line-height: 1; }
     .aroi51-num { font-size: 33px; line-height: .8; }
@@ -1905,6 +1909,7 @@
           const node = el('stepper-' + n);
           const circle = node.querySelector('span');
           const active = n <= step;
+          node.classList.toggle('is-current', n === step);
           node.classList.toggle('text-sandbrand-700', active);
           node.classList.toggle('font-semibold', active);
           node.classList.toggle('text-stone-400', !active);
