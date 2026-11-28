@@ -21,7 +21,7 @@ export default async function handler(req,res) {
     if(given.length!==expected.length||!timingSafeEqual(Buffer.from(given),Buffer.from(expected)))return res.status(401).json({error:'Please log in again.'});
     const addAbove=Number(body.addAbove),addBelow=Number(body.addBelow);
     const names=Array.isArray(body.names)?body.names.map(x=>String(x||'').trim()):[];
-    if(names.length!==addAbove||names.some(x=>!x||x.length>200))throw new Error('Enter the name of each accompanying person.');
+    if(names.length && (names.length!==addAbove||names.some(x=>!x||x.length>200)))throw new Error('Enter the name of each accompanying person.');
     if(!Number.isInteger(addAbove)||!Number.isInteger(addBelow)||addAbove<0||addBelow<0||addAbove>10||addBelow>10||addAbove+addBelow===0)throw new Error('Choose accompanying people to add.');
     const read=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({secret,action:'rooms',regId:id}),redirect:'follow',signal:AbortSignal.timeout(20000)});
     const data=await read.json();
