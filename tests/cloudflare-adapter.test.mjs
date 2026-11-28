@@ -40,6 +40,13 @@ test('env bindings reach process.env and signatures are checked', async () => {
   assert.deepEqual(await good.json(), { ok: true, signatureValid: true });
 });
 
+test('keys pasted with spaces or line breaks still work', async () => {
+  const env = { RAZORPAY_KEY_ID: ' rzp_test_x\n', RAZORPAY_KEY_SECRET: 'unit-secret \r\n' };
+  const sig = createHmac('sha256', 'unit-secret').update('order_2|pay_2').digest('hex');
+  const r = await call('verify-payment', { env, body: { razorpay_order_id: 'order_2', razorpay_payment_id: 'pay_2', razorpay_signature: sig } });
+  assert.equal(r.status, 200);
+});
+
 test('JSON body, same-origin check and Sheet call work', async () => {
   let received;
   const { server, origin } = await listen((req, res) => {
