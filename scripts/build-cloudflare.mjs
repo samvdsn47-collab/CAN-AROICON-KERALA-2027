@@ -13,6 +13,8 @@ writeFileSync('dist/_headers', [
   '  Cache-Control: public, max-age=604800',
   '/documents/*',
   '  Cache-Control: public, max-age=86400',
+  '/documents/AROICON-2027-Programme.ics',
+  '  Content-Type: text/calendar; charset=utf-8',
   '/*',
   '  X-Content-Type-Options: nosniff',
   '  Referrer-Policy: strict-origin-when-cross-origin',

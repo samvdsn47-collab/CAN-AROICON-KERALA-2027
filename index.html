@@ -94,12 +94,25 @@
       <div class="flex flex-wrap items-center justify-between gap-3 border-b border-stone-200 px-4 py-3 sm:px-5">
         <div><h2 id="pdfModalTitle" class="text-base sm:text-lg font-serif font-bold text-slate-900"></h2><p id="pdfModalHint" class="text-xs text-slate-600"></p></div>
         <div class="flex flex-wrap items-center gap-2">
-          <a id="pdfSubmitBtn" href="#" class="hidden rounded-lg bg-[#0c6670] px-3 py-2 text-xs sm:text-sm font-semibold text-white hover:bg-[#09525a]">Submit abstract</a>
+          <button id="pdfSubmitBtn" type="button" class="hidden rounded-lg bg-[#0c6670] px-3 py-2 text-xs sm:text-sm font-semibold text-white hover:bg-[#09525a]">Submit abstract</button>
+          <button id="pdfCalendarBtn" type="button" class="hidden rounded-lg bg-[#0c6670] px-3 py-2 text-xs sm:text-sm font-semibold text-white hover:bg-[#09525a]">Add to calendar</button>
           <a id="pdfDownloadBtn" href="#" target="_blank" rel="noopener" class="rounded-lg bg-sandbrand-700 px-3 py-2 text-xs sm:text-sm font-semibold text-white hover:bg-sandbrand-800">Download complete PDF</a>
           <button id="pdfCloseBtn" type="button" class="rounded-lg border border-stone-300 px-3 py-2 text-xs sm:text-sm font-semibold text-slate-800 hover:bg-stone-50">Close</button>
         </div>
       </div>
       <div class="relative min-h-0 flex-1 bg-[#e9e4d8]"><p id="popupLoading" class="absolute inset-0 flex items-center justify-center text-sm font-semibold text-sandbrand-800">Loading…</p><iframe id="popupFrame" title="Conference information" class="h-full w-full border-0" loading="lazy"></iframe></div>
+    </div>
+  </div>
+
+  <!-- Small chooser for email and calendar links (opened from pop-ups) -->
+  <div id="choiceModal" role="dialog" aria-modal="true" aria-labelledby="choiceTitle" class="hidden fixed inset-0 z-[90] bg-slate-950/60 p-4 flex items-center justify-center no-print">
+    <div class="w-full max-w-sm rounded-2xl bg-white p-5 shadow-2xl border border-stone-200">
+      <div class="flex items-start justify-between gap-3">
+        <div><h2 id="choiceTitle" class="text-lg font-serif font-bold text-slate-900"></h2><p id="choiceHint" class="mt-1 text-xs text-slate-600 break-words"></p></div>
+        <button id="choiceCloseBtn" type="button" class="rounded-lg border border-stone-300 px-2.5 py-1 text-sm font-semibold text-slate-700 hover:bg-stone-50" aria-label="Close">✕</button>
+      </div>
+      <div id="choiceList" class="mt-4 grid gap-2"></div>
+      <p id="choiceNote" class="mt-3 hidden text-xs text-slate-600"></p>
     </div>
   </div>
 
@@ -2670,16 +2683,105 @@
       let previousPdfOverflow = '';
       const popupConfig = {
         brochure: { title: 'Conference Brochure', hint: 'Welcome and registration information', page: '/popups/conference-brochure.html', download: '/api/document?kind=brochure' },
-        programme: { title: 'Scientific Programme', hint: 'Programme at a glance and daily sessions', page: '/popups/scientific-programme.html', download: '/api/document?kind=programme' },
+        programme: { title: 'Scientific Programme', hint: 'Programme at a glance and daily sessions', page: '/popups/scientific-programme.html', download: '/api/document?kind=programme', calendar: true },
         committee: { title: 'Organising Committee', hint: 'Office bearers and conference committees', page: '/popups/organising-committee.html', download: '/api/document?kind=committee' },
         places: { title: 'Explore Kozhikode', hint: 'Local sights, day trips and food. Tap a place for directions.', page: '/popups/places-of-interest.html', download: '' },
         abstracts: { title: 'Call for Abstracts', hint: 'Oral and e-poster presentations, and how to submit', page: '/popups/call-for-abstracts.html', download: '/api/document?kind=abstracts', submit: true },
       };
-      const ABSTRACT_EMAIL = 'keralaaroi@gmail.com';
-      const ABSTRACT_SUBJECT = 'Abstract submission – CAN Kerala AROICON 2027';
-      // Same subject and body as the Submit link in the Call for Abstracts PDF; opens the visitor's default mail app.
-      const ABSTRACT_BODY = 'Dear Scientific Committee,\r\n\r\nPlease find attached my abstract for CAN Kerala AROICON 2027.\r\n\r\nTitle:\r\nPresenting author:\r\nDesignation and institution:\r\nPreferred category (oral / poster):\r\nPhone:\r\n\r\nRegards,\r\n';
-      el('pdfSubmitBtn').href = 'mailto:' + ABSTRACT_EMAIL + '?subject=' + encodeURIComponent(ABSTRACT_SUBJECT) + '&body=' + encodeURIComponent(ABSTRACT_BODY);
+      // Same subject and body as the Submit link in the Call for Abstracts PDF.
+      const ABSTRACT_MAIL = {
+        to: 'keralaaroi@gmail.com',
+        subject: 'Abstract submission – CAN Kerala AROICON 2027',
+        body: 'Dear Scientific Committee,\r\n\r\nPlease find attached my abstract for CAN Kerala AROICON 2027.\r\n\r\nTitle:\r\nPresenting author:\r\nDesignation and institution:\r\nPreferred category (oral / poster):\r\nPhone:\r\n\r\nRegards,\r\n',
+      };
+      const PROGRAMME_ICS = '/documents/AROICON-2027-Programme.ics';
+      const CONFERENCE_GCAL = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent('CAN Kerala AROICON 2027') +
+        '&dates=20270108/20270111&location=' + encodeURIComponent('KPM Tripenta Hotel, Mini Bypass Road, Eranhipalam, Kozhikode 673006') +
+        '&details=' + encodeURIComponent('Annual conference of the AROI Kerala Chapter, 8–10 January 2027.\nProgramme and registration: https://can-aroicon-kerala-2027.pages.dev/');
+
+      // Chooser: many computers have no mail app set up, so a mailto link alone can do nothing.
+      function openChoice(title, hint, options, note) {
+        el('choiceTitle').textContent = title;
+        el('choiceHint').textContent = hint || '';
+        const list = el('choiceList');
+        list.innerHTML = '';
+        for (const option of options) {
+          const item = document.createElement(option.href ? 'a' : 'button');
+          item.className = 'flex items-center justify-between gap-3 rounded-xl border border-stone-300 bg-white px-4 py-3 text-left text-sm font-semibold text-slate-800 hover:bg-sandbrand-50';
+          if (option.href) {
+            item.href = option.href;
+            if (option.newTab) { item.target = '_blank'; item.rel = 'noopener'; }
+          } else {
+            item.type = 'button';
+          }
+          item.innerHTML = '<span></span><span aria-hidden="true" class="text-sandbrand-700">↗</span>';
+          item.firstChild.textContent = option.label;
+          if (option.sub) {
+            const sub = document.createElement('span');
+            sub.className = 'block text-xs font-normal text-slate-600 mt-0.5';
+            sub.textContent = option.sub;
+            item.firstChild.appendChild(sub);
+          }
+          item.addEventListener('click', event => {
+            if (option.action) { event.preventDefault(); option.action(); }
+            setTimeout(closeChoice, 150);
+          });
+          list.appendChild(item);
+        }
+        el('choiceNote').textContent = note || '';
+        el('choiceNote').classList.toggle('hidden', !note);
+        el('choiceModal').classList.remove('hidden');
+        list.firstChild?.focus();
+      }
+      function closeChoice() { el('choiceModal').classList.add('hidden'); }
+      el('choiceCloseBtn').addEventListener('click', closeChoice);
+      el('choiceModal').addEventListener('click', event => { if (event.target === el('choiceModal')) closeChoice(); });
+
+      function openEmailChoice({ to, subject = '', body = '' }) {
+        const q = (key, value) => value ? '&' + key + '=' + encodeURIComponent(value) : '';
+        openChoice('Send an email', to, [
+          { label: 'Gmail', sub: 'Opens Gmail in a new tab', newTab: true, href: 'https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent(to) + q('su', subject) + q('body', body) },
+          { label: 'Outlook', sub: 'Outlook.com or Hotmail in a new tab', newTab: true, href: 'https://outlook.live.com/mail/0/deeplink/compose?to=' + encodeURIComponent(to) + q('subject', subject) + q('body', body) },
+          { label: 'Mail app on this device', sub: 'Phone mail app, Apple Mail or Outlook', href: 'mailto:' + to + '?' + (q('subject', subject) + q('body', body)).slice(1) },
+          { label: 'Copy email address', sub: to, action: () => {
+            const done = () => showToast('Email address copied: ' + to);
+            if (navigator.clipboard?.writeText) navigator.clipboard.writeText(to).then(done, () => showToast(to));
+            else showToast(to);
+          } },
+        ], subject ? 'Attach your file before sending. Subject: ' + subject : '');
+      }
+      function openCalendarChoice() {
+        openChoice('Add to calendar', 'CAN Kerala AROICON 2027 · 8–10 January 2027', [
+          { label: 'Full programme (all sessions)', sub: 'iPhone, Outlook and most Android calendars', href: PROGRAMME_ICS },
+          { label: 'Conference dates in Google Calendar', sub: 'One event for 8–10 January at KPM Tripenta', newTab: true, href: CONFERENCE_GCAL },
+        ], 'Google Calendar users who want every session: download the full programme, then on a computer open Google Calendar → Settings → Import.');
+      }
+      el('pdfSubmitBtn').addEventListener('click', () => openEmailChoice(ABSTRACT_MAIL));
+      el('pdfCalendarBtn').addEventListener('click', openCalendarChoice);
+
+      // Links inside a pop-up open in a new tab (the pop-up stays as it is); email links use the chooser.
+      function wirePopupLinks() {
+        let doc;
+        try { doc = el('popupFrame').contentDocument; } catch { return; }
+        if (!doc || doc.documentElement.dataset.aroiLinks) return;
+        doc.documentElement.dataset.aroiLinks = '1';
+        doc.addEventListener('click', event => {
+          const link = event.composedPath().find(node => node.tagName === 'A' && node.getAttribute('href'));
+          if (!link) return;
+          const href = link.getAttribute('href').trim();
+          if (href.startsWith('#') || /^javascript:/i.test(href)) return;
+          event.preventDefault();
+          if (/^mailto:/i.test(href)) {
+            try {
+              const url = new URL(href);
+              openEmailChoice({ to: decodeURIComponent(url.pathname), subject: url.searchParams.get('subject') || '', body: url.searchParams.get('body') || '' });
+            } catch { window.location.href = href; }
+            return;
+          }
+          window.open(new URL(href, doc.baseURI).href, '_blank', 'noopener');
+        }, true);
+      }
+
       function openPdfModal(kind) {
         const config = popupConfig[kind];
         if (!config) return;
@@ -2687,6 +2789,7 @@
         el('pdfModalHint').textContent = config.hint;
         el('pdfDownloadBtn').classList.toggle('hidden', !config.download);
         el('pdfSubmitBtn').classList.toggle('hidden', !config.submit);
+        el('pdfCalendarBtn').classList.toggle('hidden', !config.calendar);
         if (config.download) el('pdfDownloadBtn').href = config.download;
         el('popupLoading').classList.remove('hidden');
         el('popupFrame').src = config.page;
@@ -2700,7 +2803,7 @@
         el('popupFrame').src = 'about:blank';
         document.body.style.overflow = previousPdfOverflow;
       }
-      el('popupFrame').addEventListener('load', () => el('popupLoading').classList.add('hidden'));
+      el('popupFrame').addEventListener('load', () => { el('popupLoading').classList.add('hidden'); wirePopupLinks(); });
       document.querySelectorAll('[data-pdf-kind]').forEach(link => link.addEventListener('click', event => {
         event.preventDefault();
         openPdfModal(link.dataset.pdfKind);
@@ -2710,7 +2813,9 @@
         if (event.target === el('pdfModal')) closePdfModal();
       });
       document.addEventListener('keydown', event => {
-        if (event.key === 'Escape' && !el('pdfModal').classList.contains('hidden')) closePdfModal();
+        if (event.key !== 'Escape') return;
+        if (!el('choiceModal').classList.contains('hidden')) closeChoice();
+        else if (!el('pdfModal').classList.contains('hidden')) closePdfModal();
       });
       el('openInfoBtn').addEventListener('click', () => el('infoModal').classList.remove('hidden'));
       el('closeInfoBtn').addEventListener('click', () => el('infoModal').classList.add('hidden'));

@@ -8,6 +8,12 @@
 // (0-based block numbers). Output goes to popups/, pictures and fonts to popups/assets/.
 import { cpSync, existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { readSessions, toIcs } from './programme-sessions.mjs';
+
+const SITE = 'https://can-aroicon-kerala-2027.pages.dev/';
+const VENUE = 'KPM Tripenta Hotel, Mini Bypass Road, Eranhipalam, Kozhikode 673006';
+// Pop-ups open on the website itself, so a "Register online" button inside them is not needed.
+const REGISTER_BUTTON = /<div style="text-align:center;margin-top:3mm"><a class="reg" href="[^"]*">Register online[\s\S]*?<\/a><\/div>/;
 
 const POPUPS = {
   'conference-brochure.html': { from: 'brochure.html', pages: [1, 2], expect: ['Welcome', 'Registration'] },
@@ -43,9 +49,19 @@ for (const [out, { from, pages, expect }] of Object.entries(POPUPS)) {
     if (!text(block).startsWith(expect[k])) throw new Error(`${from} block ${n} should start with "${expect[k]}", found "${text(block).slice(0, 40)}"`);
     return block;
   });
-  writeFileSync(join('popups', out), head + chosen.join('\n') + tail);
+  let html = head + chosen.join('\n') + tail;
+  if (out === 'conference-brochure.html') {
+    if (!REGISTER_BUTTON.test(html)) throw new Error('Register online button not found in the brochure pop-up');
+    html = html.replace(REGISTER_BUTTON, '');
+  }
+  writeFileSync(join('popups', out), html);
   console.log(`popups/${out}: ${from} pages ${pages.join(', ')}`);
 }
+
+const sessions = readSessions(readFileSync(join('popups', 'scientific-programme.html'), 'utf8'));
+if (sessions.length < 10) throw new Error('Only ' + sessions.length + ' programme sessions found');
+writeFileSync(join('documents', 'AROICON-2027-Programme.ics'), toIcs(sessions, { location: VENUE, url: SITE }));
+console.log(`documents/AROICON-2027-Programme.ics: ${sessions.length} sessions`);
 
 rmSync(join('popups', 'assets'), { recursive: true, force: true });
 cpSync(join(source, 'assets'), join('popups', 'assets'), { recursive: true });

@@ -1,0 +1,345 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//AROI Kerala//CAN Kerala AROICON 2027//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:CAN Kerala AROICON 2027
+X-WR-TIMEZONE:Asia/Kolkata
+BEGIN:VTIMEZONE
+TZID:Asia/Kolkata
+BEGIN:STANDARD
+DTSTART:19700101T000000
+TZOFFSETFROM:+0530
+TZOFFSETTO:+0530
+TZNAME:IST
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:aroicon2027-20270108T090000-0@can-aroicon-kerala-2027
+DTSTAMP:20261128T000000Z
+DTSTART;TZID=Asia/Kolkata:20270108T090000
+DTEND;TZID=Asia/Kolkata:20270108T093000
+SUMMARY:Comprehensive management of paediatric medulloblastomas
+DESCRIPTION:Dr Uday Krishna · Apollo Chennai\nDay 1 · YROF Paediatric On
+ cology Training\nPaediatric\nCAN Kerala AROICON 2027 · https://can-aroico
+ n-kerala-2027.pages.dev/
+LOCATION:KPM Tripenta Hotel\, Mini Bypass Road\, Eranhipalam\, Kozhikode 6
+ 73006
+END:VEVENT
+BEGIN:VEVENT
+UID:aroicon2027-20270108T094000-1@can-aroicon-kerala-2027
+DTSTAMP:20261128T000000Z
+DTSTART;TZID=Asia/Kolkata:20270108T094000
+DTEND;TZID=Asia/Kolkata:20270108T100000
+SUMMARY:Approaching the Wilms’ tumour
+DESCRIPTION:Dr Arun Sankar · RCC Trivandrum\nDay 1 · YROF Paediatric Onc
+ ology Training\nPaediatric\nCAN Kerala AROICON 2027 · https://can-aroicon
+ -kerala-2027.pages.dev/
+LOCATION:KPM Tripenta Hotel\, Mini Bypass Road\, Eranhipalam\, Kozhikode 6
+ 73006
+END:VEVENT
+BEGIN:VEVENT
+UID:aroicon2027-20270108T100000-2@can-aroicon-kerala-2027
+DTSTAMP:20261128T000000Z
+DTSTART;TZID=Asia/Kolkata:20270108T100000
+DTEND;TZID=Asia/Kolkata:20270108T102000
+SUMMARY:Intricacies of Ewing’s sarcoma management
+DESCRIPTION:Dr Haridas · AIMS Kochi\nDay 1 · YROF Paediatric Oncology Tr
+ aining\nPaediatric\nCAN Kerala AROICON 2027 · https://can-aroicon-kerala-
+ 2027.pages.dev/
+LOCATION:KPM Tripenta Hotel\, Mini Bypass Road\, Eranhipalam\, Kozhikode 6
+ 73006
+END:VEVENT
+BEGIN:VEVENT
+UID:aroicon2027-20270108T102500-3@can-aroicon-kerala-2027
+DTSTAMP:20261128T000000Z
+DTSTART;TZID=Asia/Kolkata:20270108T102500
+DTEND;TZID=Asia/Kolkata:20270108T104500
+SUMMARY:Rhabdomyosarcoma: optimising treatment
+DESCRIPTION:Dr Patricia · CMC Vellore\nDay 1 · YROF Paediatric Oncology 
+ Training\nPaediatric\nCAN Kerala AROICON 2027 · https://can-aroicon-keral
+ a-2027.pages.dev/
+LOCATION:KPM Tripenta Hotel\, Mini Bypass Road\, Eranhipalam\, Kozhikode 6
+ 73006
+END:VEVENT
+BEGIN:VEVENT
+UID:aroicon2027-20270108T110000-4@can-aroicon-kerala-2027
+DTSTAMP:20261128T000000Z
+DTSTART;TZID=Asia/Kolkata:20270108T110000
+DTEND;TZID=Asia/Kolkata:20270108T112000
+SUMMARY:Neuroblastoma: defining standards of care
+DESCRIPTION:Dr Joneetha · MCC Thalassery\nDay 1 · YROF Paediatric Oncolo
+ gy Training\nPaediatric\nCAN Kerala AROICON 2027 · https://can-aroicon-ke
+ rala-2027.pages.dev/
+LOCATION:KPM Tripenta Hotel\, Mini Bypass Road\, Eranhipalam\, Kozhikode 6
+ 73006
+END:VEVENT
+BEGIN:VEVENT
+UID:aroicon2027-20270108T113000-5@can-aroicon-kerala-2027
+DTSTAMP:20261128T000000Z
+DTSTART;TZID=Asia/Kolkata:20270108T113000
+DTEND;TZID=Asia/Kolkata:20270108T123000
+SUMMARY:Panel case discussion
+DESCRIPTION:Moderator: Dr Siddharth Laskar\nDay 1 · YROF Paediatric Oncol
+ ogy Training\nPaediatric\nCAN Kerala AROICON 2027 · https://can-aroicon-k
+ erala-2027.pages.dev/
+LOCATION:KPM Tripenta Hotel\, Mini Bypass Road\, Eranhipalam\, Kozhikode 6
+ 73006
+END:VEVENT
+BEGIN:VEVENT
+UID:aroicon2027-20270108T133000-6@can-aroicon-kerala-2027
+DTSTAMP:20261128T000000Z
+DTSTART;TZID=Asia/Kolkata:20270108T133000
+DTEND;TZID=Asia/Kolkata:20270108T143000
+SUMMARY:RT techniques and planning (PG + mentor)
+DESCRIPTION:CSI / whole ventricular RT · Vertebral RT (paravertebral lesi
+ ons)\nDay 1 · YROF Paediatric Oncology Training\nPaediatric\nCAN Kerala A
+ ROICON 2027 · https://can-aroicon-kerala-2027.pages.dev/
+LOCATION:KPM Tripenta Hotel\, Mini Bypass Road\, Eranhipalam\, Kozhikode 6
+ 73006
+END:VEVENT
+BEGIN:VEVENT
+UID:aroicon2027-20270108T144500-7@can-aroicon-kerala-2027
+DTSTAMP:20261128T000000Z
+DTSTART;TZID=Asia/Kolkata:20270108T144500
+DTEND;TZID=Asia/Kolkata:20270108T151000
+SUMMARY:Late effect mitigation in paediatric RT and PENTEC
+DESCRIPTION:Dr Arun Sankar · RCC Trivandrum\nDay 1 · YROF Paediatric Onc
+ ology Training\nPaediatric\nCAN Kerala AROICON 2027 · https://can-aroicon
+ -kerala-2027.pages.dev/
+LOCATION:KPM Tripenta Hotel\, Mini Bypass Road\, Eranhipalam\, Kozhikode 6
+ 73006
+END:VEVENT
+BEGIN:VEVENT
+UID:aroicon2027-20270108T151500-8@can-aroicon-kerala-2027
+DTSTAMP:20261128T000000Z
+DTSTART;TZID=Asia/Kolkata:20270108T151500
+DTEND;TZID=Asia/Kolkata:20270108T164000
+SUMMARY:Particle therapy in paediatric malignancies: is it worth the hype?
+DESCRIPTION:Dr Siddharth Laskar\nDay 1 · YROF Paediatric Oncology Trainin
+ g\nPaediatric\nCAN Kerala AROICON 2027 · https://can-aroicon-kerala-2027.
+ pages.dev/
+LOCATION:KPM Tripenta Hotel\, Mini Bypass Road\, Eranhipalam\, Kozhikode 6
+ 73006
+END:VEVENT
+BEGIN:VEVENT
+UID:aroicon2027-20270108T164500-9@can-aroicon-kerala-2027
+DTSTAMP:20261128T000000Z
+DTSTART;TZID=Asia/Kolkata:20270108T164500
+DTEND;TZID=Asia/Kolkata:20270108T171500
+SUMMARY:Brachytherapy and SRS/SBRT in paediatric malignancies
+DESCRIPTION:Dr Patricia · CMC Vellore\nDay 1 · YROF Paediatric Oncology 
+ Training\nPaediatric\nCAN Kerala AROICON 2027 · https://can-aroicon-keral
+ a-2027.pages.dev/
+LOCATION:KPM Tripenta Hotel\, Mini Bypass Road\, Eranhipalam\, Kozhikode 6
+ 73006
+END:VEVENT
+BEGIN:VEVENT
+UID:aroicon2027-20270109T080000-10@can-aroicon-kerala-2027
+DTSTAMP:20261128T000000Z
+DTSTART;TZID=Asia/Kolkata:20270109T080000
+DTEND;TZID=Asia/Kolkata:20270109T090000
+SUMMARY:Poster and oral presentations
+DESCRIPTION:Day 2 · Head & neck · Breast · Thoracic · GI\nCAN Kerala A
+ ROICON 2027 · https://can-aroicon-kerala-2027.pages.dev/
+LOCATION:KPM Tripenta Hotel\, Mini Bypass Road\, Eranhipalam\, Kozhikode 6
+ 73006
+END:VEVENT
+BEGIN:VEVENT
+UID:aroicon2027-20270109T090000-11@can-aroicon-kerala-2027
+DTSTAMP:20261128T000000Z
+DTSTART;TZID=Asia/Kolkata:20270109T090000
+DTEND;TZID=Asia/Kolkata:20270109T100000
+SUMMARY:Head and neck oncology
+DESCRIPTION:1. TKI in thyroid cancer · Dr Lekha Nair\n2. Re-irradiation i
+ n head and neck cancers · Dr Tanvir Pasha\nPanel: Salivary gland tumours 
+ – Moderator Dr Jose Paul · Panellists Dr Vijayagopal\, Dr Anoop R\, Dr 
+ Greeshma\, Dr Malu Rafi\, Dr Shaji Thomas\nDay 2 · Head & neck · Breast 
+ · Thoracic · GI\nHead & neck\nCAN Kerala AROICON 2027 · https://can-aro
+ icon-kerala-2027.pages.dev/
+LOCATION:KPM Tripenta Hotel\, Mini Bypass Road\, Eranhipalam\, Kozhikode 6
+ 73006
+END:VEVENT
+BEGIN:VEVENT
+UID:aroicon2027-20270109T100000-12@can-aroicon-kerala-2027
+DTSTAMP:20261128T000000Z
+DTSTART;TZID=Asia/Kolkata:20270109T100000
+DTEND;TZID=Asia/Kolkata:20270109T110000
+SUMMARY:Oration
+DESCRIPTION:Day 2 · Head & neck · Breast · Thoracic · GI\nCAN Kerala A
+ ROICON 2027 · https://can-aroicon-kerala-2027.pages.dev/
+LOCATION:KPM Tripenta Hotel\, Mini Bypass Road\, Eranhipalam\, Kozhikode 6
+ 73006
+END:VEVENT
+BEGIN:VEVENT
+UID:aroicon2027-20270109T110000-13@can-aroicon-kerala-2027
+DTSTAMP:20261128T000000Z
+DTSTART;TZID=Asia/Kolkata:20270109T110000
+DTEND;TZID=Asia/Kolkata:20270109T120000
+SUMMARY:Breast oncology
+DESCRIPTION:1. De-escalation in breast radiotherapy · Dr Lijiya Pushpan\n
+ 2. Extreme hypofractionation in breast cancer · Dr Punita Lal\nPanel: Man
+ aging uncommon situations in breast cancer – Moderator Dr Sajeev George 
+ · Panellists Dr Deepa Joseph\, Dr Bineesh\, Dr Naveen\, Dr Reshma Bhaskar
+ \nDay 2 · Head & neck · Breast · Thoracic · GI\nBreast\nCAN Kerala ARO
+ ICON 2027 · https://can-aroicon-kerala-2027.pages.dev/
+LOCATION:KPM Tripenta Hotel\, Mini Bypass Road\, Eranhipalam\, Kozhikode 6
+ 73006
+END:VEVENT
+BEGIN:VEVENT
+UID:aroicon2027-20270109T120000-14@can-aroicon-kerala-2027
+DTSTAMP:20261128T000000Z
+DTSTART;TZID=Asia/Kolkata:20270109T120000
+DTEND;TZID=Asia/Kolkata:20270109T130000
+SUMMARY:General Body Meeting
+DESCRIPTION:Day 2 · Head & neck · Breast · Thoracic · GI\nCAN Kerala A
+ ROICON 2027 · https://can-aroicon-kerala-2027.pages.dev/
+LOCATION:KPM Tripenta Hotel\, Mini Bypass Road\, Eranhipalam\, Kozhikode 6
+ 73006
+END:VEVENT
+BEGIN:VEVENT
+UID:aroicon2027-20270109T140000-15@can-aroicon-kerala-2027
+DTSTAMP:20261128T000000Z
+DTSTART;TZID=Asia/Kolkata:20270109T140000
+DTEND;TZID=Asia/Kolkata:20270109T150000
+SUMMARY:Thoracic oncology
+DESCRIPTION:1. Integrating immunotherapy in primary and metastatic NSCLC 
+ · Dr Dinesan M\n2. Thoracic and metastases-directed RT in stage IV NSCLC 
+ · Dr Ramachandran Subramaniam\nPanel: Targeting mutations in NSCLC – Mo
+ derator Dr Abdul Malik · Panellists Dr Shamir Chandran\, Dr Dhanya KS\, D
+ r Nidhin Raj\, Dr Jacob John\nDay 2 · Head & neck · Breast · Thoracic 
+ · GI\nThoracic\nCAN Kerala AROICON 2027 · https://can-aroicon-kerala-202
+ 7.pages.dev/
+LOCATION:KPM Tripenta Hotel\, Mini Bypass Road\, Eranhipalam\, Kozhikode 6
+ 73006
+END:VEVENT
+BEGIN:VEVENT
+UID:aroicon2027-20270109T150000-16@can-aroicon-kerala-2027
+DTSTAMP:20261128T000000Z
+DTSTART;TZID=Asia/Kolkata:20270109T150000
+DTEND;TZID=Asia/Kolkata:20270109T160000
+SUMMARY:GI oncology
+DESCRIPTION:1. Debate: pre-operative RT in the age of FLOT? · Dr Rahul Ra
+ vind vs Dr Judith\n2. Expanding the horizon for pancreatic SABR · Dr Shab
+ na Abbas\nPanel: Non-operative management of rectal cancers – Moderator 
+ Dr Afsal · Panellists Dr Deepak Damodaran\, Dr Anto Baby\, Dr Prashant Pa
+ rameswaran\nDay 2 · Head & neck · Breast · Thoracic · GI\nGI\nCAN Kera
+ la AROICON 2027 · https://can-aroicon-kerala-2027.pages.dev/
+LOCATION:KPM Tripenta Hotel\, Mini Bypass Road\, Eranhipalam\, Kozhikode 6
+ 73006
+END:VEVENT
+BEGIN:VEVENT
+UID:aroicon2027-20270109T160000-17@can-aroicon-kerala-2027
+DTSTAMP:20261128T000000Z
+DTSTART;TZID=Asia/Kolkata:20270109T160000
+DTEND;TZID=Asia/Kolkata:20270109T173000
+SUMMARY:Technology and innovation session
+DESCRIPTION:Day 2 · Head & neck · Breast · Thoracic · GI\nCAN Kerala A
+ ROICON 2027 · https://can-aroicon-kerala-2027.pages.dev/
+LOCATION:KPM Tripenta Hotel\, Mini Bypass Road\, Eranhipalam\, Kozhikode 6
+ 73006
+END:VEVENT
+BEGIN:VEVENT
+UID:aroicon2027-20270109T173000-18@can-aroicon-kerala-2027
+DTSTAMP:20261128T000000Z
+DTSTART;TZID=Asia/Kolkata:20270109T173000
+DTEND;TZID=Asia/Kolkata:20270109T183000
+SUMMARY:Inauguration
+DESCRIPTION:Day 2 · Head & neck · Breast · Thoracic · GI\nCAN Kerala A
+ ROICON 2027 · https://can-aroicon-kerala-2027.pages.dev/
+LOCATION:KPM Tripenta Hotel\, Mini Bypass Road\, Eranhipalam\, Kozhikode 6
+ 73006
+END:VEVENT
+BEGIN:VEVENT
+UID:aroicon2027-20270110T080000-19@can-aroicon-kerala-2027
+DTSTAMP:20261128T000000Z
+DTSTART;TZID=Asia/Kolkata:20270110T080000
+DTEND;TZID=Asia/Kolkata:20270110T090000
+SUMMARY:Poster and oral presentations
+DESCRIPTION:Day 3 · Neuro · Urologic · Gynaecologic\nCAN Kerala AROICON
+  2027 · https://can-aroicon-kerala-2027.pages.dev/
+LOCATION:KPM Tripenta Hotel\, Mini Bypass Road\, Eranhipalam\, Kozhikode 6
+ 73006
+END:VEVENT
+BEGIN:VEVENT
+UID:aroicon2027-20270110T090000-20@can-aroicon-kerala-2027
+DTSTAMP:20261128T000000Z
+DTSTART;TZID=Asia/Kolkata:20270110T090000
+DTEND;TZID=Asia/Kolkata:20270110T100000
+SUMMARY:Neuro-oncology
+DESCRIPTION:1. IDH-mutant gliomas: molecular diagnosis to treatment decisi
+ ons · Dr Arunlal\n2. Brain metastases in the era of targeted and immunoth
+ erapy · Dr Sruthy Reddy\nPanel: Glioblastoma: refining standards\, contro
+ versies and new directions – Moderator Dr Radhika · Panellists Dr Shehn
+ a\, Dr Durgapoorna\, Dr Muralikrishnan\nDay 3 · Neuro · Urologic · Gyna
+ ecologic\nNeuro\nCAN Kerala AROICON 2027 · https://can-aroicon-kerala-202
+ 7.pages.dev/
+LOCATION:KPM Tripenta Hotel\, Mini Bypass Road\, Eranhipalam\, Kozhikode 6
+ 73006
+END:VEVENT
+BEGIN:VEVENT
+UID:aroicon2027-20270110T100000-21@can-aroicon-kerala-2027
+DTSTAMP:20261128T000000Z
+DTSTART;TZID=Asia/Kolkata:20270110T100000
+DTEND;TZID=Asia/Kolkata:20270110T110000
+SUMMARY:Oration
+DESCRIPTION:Day 3 · Neuro · Urologic · Gynaecologic\nCAN Kerala AROICON
+  2027 · https://can-aroicon-kerala-2027.pages.dev/
+LOCATION:KPM Tripenta Hotel\, Mini Bypass Road\, Eranhipalam\, Kozhikode 6
+ 73006
+END:VEVENT
+BEGIN:VEVENT
+UID:aroicon2027-20270110T110000-22@can-aroicon-kerala-2027
+DTSTAMP:20261128T000000Z
+DTSTART;TZID=Asia/Kolkata:20270110T110000
+DTEND;TZID=Asia/Kolkata:20270110T120000
+SUMMARY:Urologic oncology
+DESCRIPTION:1. Debate: pelvic nodes in localised high-risk prostate cancer
+  · To treat: Dr Simon Pavamani · Not to treat: Dr Dinesh Makuny\n2. Sequ
+ encing treatment in advanced prostate cancer · Dr Aswin Kumar\nPanel: Bla
+ dder cancer – Moderator Dr Haridas · Panellists Dr Sameer EP\, Dr Dilee
+ p Damodaran\, Dr Anoop C Jose\nDay 3 · Neuro · Urologic · Gynaecologic\
+ nUrologic\nCAN Kerala AROICON 2027 · https://can-aroicon-kerala-2027.page
+ s.dev/
+LOCATION:KPM Tripenta Hotel\, Mini Bypass Road\, Eranhipalam\, Kozhikode 6
+ 73006
+END:VEVENT
+BEGIN:VEVENT
+UID:aroicon2027-20270110T120000-23@can-aroicon-kerala-2027
+DTSTAMP:20261128T000000Z
+DTSTART;TZID=Asia/Kolkata:20270110T120000
+DTEND;TZID=Asia/Kolkata:20270110T130000
+SUMMARY:Gynaecologic oncology
+DESCRIPTION:1. Beyond chemoradiation in locally advanced carcinoma cervix 
+ · Dr Supriya Chopra\n2. Managing long-term toxicity of pelvic irradiation
+  · Dr Ajay Sasidharan\nPanel: Adjuvant therapy for endometrial cancer in 
+ the molecular era – Moderator Dr Arun Narendran · Panellists Dr Supriya
+  Chopra\, Dr Rema P\, Dr Ram Madhavan\, Dr Sreelesh\, Dr Krishna Priya S\n
+ Day 3 · Neuro · Urologic · Gynaecologic\nGynaecologic\nCAN Kerala AROIC
+ ON 2027 · https://can-aroicon-kerala-2027.pages.dev/
+LOCATION:KPM Tripenta Hotel\, Mini Bypass Road\, Eranhipalam\, Kozhikode 6
+ 73006
+END:VEVENT
+BEGIN:VEVENT
+UID:aroicon2027-20270110T130000-24@can-aroicon-kerala-2027
+DTSTAMP:20261128T000000Z
+DTSTART;TZID=Asia/Kolkata:20270110T130000
+DTEND;TZID=Asia/Kolkata:20270110T133000
+SUMMARY:Technology and innovation session
+DESCRIPTION:Day 3 · Neuro · Urologic · Gynaecologic\nCAN Kerala AROICON
+  2027 · https://can-aroicon-kerala-2027.pages.dev/
+LOCATION:KPM Tripenta Hotel\, Mini Bypass Road\, Eranhipalam\, Kozhikode 6
+ 73006
+END:VEVENT
+BEGIN:VEVENT
+UID:aroicon2027-20270110T133000-25@can-aroicon-kerala-2027
+DTSTAMP:20261128T000000Z
+DTSTART;TZID=Asia/Kolkata:20270110T133000
+DTEND;TZID=Asia/Kolkata:20270110T140000
+SUMMARY:Valedictory function
+DESCRIPTION:Day 3 · Neuro · Urologic · Gynaecologic\nCAN Kerala AROICON
+  2027 · https://can-aroicon-kerala-2027.pages.dev/
+LOCATION:KPM Tripenta Hotel\, Mini Bypass Road\, Eranhipalam\, Kozhikode 6
+ 73006
+END:VEVENT
+END:VCALENDAR
