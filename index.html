@@ -92,7 +92,7 @@
           <button id="pdfCloseBtn" type="button" class="rounded-lg border border-stone-300 px-3 py-2 text-xs sm:text-sm font-semibold text-slate-800 hover:bg-stone-50">Close</button>
         </div>
       </div>
-      <iframe id="pdfFrame" title="Conference PDF preview" class="min-h-0 w-full flex-1 bg-white" loading="lazy"></iframe>
+      <div id="pdfPages" class="min-h-0 flex-1 overflow-y-auto bg-stone-100 p-2 sm:p-4" aria-label="Document page images"></div>
     </div>
   </div>
 
@@ -876,7 +876,6 @@
             </table>
           </div>
           <p class="text-xs text-slate-500 mt-1.5">Saturday night is included with registration. Friday extra-night charges apply only to people aged 10 or above.</p>
-          <p class="text-xs text-slate-500 mt-1.5">Early bird runs through 6 December 2026. Regular opens 7 December 2026 at 12:01 a.m.; spot opens 1 January 2027 at 12:01 a.m. Registration stays open through 10 January 2027. All times are Indian Standard Time (IST).</p>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
@@ -2455,7 +2454,16 @@
         el('pdfModalTitle').textContent = isBrochure ? 'Conference Brochure' : 'Scientific Programme';
         el('pdfModalHint').textContent = isBrochure ? 'Complete brochure preview' : 'Preview begins on page 2. Download includes the full programme.';
         el('pdfDownloadBtn').href = '/api/document?kind=' + kind;
-        el('pdfFrame').src = '/api/document?kind=' + kind + '&view=1';
+        const pageNumbers = isBrochure ? Array.from({length: 13}, (_, i) => i + 1) : [2, 3, 4, 5, 6];
+        el('pdfPages').innerHTML = pageNumbers.map((page, index) => {
+          const pageId = String(page).padStart(2, '0');
+          const file = '/assets/previews/' + kind + '-' + pageId + '.svg';
+          return '<figure class="mx-auto mb-4 max-w-[850px] overflow-hidden rounded-lg bg-white shadow-sm">' +
+            '<img src="' + file + '" alt="' + (isBrochure ? 'Brochure' : 'Scientific programme') + ' page ' + page + '"' +
+            ' loading="' + (index === 0 ? 'eager' : 'lazy') + '" decoding="async" width="1000" height="1416" class="block h-auto w-full">' +
+            '<figcaption class="border-t border-stone-200 px-3 py-1.5 text-center text-xs text-slate-600">Page ' + page + '</figcaption></figure>';
+        }).join('');
+        el('pdfPages').scrollTop = 0;
         previousPdfOverflow = document.body.style.overflow;
         document.body.style.overflow = 'hidden';
         el('pdfModal').classList.remove('hidden');
@@ -2463,7 +2471,7 @@
       }
       function closePdfModal() {
         el('pdfModal').classList.add('hidden');
-        el('pdfFrame').src = 'about:blank';
+        el('pdfPages').innerHTML = '';
         document.body.style.overflow = previousPdfOverflow;
       }
       document.querySelectorAll('[data-pdf-kind]').forEach(link => link.addEventListener('click', event => {
