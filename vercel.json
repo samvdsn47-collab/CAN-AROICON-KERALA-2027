@@ -1,0 +1,7 @@
+{
+  "git": {
+    "deploymentEnabled": {
+      "feature/cloudflare-pages-2026-11-28": false
+    }
+  }
+}
