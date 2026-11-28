@@ -28,10 +28,10 @@ export default async function handler(req, res) {
         if(result.ok)break;
       }
       if(!result.ok)return res.status(401).json({ok:false,error:'Check your registered email and mobile number. If your registration used another number, contact the organizer.'});
-      if(!/^AROI27-[A-Za-z0-9_-]{4,80}$/.test(result.record?.regId||''))throw new Error();
+      if(!/^AROI27-[A-Za-z0-9_-]{3,80}$/.test(result.record?.regId||''))throw new Error();
       return res.status(200).json({...result,accessCode:accessCode(result.record.regId,secret)});
     }
-    if ( !/^AROI27-[A-Za-z0-9_-]{4,80}$/.test(body.regId || '')) throw new Error();
+    if ( !/^AROI27-[A-Za-z0-9_-]{3,80}$/.test(body.regId || '')) throw new Error();
     const expected = accessCode(body.regId, secret);
     const given = String(body.accessCode || '').trim().toLowerCase();
     if (given.length !== expected.length || !timingSafeEqual(Buffer.from(given), Buffer.from(expected))) return res.status(401).json({ error: 'Check your registration ID and private access code.' });
