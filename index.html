@@ -452,7 +452,7 @@
                   <span class="text-sm font-semibold text-slate-900">Add Accompanying Person</span>
                   <span id="accompanyingPriceBadge" class="text-xs font-bold px-2 py-0.5 rounded-full bg-sandbrand-50 text-sandbrand-700">+ ₹4,500 / person</span>
                 </div>
-                <div id="accompanyingPriceSub" class="text-xs text-slate-500 mt-0.5">₹4,500 per person (10 yrs &amp; above; under 10 yrs free)</div>
+                <div id="accompanyingPriceSub" class="text-xs text-slate-500 mt-0.5">₹4,500 per person (10 yrs &amp; above; under 10 years free)</div>
               </button>
             </div>
             <div id="accompCountsWrap" class="hidden max-w-md mt-3 bg-sandbrand-50/40 border border-sandbrand-100 rounded-xl p-3.5">
@@ -464,7 +464,7 @@
                 <option value="3">3</option>
                 <option value="4">4</option>
               </select>
-              <p class="text-[11px] text-slate-500 mt-1">Accompanying-person registration: ₹3,500 early bird / ₹4,500 regular / ₹6,500 spot, plus ₹1,750 per person for Friday night. Children under 10 yrs are free (no registration or hotel room fee).</p>
+              <p class="text-[11px] text-slate-500 mt-1">Accompanying-person registration: ₹3,500 early bird / ₹4,500 regular / ₹6,500 spot, plus ₹1,750 per person for Friday night. Children under 10 years are free (no registration or hotel room fee).</p>
             </div>
           </div>
 
@@ -704,7 +704,7 @@
             <div id="additionalProofsPreview" class="hidden rounded-xl border border-stone-200 bg-white p-4 no-print"></div>
 
             <!-- Post-Login Room-Sharing Partner Preference -->
-            <div class="rounded-xl bg-stone-50 border p-4 text-sm"><strong>Your registrant login</strong><p>Username: your registered email address. Password: your registered mobile number.</p><code id="passAccessCode" class="hidden"></code></div>
+            <div id="passLoginInfo" class="rounded-xl bg-stone-50 border p-4 text-sm"><strong>Your registrant login</strong><p>Username: your registered email address. Password: your registered mobile number.</p><code id="passAccessCode" class="hidden"></code></div>
             <div id="roommatePreferenceCard" class="hidden border border-sandbrand-200 bg-white rounded-xl p-4 sm:p-5 space-y-3.5 no-print">
               <div class="flex flex-wrap items-start justify-between gap-2 border-b border-stone-100 pb-2.5">
                 <div>
@@ -749,16 +749,30 @@
               <button id="refreshRoomsBtn" type="button" class="text-sm underline">Refresh availability</button><p id="roommateCurrentStatus" class="text-xs text-slate-600"></p>
             </div>
 
-            <div id="roomAssignmentCard" class="hidden rounded-xl border border-sandbrand-200 bg-white p-5 text-sm text-slate-800 no-print"><h4 class="font-semibold text-slate-900 mb-2">Room-Sharing Partner</h4><p id="roomAssignmentStatus" role="status" aria-live="polite">Checking your room assignment…</p></div>
+            <div id="roomAssignmentCard" class="hidden rounded-xl border border-sandbrand-200 bg-white p-5 space-y-5 text-sm text-slate-800 no-print">
+              <div class="border-b border-stone-200 pb-4">
+                <h4 class="font-semibold text-slate-900 mb-2">Your preferred room-sharing partner</h4>
+                <p id="roomPreferenceCurrent">No preference saved.</p>
+                <button id="editRoomPreferenceBtn" type="button" class="mt-2 text-sandbrand-700 underline underline-offset-2 font-semibold">Change preference</button>
+                <div id="roomPreferenceEditForm" class="hidden mt-3 space-y-3">
+                  <div><label for="editPartnerName" class="block text-xs font-semibold mb-1">Preferred partner name</label><input id="editPartnerName" type="text" maxlength="200" class="w-full rounded-xl border border-stone-300 px-3 py-2"></div>
+                  <div><label for="editPartnerCollege" class="block text-xs font-semibold mb-1">College / hospital <span id="editPartnerCollegeStar" class="hidden text-rose-600">*</span></label><input id="editPartnerCollege" type="text" maxlength="200" class="w-full rounded-xl border border-stone-300 px-3 py-2"></div>
+                  <p class="text-xs text-slate-600">Leave both fields blank to remove your preference. A preference is not a confirmed assignment.</p>
+                  <div class="flex gap-2"><button id="saveRoomPreferenceBtn" type="button" class="rounded-lg bg-sandbrand-700 px-3 py-2 text-xs font-semibold text-white">Save preference</button><button id="cancelRoomPreferenceBtn" type="button" class="rounded-lg border border-stone-300 px-3 py-2 text-xs font-semibold">Cancel</button></div>
+                </div>
+                <p id="roomPreferenceFeedback" role="status" aria-live="polite" class="hidden mt-2 text-xs"></p>
+              </div>
+              <div><h4 class="font-semibold text-slate-900 mb-2">Confirmed room-sharing partner</h4><p id="roomAssignmentStatus" role="status" aria-live="polite">Checking your room assignment…</p></div>
+            </div>
             <div id="roomPanelNoStay" class="hidden rounded-xl border border-stone-200 bg-white p-5 text-sm text-slate-700 no-print">Your registration does not include hotel accommodation, so room partner selection is unavailable.</div>
             <div id="accompanyingAddPanel" class="hidden rounded-xl border border-sandbrand-200 bg-white p-5 space-y-4 no-print">
-              <div><h4 class="text-lg font-serif font-bold text-slate-900">Add accompanying person</h4><p class="text-sm text-slate-600">Add people to this registration. People under 10 are free. The registration tier and stay dates from your original booking apply.</p></div>
-              <p id="accompExistingCount" class="text-sm text-slate-700"></p>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div><label for="addAccompAbove" class="block text-sm font-semibold text-slate-800 mb-1">People age 10 or above to add</label><input id="addAccompAbove" type="number" min="0" max="10" step="1" value="0" class="w-full rounded-xl border border-stone-300 px-3 py-2"></div>
-                <div><label for="addAccompBelow" class="block text-sm font-semibold text-slate-800 mb-1">Children under 10 to add</label><input id="addAccompBelow" type="number" min="0" max="10" step="1" value="0" class="w-full rounded-xl border border-stone-300 px-3 py-2"></div>
-              </div>
-              <p id="accompAddedFee" class="rounded-xl bg-ivory border border-stone-200 p-3 text-sm font-semibold text-slate-900"></p>
+              <div><h4 class="text-lg font-serif font-bold text-slate-900">Add accompanying person</h4><p class="text-sm text-slate-600">Add people to this registration. Children under 10 years are free. The registration tier and stay dates from your original booking apply.</p></div>
+              <div class="rounded-xl border border-stone-200 bg-ivory p-4"><h5 class="text-sm font-semibold text-slate-900">Currently registered</h5><p id="accompExistingCount" class="mt-1 text-sm text-slate-700"></p><ul id="accompExistingNames" class="mt-2 space-y-1 text-sm text-slate-800"></ul></div>
+              <div><label for="addAccompAbove" class="block text-sm font-semibold text-slate-800 mb-1">People age 10 years or above to add</label><input id="addAccompAbove" type="number" min="0" max="10" step="1" value="0" class="w-full rounded-xl border border-stone-300 px-3 py-2"></div>
+              <div id="addAccompNames" class="space-y-2"></div>
+              <div class="rounded-xl border border-stone-200 bg-white p-4"><h5 class="text-sm font-semibold text-slate-900 mb-2">Fees for new accompanying people</h5><dl id="accompFeeColumns" class="grid grid-cols-2 gap-2 text-sm"></dl></div>
+              <p id="accompAddedFee" class="text-xs text-slate-600"></p>
+              <div class="rounded-xl bg-sandbrand-50 border border-sandbrand-200 p-4"><p class="text-xs font-semibold uppercase tracking-wide text-sandbrand-800">Total additional amount to pay</p><p id="accompTotalAmount" class="mt-1 text-2xl font-serif font-bold text-sandbrand-900">₹0</p></div>
               <div id="accompPaymentPanel" class="hidden rounded-xl border border-stone-200 bg-stone-50 p-4 space-y-3">
                 <p class="text-sm font-semibold text-slate-900">Pay the additional amount, then upload the transfer screenshot</p>
                 <div class="flex flex-wrap items-center justify-between gap-2"><span>Account number: <strong id="accompBankAccount">926020051905984</strong></span><button type="button" data-copy-bank="accompBankAccount" class="rounded-lg border px-3 py-1.5 text-xs font-semibold">Copy account number</button></div>
@@ -1500,16 +1514,39 @@
         const above=Number(el('addAccompAbove').value)||0;
         return above*((FEES.accompanying[getDefaultActiveTier()]||0)+(state.accommodation==='fri_and_sat'?1750:0));
       }
+      function renderAccompanyingNameInputs() {
+        const wrap = el('addAccompNames');
+        const previous = [...wrap.querySelectorAll('input')].map(input => input.value);
+        const count = Math.max(0, Math.min(10, Number(el('addAccompAbove').value) || 0));
+        wrap.innerHTML = Array.from({length: count}, (_, i) =>
+          '<div><label for="addAccompName' + i + '" class="block text-xs font-semibold text-slate-700 mb-1">Name of accompanying person ' + (i + 1) + ' <span class="text-rose-600">*</span></label>' +
+          '<input id="addAccompName' + i + '" type="text" maxlength="200" value="' + escapeAttr(previous[i] || '') + '" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm"></div>'
+        ).join('');
+      }
       function renderAccompanyingPanel() {
-        el('accompExistingCount').textContent='Currently registered: '+(Number(state.accompAbove10)||0)+' age 10+ and '+(Number(state.accompBelow10)||0)+' under 10.';
-        const amount=addedAccompanyingFee();
-        el('accompAddedFee').textContent='Additional amount to pay ('+TIER_LABELS[getDefaultActiveTier()]+' rates): '+formatINR(amount)+(state.accommodation==='fri_and_sat' ? ' (registration and Friday extra stay for each person age 10+)' : ' (registration for each person age 10+)');
-        el('accompPaymentPanel').classList.toggle('hidden',amount===0);
+        const originalNames = [state.tailoredData?.accompanyingName, ...Array.from({length: Math.max(0, (Number(state.accompAbove10) || 0) - 1)}, (_, i) => state.tailoredData?.['accompanyingName' + (i + 2)])].filter(Boolean);
+        const addedNames = (state.amendments || []).flatMap(a => Array.isArray(a.names) ? a.names : []);
+        const names = [...originalNames, ...addedNames];
+        el('accompExistingCount').textContent = (Number(state.accompAbove10) || 0) + ' people age 10 years or above' +
+          ((Number(state.accompBelow10) || 0) ? ' · ' + Number(state.accompBelow10) + ' children under 10 years' : '');
+        el('accompExistingNames').innerHTML = names.length ? names.map(name => '<li>• ' + escapeAttr(name) + '</li>').join('') : '<li class="text-slate-500">No accompanying names recorded yet.</li>';
+        renderAccompanyingNameInputs();
+        const tier = getDefaultActiveTier();
+        const registrationRate = FEES.accompanying[tier] || 0;
+        const fridayRate = state.accommodation === 'fri_and_sat' ? 1750 : 0;
+        el('accompFeeColumns').innerHTML =
+          '<dt>Registration fee per person</dt><dd class="text-right font-semibold">' + formatINR(registrationRate) + '</dd>' +
+          '<dt>Friday extra stay per person</dt><dd class="text-right font-semibold">' + formatINR(fridayRate) + '</dd>';
+        const amount = addedAccompanyingFee();
+        el('accompAddedFee').textContent = 'Calculated for ' + (Number(el('addAccompAbove').value) || 0) + ' new people age 10 years or above at ' + TIER_LABELS[tier] + ' rates.';
+        el('accompTotalAmount').textContent = formatINR(amount);
+        el('accompPaymentPanel').classList.toggle('hidden', amount === 0);
       }
       function setLoginPanel(panel) {
         el('accountAccompBtn').disabled=!roomStatus?.canAddAccompanying;
         activeLoginPanel=panel;
         el('passDetailsGrid').classList.toggle('hidden',panel!=='pass');
+        el('passLoginInfo').classList.toggle('hidden',panel!=='pass');
         const proofSource=state.tailoredData?.paymentProofViewUrl||'';
         el('confirmedProofPreview').classList.toggle('hidden',panel!=='pass'||state.payment?.status!=='PROOF_SUBMITTED'||!proofSource);
         el('additionalProofsPreview').classList.toggle('hidden',panel!=='pass'||!(state.amendments||[]).some(a=>a.proofViewUrl));
@@ -1550,12 +1587,15 @@
         const partner = registry.find(r => r.regId === roomStatus?.partnerId);
         const preferredName = state.tailoredData?.preferredPartnerName || '';
         const preferredCollege = state.tailoredData?.preferredPartnerCollege || '';
-        const status = roomStatus?.partnerId
-          ? 'Confirmed room partner: ' + (partner?.basicData?.fullName || 'assigned delegate') +
-            (partner?.basicData?.college ? ' — ' + partner.basicData.college : '') + '.'
-          : 'Your room partner has not yet been assigned.' +
-            (preferredName ? ' Your request: ' + preferredName + ' — ' + preferredCollege + '.' : '');
-        el('roomAssignmentStatus').textContent = status;
+        el('roomPreferenceCurrent').textContent = preferredName
+          ? preferredName + (preferredCollege ? ' — ' + preferredCollege : '')
+          : 'No preference saved.';
+        el('roomAssignmentStatus').textContent = roomStatus?.partnerId
+          ? (partner?.basicData?.fullName || 'Assigned registrant') +
+            (partner?.basicData?.college ? ' — ' + partner.basicData.college : '')
+          : 'Your room-sharing partner has not been assigned yet.';
+        el('editRoomPreferenceBtn').disabled = !!roomStatus?.partnerId;
+        el('editRoomPreferenceBtn').classList.toggle('hidden', !!roomStatus?.partnerId);
         if (state.mode === 'login') el('accountAccompBtn').disabled = !roomStatus?.canAddAccompanying;
         el('passDetailsGrid').innerHTML = renderReviewHTML();
       }
@@ -1599,7 +1639,7 @@
         const perAccomp = FEES.accompanying[state.tier];
         el('accompanyingPriceBadge').textContent = '+ ' + formatINR(perAccomp) + ' / person';
         if (el('accompanyingPriceSub')) {
-          el('accompanyingPriceSub').textContent = `${formatINR(perAccomp)} per person (10 yrs & above; under 10 yrs free)`;
+          el('accompanyingPriceSub').textContent = `${formatINR(perAccomp)} per person (10 yrs & above; under 10 years free)`;
         }
         if (el('accompCountsWrap')) {
           el('accompCountsWrap').classList.toggle('hidden', !state.hasAccompanying);
@@ -1836,7 +1876,8 @@
             <div class="border border-stone-200 rounded-xl p-4 sm:p-5 space-y-4">
               <h4 class="font-semibold text-slate-900 text-sm border-b border-stone-100 pb-2">Accompanying Person Details</h4>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                ${buildInput('accompanyingName', 'Accompanying Person Full Name', 'text', true, 'Full name')}
+                ${buildInput('accompanyingName', 'Accompanying Person 1 Full Name', 'text', true, 'Full name')}
+                ${Array.from({length: Math.max(0, (Number(state.accompAbove10) || 0) - 1)}, (_, i) => buildInput('accompanyingName' + (i + 2), 'Accompanying Person ' + (i + 2) + ' Full Name', 'text', true, 'Full name')).join('')}
                 ${buildSelect('accompanyingRelation', 'Association', [
                   { value: 'Family / Relative', label: 'Family / Relative' },
                   { value: 'Friend / Colleague', label: 'Friend / Colleague' },
@@ -1961,7 +2002,7 @@
         }
         rows.push(['Lunch & Banquet', t.mealPref || 'Non-Vegetarian']);
         if (state.hasAccompanying) {
-          rows.push(['Accompanying people', `${Number(state.accompAbove10)||0} age 10+ · ${Number(state.accompBelow10)||0} under 10`]);
+          rows.push(['Accompanying people', `${Number(state.accompAbove10)||0} age 10+ · ${Number(state.accompBelow10)||0} under 10 years`]);
         }
         if(state.mode==='login' && (state.amendments||[]).length){
           const additions=state.amendments.reduce((sum,a)=>sum+(Number(a.fee)||0),0);
@@ -2285,7 +2326,7 @@
             return;
           }
           pendingSheetRecord = {
-            regId: 'AROI27-' + crypto.randomUUID(),
+            requestId: crypto.randomUUID(), regId: '',
             category: state.category, tier: state.tier, abstract: state.abstract,
             hasAccompanying: state.hasAccompanying,
             accompAbove10: Number(state.accompAbove10) || 0,
@@ -2299,6 +2340,19 @@
         btn.disabled = true;
         btn.textContent = 'Saving to Google Sheets...';
         try {
+          if (!pendingSheetRecord.regId) {
+            const reserveResponse = await fetch('/api/reserve-registration-id', {
+              method: 'POST', headers: {'Content-Type': 'application/json'},
+              body: JSON.stringify({requestId: pendingSheetRecord.requestId, email: pendingSheetRecord.basicData.email, mobile: pendingSheetRecord.basicData.phone}),
+            });
+            const reservation = await reserveResponse.json();
+            if (!reserveResponse.ok || !reservation.ok) throw Object.assign(
+              new Error(reservation.error || 'Could not reserve a registration number. Please retry.'),
+              {alreadyRegistered: !!reservation.alreadyRegistered}
+            );
+            pendingSheetRecord.regId = reservation.regId;
+            try { sessionStorage.setItem(PENDING_SAVE_KEY, JSON.stringify(pendingSheetRecord)); } catch (_) {}
+          }
           const proof = proofFile ? await new Promise((resolve, reject) => {
             const reader = new FileReader();
             reader.onload = () => resolve({ mime: proofFile.type, base64: String(reader.result).split(',')[1] });
@@ -2383,7 +2437,7 @@
         el('roommatePairedInfoBox').classList.add('hidden');
       });
 
-      for(const id of ['addAccompAbove','addAccompBelow']) el(id).addEventListener('input',()=>{
+      el('addAccompAbove').addEventListener('input',()=>{
         pendingAmendmentId='';renderAccompanyingPanel();
       });
       el('accompProofFile').addEventListener('change',()=>{
@@ -2396,10 +2450,12 @@
         else el('accompProofPreview').removeAttribute('src');
       });
       el('saveAccompBtn').addEventListener('click',async()=>{
-        const addAbove=Number(el('addAccompAbove').value),addBelow=Number(el('addAccompBelow').value);
+        const addAbove=Number(el('addAccompAbove').value),addBelow=0;
+        const names=[...el('addAccompNames').querySelectorAll('input')].map(input=>input.value.trim());
         const status=el('accompSaveStatus'),button=el('saveAccompBtn'),amount=addedAccompanyingFee();
         const fail=message=>{status.textContent=message;status.classList.remove('hidden');};
-        if(!Number.isInteger(addAbove)||!Number.isInteger(addBelow)||addAbove<0||addBelow<0||addAbove>10||addBelow>10||addAbove+addBelow===0){fail('Choose at least one person to add (maximum 10 in each age group).');return;}
+        if(!Number.isInteger(addAbove)||addAbove<1||addAbove>10){fail('Choose 1 to 10 people age 10 years or above to add.');return;}
+        if(names.length!==addAbove||names.some(name=>!name||name.length>200)){fail('Enter the name of each accompanying person.');return;}
         const file=el('accompProofFile').files?.[0];
         if(amount>0&&(!file||!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>1500000)){fail('Upload a JPG, PNG or WebP screenshot of the additional bank transfer, up to 1.5 MB.');return;}
         if(!pendingAmendmentId)pendingAmendmentId=crypto.randomUUID();
@@ -2414,13 +2470,13 @@
           const response=await fetch('/api/add-accompanying',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
             regId:state.regId,accessCode:delegateAccessCode,amendmentId:pendingAmendmentId,
             expectedAbove:Number(state.accompAbove10)||0,expectedBelow:Number(state.accompBelow10)||0,
-            addAbove,addBelow,proof
+            addAbove,addBelow,names,proof
           })});
           const result=await response.json();
           if(!response.ok||!result.ok)throw new Error(result.error||'Could not update registration.');
           Object.assign(state,result.record);state.mode='login';
           pendingAmendmentId='';
-          el('addAccompAbove').value='0';el('addAccompBelow').value='0';el('accompProofFile').value='';
+          el('addAccompAbove').value='0';el('addAccompNames').innerHTML='';el('accompProofFile').value='';
           if(accompProofPreviewUrl)URL.revokeObjectURL(accompProofPreviewUrl);
           accompProofPreviewUrl='';el('accompProofPreview').classList.add('hidden');
           renderPassCard('Registration updated · Accompanying people added');
@@ -2430,6 +2486,50 @@
         finally{button.disabled=false;button.textContent='Save accompanying people';}
       });
 
+      el('editRoomPreferenceBtn').addEventListener('click', () => {
+        el('editPartnerName').value = state.tailoredData?.preferredPartnerName || '';
+        el('editPartnerCollege').value = state.tailoredData?.preferredPartnerCollege || '';
+        el('roomPreferenceFeedback').classList.add('hidden');
+        el('roomPreferenceEditForm').classList.remove('hidden');
+        el('editPartnerName').focus();
+      });
+      el('cancelRoomPreferenceBtn').addEventListener('click', () => el('roomPreferenceEditForm').classList.add('hidden'));
+      el('editPartnerName').addEventListener('input', () => {
+        el('editPartnerCollegeStar').classList.toggle('hidden', !el('editPartnerName').value.trim());
+      });
+      el('saveRoomPreferenceBtn').addEventListener('click', async () => {
+        const name = el('editPartnerName').value.trim();
+        const college = el('editPartnerCollege').value.trim();
+        const feedback = el('roomPreferenceFeedback');
+        feedback.classList.remove('hidden');
+        if (name && !college) {
+          feedback.textContent = 'Enter the preferred partner’s college or hospital.';
+          el('editPartnerCollege').focus();
+          return;
+        }
+        const button = el('saveRoomPreferenceBtn');
+        button.disabled = true;
+        feedback.textContent = 'Saving your preference…';
+        try {
+          const response = await fetch('/api/update-room-preference', {
+            method: 'POST', headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({regId: state.regId, accessCode: delegateAccessCode, name, college}),
+          });
+          const data = await response.json();
+          if (!response.ok || !data.ok) throw new Error(data.error || 'Could not save the preference.');
+          Object.assign(state, data.record);
+          state.mode = 'login';
+          roomStatus = data;
+          registry = data.candidates || registry;
+          renderRoommatePreferenceCard();
+          el('roomPreferenceEditForm').classList.add('hidden');
+          feedback.textContent = 'Preference saved. The confirmed assignment will appear below when finalised.';
+        } catch (error) {
+          feedback.textContent = error.message || 'Could not save the preference. Please retry.';
+        } finally {
+          button.disabled = false;
+        }
+      });
       el('refreshRoomsBtn').addEventListener('click',refreshRooms);
       el('changeRoommateBtn').addEventListener('click', () => {
         roommateEditing = true; pendingRoommateId = null;
