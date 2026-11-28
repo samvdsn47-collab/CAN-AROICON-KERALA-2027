@@ -18,10 +18,11 @@ const SITE = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const DESIGN = resolve(process.env.AROICON_DESIGN || join(SITE, '..', 'aroicon-2027-design', 'AROICON-2027-project'));
 const WEB = join(DESIGN, 'out', 'web');
 const FINAL = join(DESIGN, 'out', 'final');
+// --pdfs copies all three; --pdfs=brochure (or programme, abstracts, comma-separated) copies only those.
 const PDFS = {
-  'CAN-Kerala-AROICON-2027-Online-Final.pdf': 'Kerala-AROICON-27-Online.pdf',
-  'CAN-Kerala-AROICON-2027-Scientific-Programme-Final.pdf': 'Kerala-AROICON-27-Scientific-Programme.pdf',
-  'CAN-Kerala-AROICON-2027-Call-for-Abstracts-Final.pdf': 'Kerala-AROICON-27-Call-for-Abstracts.pdf',
+  brochure: ['CAN-Kerala-AROICON-2027-Online-Final.pdf', 'Kerala-AROICON-27-Online.pdf'],
+  programme: ['CAN-Kerala-AROICON-2027-Scientific-Programme-Final.pdf', 'Kerala-AROICON-27-Scientific-Programme.pdf'],
+  abstracts: ['CAN-Kerala-AROICON-2027-Call-for-Abstracts-Final.pdf', 'Kerala-AROICON-27-Call-for-Abstracts.pdf'],
 };
 
 if (!existsSync(join(WEB, 'brochure.html'))) {
@@ -33,8 +34,12 @@ console.log('Design project:', DESIGN, `(web export from ${statSync(join(WEB, 'b
 const result = spawnSync(process.execPath, [join(SITE, 'scripts', 'build-popups.mjs'), WEB], { cwd: SITE, stdio: 'inherit' });
 if (result.status !== 0) process.exit(result.status ?? 1);
 
-if (process.argv.includes('--pdfs')) {
-  for (const [from, to] of Object.entries(PDFS)) {
+const pdfArg = process.argv.find(a => a === '--pdfs' || a.startsWith('--pdfs='));
+if (pdfArg) {
+  const wanted = pdfArg === '--pdfs' ? Object.keys(PDFS) : pdfArg.slice('--pdfs='.length).split(',');
+  for (const key of wanted) {
+    if (!PDFS[key]) { console.error(`Unknown PDF "${key}"; use ${Object.keys(PDFS).join(', ')}`); process.exit(1); }
+    const [from, to] = PDFS[key];
     copyFileSync(join(FINAL, from), join(SITE, 'documents', 'conference', to));
     console.log(`documents/conference/${to} <- ${from}`);
   }
