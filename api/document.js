@@ -11,7 +11,7 @@ export default async function handler(req, res) {
   try {
     const validUntil = Date.now() + 5 * 60 * 1000;
     const token = await issueSignedToken({ pathname, operations: ['get'], validUntil });
-    const { presignedUrl } = await presignUrl(token, { pathname, operation: 'get', validUntil });
+    const { presignedUrl } = await presignUrl(token, { pathname, operation: 'get', access: 'private', validUntil });
     res.setHeader('Cache-Control', 'public, max-age=60');
     return res.redirect(302, presignedUrl);
   } catch {
