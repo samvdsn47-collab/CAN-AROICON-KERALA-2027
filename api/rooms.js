@@ -16,18 +16,16 @@ export default async function handler(req, res) {
     const body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body;
     if (!body || JSON.stringify(body).length > 2000) return res.status(400).json({error:'Invalid login request.'});
     if (body.action === 'login') {
+      // The second box takes the delegate's own password, or their mobile number if they never set one.
       const email=String(body.email||'').trim().toLowerCase();
-      const entered=String(body.mobile||'').replace(/\D/g,'');
-      const mobile=entered.length===11 && entered[0]==='0' ? entered.slice(1) : entered;
-      if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||email.length>254||!/^[0-9]{10}$/.test(mobile)) return res.status(400).json({error:'Enter your registered email and 10-digit mobile number without a leading 0.'});
-      let result;
-      for (const candidate of [mobile, '0' + mobile]) {
-        const response=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({secret,action:'login',email,mobile:candidate}),signal:AbortSignal.timeout(20000),redirect:'follow'});
-        result=await response.json();
-        if(!response.ok)throw new Error();
-        if(result.ok)break;
-      }
-      if(!result.ok)return res.status(401).json({ok:false,error:'Check your registered email and mobile number. If your registration used another number, contact the organizer.'});
+      const value=String(body.password ?? body.mobile ?? '').trim();
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||email.length>254||!value||value.length>128) return res.status(400).json({error:'Enter your registered email and your password (or mobile number).'});
+      const digits=value.replace(/\D/g,'');
+      const mobile=/^[\d\s()+-]+$/.test(value) ? (digits.length===12&&digits.startsWith('91') ? digits.slice(2) : digits.length===11&&digits[0]==='0' ? digits.slice(1) : digits) : '';
+      const response=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({secret,action:'login',email,mobile,password:value}),signal:AbortSignal.timeout(20000),redirect:'follow'});
+      const result=await response.json();
+      if(!response.ok)throw new Error();
+      if(!result.ok)return res.status(401).json({ok:false,error:/^Too many/.test(result.error||'')?result.error:'Check your registered email and password. If you never set a password, use your registered mobile number. Forgot it? Use “Forgot password?”.'});
       if(!/^AROI27-[A-Za-z0-9_-]{3,80}$/.test(result.record?.regId||''))throw new Error();
       return res.status(200).json({...result,accessCode:accessCode(result.record.regId,secret)});
     }

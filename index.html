@@ -257,6 +257,31 @@
     </div>
   </div>
 
+  <!-- Forgot password: email a 6-digit code, then set a new password -->
+  <div id="resetModal" role="dialog" aria-modal="true" aria-labelledby="resetTitle" class="hidden fixed inset-0 z-[90] bg-slate-950/60 p-3 sm:p-4 flex items-center justify-center no-print">
+    <div class="w-full max-w-md max-h-[92vh] overflow-y-auto rounded-2xl bg-white p-5 shadow-2xl border border-stone-200 space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div><h2 id="resetTitle" class="text-lg font-serif font-bold text-slate-900">Reset your password</h2>
+          <p class="mt-1 text-sm text-slate-600">We will email a 6-digit code to your registered email address.</p></div>
+        <button id="resetCloseBtn" type="button" class="rounded-lg border border-stone-300 px-2.5 py-1 text-sm font-semibold text-slate-700 hover:bg-stone-50" aria-label="Close">✕</button>
+      </div>
+      <div><label for="resetEmail" class="block text-xs font-semibold text-slate-700 mb-1">Registered email address</label>
+        <input id="resetEmail" type="email" autocomplete="username" maxlength="254" class="w-full rounded-xl border border-stone-300 px-3.5 py-2 text-sm"></div>
+      <button id="resetSendBtn" type="button" class="w-full rounded-xl bg-sandbrand-700 px-4 py-2.5 text-sm font-semibold text-white disabled:bg-stone-400 disabled:cursor-wait">Email me a code</button>
+      <div id="resetStep2" class="hidden space-y-3 border-t border-stone-200 pt-4">
+        <div><label for="resetCode" class="block text-xs font-semibold text-slate-700 mb-1">6-digit code from the email</label>
+          <input id="resetCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" class="w-full rounded-xl border border-stone-300 px-3.5 py-2 text-lg tracking-[0.4em]"></div>
+        <div><label for="resetPassword" class="block text-xs font-semibold text-slate-700 mb-1">New password</label>
+          <input id="resetPassword" type="password" autocomplete="new-password" maxlength="64" class="w-full rounded-xl border border-stone-300 px-3.5 py-2 text-sm"></div>
+        <div><label for="resetPassword2" class="block text-xs font-semibold text-slate-700 mb-1">Type it again</label>
+          <input id="resetPassword2" type="password" autocomplete="new-password" maxlength="64" class="w-full rounded-xl border border-stone-300 px-3.5 py-2 text-sm"></div>
+        <p class="text-xs text-slate-600">At least 8 characters, with at least one letter and one number. The code works for 15 minutes; check your spam folder if you don't see it.</p>
+        <button id="resetSaveBtn" type="button" class="w-full rounded-xl bg-[#173036] px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60 disabled:cursor-wait">Set new password</button>
+      </div>
+      <p id="resetStatus" role="status" aria-live="polite" class="hidden rounded-lg border p-2.5 text-sm"></p>
+    </div>
+  </div>
+
   <!-- Book the free Saturday stay, with an optional room-sharing partner -->
   <div id="freeSatModal" role="dialog" aria-modal="true" aria-labelledby="freeSatTitle" class="hidden fixed inset-0 z-[90] bg-slate-950/60 p-3 sm:p-4 flex items-center justify-center no-print">
     <div class="w-full max-w-md max-h-[92vh] overflow-y-auto rounded-2xl bg-white shadow-2xl border border-stone-200">
@@ -443,7 +468,7 @@
             </span>
             <h3 class="text-2xl font-serif font-bold text-slate-900 mb-2">Registrant Login</h3>
             <p class="text-sm text-slate-600 leading-relaxed mb-4">
-              Already completed registration and generated your pass? Sign in using your <strong>email address as your username</strong> and <strong>mobile number as your password</strong> to view or download your pass again.
+              Already completed registration and generated your pass? Sign in with your <strong>email address</strong> and your <strong>password</strong> to view or download your pass. If you haven't set a password yet, use your <strong>mobile number</strong>.
             </p>
 
             <form id="loginForm" class="space-y-3.5" novalidate>
@@ -452,9 +477,13 @@
                 <input id="login_email" name="loginEmail" type="email" autocomplete="username" required placeholder="Your registered email address" class="w-full rounded-xl border border-stone-300 px-3.5 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-sandbrand-600" />
               </div>
               <div>
-                <label for="login_mobile" class="block text-xs font-semibold text-slate-700 mb-1">Password (Mobile Number) <span class="text-rose-600">*</span></label>
-                <div class="relative"><input id="login_mobile" name="loginMobile" type="password" inputmode="numeric" pattern="[0-9]{10}" minlength="10" maxlength="10" autocomplete="current-password" required placeholder="Your registered mobile number" class="w-full rounded-xl border border-stone-300 px-3.5 pr-20 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-sandbrand-600" /><button id="toggleLoginPassword" type="button" aria-label="Show password" aria-pressed="false" class="absolute inset-y-0 right-2 px-2 text-sm font-semibold text-sandbrand-700">Show</button></div>
+                <div class="mb-1 flex items-baseline justify-between gap-2">
+                  <label for="login_mobile" class="block text-xs font-semibold text-slate-700">Password <span class="text-rose-600">*</span></label>
+                  <button id="forgotPasswordBtn" type="button" class="text-xs font-semibold text-sandbrand-700 underline underline-offset-2">Forgot password?</button>
+                </div>
+                <div class="relative"><input id="login_mobile" name="loginMobile" type="password" maxlength="128" autocomplete="current-password" required placeholder="Password or mobile number" class="w-full rounded-xl border border-stone-300 px-3.5 pr-20 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-sandbrand-600" /><button id="toggleLoginPassword" type="button" aria-label="Show password" aria-pressed="false" class="absolute inset-y-0 right-2 px-2 text-sm font-semibold text-sandbrand-700">Show</button></div>
               </div>
+              <p class="-mt-1.5 text-xs text-slate-600">Haven't set a password yet? Use your registered mobile number.</p>
               <p id="loginError" class="hidden text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2"></p>
               <button id="loginSubmitBtn" type="submit" class="w-full py-3 px-5 rounded-xl bg-ochre-500 hover:bg-ochre-600 disabled:bg-stone-400 disabled:text-white disabled:cursor-wait disabled:opacity-70 text-white font-semibold text-sm shadow-sm transition cursor-pointer">
                 Login &amp; View My Pass &rarr;
@@ -928,6 +957,7 @@
               <button id="accountAccompBtn" type="button" class="rounded-xl border border-stone-300 bg-white px-3 py-3 text-sm font-semibold text-slate-800 disabled:bg-stone-200 disabled:text-stone-500 disabled:cursor-not-allowed">Add accompanying person</button>
               <button id="accountStayBtn" type="button" class="hidden rounded-xl border border-stone-300 bg-white px-3 py-3 text-sm font-semibold text-slate-800">Add stay dates</button>
               <button id="accountDetailsBtn" type="button" class="hidden rounded-xl border border-stone-300 bg-white px-3 py-3 text-sm font-semibold text-slate-800">Edit registration details</button>
+              <button id="accountPasswordBtn" type="button" class="rounded-xl border border-stone-300 bg-white px-3 py-3 text-sm font-semibold text-slate-800">Change password</button>
             </div>
             <a id="removalEmailLink" class="hidden no-print block break-words rounded-xl border border-stone-200 bg-stone-50 p-3 text-xs sm:text-sm leading-relaxed text-sandbrand-800 underline" href="mailto:keralaaroi@gmail.com?subject=AROICON%202027%20removal%20or%20refund%20request">Need to remove an accompanying person or booked stay? Email keralaaroi@gmail.com to request a change and any applicable refund.</a>
             <nav id="loginDocumentNav" aria-label="Conference information" class="hidden grid grid-cols-2 sm:grid-cols-5 gap-2 no-print">
@@ -1045,6 +1075,20 @@
               <p class="text-xs text-slate-600">Razorpay Checkout will collect any additional Friday-stay fee.</p>
               <p id="staySaveStatus" role="status" aria-live="polite" class="hidden rounded-lg border p-3 text-sm"></p>
               <button id="saveStayBtn" type="button" class="rounded-xl bg-sandbrand-700 px-4 py-2.5 text-sm font-semibold text-white disabled:bg-stone-400">Pay and add stay</button>
+            </div>
+            <div id="passwordPanel" class="hidden rounded-xl border border-sandbrand-200 bg-white p-5 space-y-4 no-print">
+              <div><h4 class="text-lg font-serif font-bold">Change password</h4>
+                <p class="text-sm text-slate-600">Choose your own password. After this, log in with your <b>email and this password</b>. Your mobile number will no longer work for login.</p></div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div><label for="newPassword" class="block text-xs font-semibold text-slate-700 mb-1">New password</label>
+                  <input id="newPassword" type="password" autocomplete="new-password" maxlength="64" class="w-full rounded-xl border border-stone-300 px-3.5 py-2 text-sm"></div>
+                <div><label for="newPassword2" class="block text-xs font-semibold text-slate-700 mb-1">Type it again</label>
+                  <input id="newPassword2" type="password" autocomplete="new-password" maxlength="64" class="w-full rounded-xl border border-stone-300 px-3.5 py-2 text-sm"></div>
+              </div>
+              <label class="flex items-center gap-2 text-sm text-slate-700 cursor-pointer select-none"><input id="showNewPassword" type="checkbox" class="h-4 w-4 accent-sandbrand-700"> Show password</label>
+              <p class="text-xs text-slate-600">At least 8 characters, with at least one letter and one number. Forgot it later? Use “Forgot password?” on the login page and we will email you a code.</p>
+              <p id="passwordStatus" role="status" aria-live="polite" class="hidden rounded-lg border p-3 text-sm"></p>
+              <button id="savePasswordBtn" type="button" class="rounded-xl bg-sandbrand-700 px-4 py-2.5 text-sm font-semibold text-white disabled:bg-stone-400 disabled:cursor-wait">Save password</button>
             </div>
             <div id="detailsEditPanel" class="hidden rounded-xl border border-sandbrand-200 bg-white p-5 space-y-3 no-print">
               <h4 class="text-lg font-serif font-bold">Edit registration details</h4>
@@ -2205,11 +2249,12 @@
         el('accompanyingAddPanel').classList.toggle('hidden',panel!=='accompanying');
         el('stayAddPanel').classList.toggle('hidden',panel!=='stay');
         el('detailsEditPanel').classList.toggle('hidden',panel!=='details');
+        el('passwordPanel').classList.toggle('hidden',panel!=='password');
         el('roomPanelNoStay').classList.toggle('hidden',panel!=='room'||state.accommodation!=='none');
         el('roommatePreferenceCard').classList.add('hidden');
         el('roomAssignmentCard').classList.toggle('hidden',panel!=='room'||state.accommodation==='none');
         syncFreeSatNote();
-        for(const [name,id] of [['pass','accountPassBtn'],['room','accountRoomBtn'],['accompanying','accountAccompBtn'],['stay','accountStayBtn'],['details','accountDetailsBtn']]){
+        for(const [name,id] of [['pass','accountPassBtn'],['room','accountRoomBtn'],['accompanying','accountAccompBtn'],['stay','accountStayBtn'],['details','accountDetailsBtn'],['password','accountPasswordBtn']]){
           const active=name===panel,button=el(id);
           button.classList.toggle('bg-sandbrand-700',active);
           button.classList.toggle('text-white',active);
@@ -2794,7 +2839,8 @@
       el('passOnlyHomeBtn').addEventListener('click', showLanding);
       el('step1BackHomeBtn').addEventListener('click', showLanding);
 
-      ['b_phone','login_mobile'].forEach(id => el(id).addEventListener('input', (event) => {
+      // Only the registration form's phone box is forced to digits; the login box also takes passwords.
+      ['b_phone'].forEach(id => el(id).addEventListener('input', (event) => {
         const input=event.target, digits=input.value.replace(/\D/g,'');
         input.value=(digits[0]==='0' ? digits.slice(1) : digits).slice(0,10);
         input.setCustomValidity('');
@@ -2875,6 +2921,65 @@
         setTimeout(()=>el('freeSatPartnerName').focus(),50);
       }
       function closeFreeSatModal(){el('freeSatModal').classList.add('hidden');document.body.style.overflow='';}
+      // ---- Passwords: change (logged in) and reset by emailed code (login page) ----
+      const strongPassword=p=>p.length>=8&&p.length<=64&&/[A-Za-z]/.test(p)&&/\d/.test(p);
+      const PASSWORD_RULE='Use 8 to 64 characters with at least one letter and one number.';
+      el('accountPasswordBtn').addEventListener('click',()=>{el('newPassword').value='';el('newPassword2').value='';setFreeSatStatus(el('passwordStatus'),'');setLoginPanel('password');});
+      el('showNewPassword').addEventListener('change',()=>{const t=el('showNewPassword').checked?'text':'password';el('newPassword').type=t;el('newPassword2').type=t;});
+      el('savePasswordBtn').addEventListener('click',async()=>{
+        const p1=el('newPassword').value,p2=el('newPassword2').value,status=el('passwordStatus'),button=el('savePasswordBtn');
+        if(!strongPassword(p1)){setFreeSatStatus(status,PASSWORD_RULE,'error');return;}
+        if(p1!==p2){setFreeSatStatus(status,'The two passwords do not match.','error');return;}
+        button.disabled=true;button.textContent='Saving…';setFreeSatStatus(status,'Saving your password…');
+        try{
+          const response=await fetch('/api/password',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'set',regId:state.regId,accessCode:delegateAccessCode,password:p1})});
+          const data=await response.json().catch(()=>({}));
+          if(!response.ok||!data.ok)throw new Error(data.error||'The password could not be saved. Please retry.');
+          el('newPassword').value='';el('newPassword2').value='';
+          setFreeSatStatus(status,'Password saved. Next time, log in with your email and this password.','ok');
+          showToast('Password saved.');
+        }catch(error){setFreeSatStatus(status,error.message,'error');}
+        finally{button.disabled=false;button.textContent='Save password';}
+      });
+      function openResetModal(){
+        el('resetEmail').value=el('login_email').value.trim();el('resetCode').value='';el('resetPassword').value='';el('resetPassword2').value='';
+        el('resetStep2').classList.add('hidden');setFreeSatStatus(el('resetStatus'),'');
+        el('resetModal').classList.remove('hidden');document.body.style.overflow='hidden';setTimeout(()=>el('resetEmail').focus(),50);
+      }
+      function closeResetModal(){el('resetModal').classList.add('hidden');document.body.style.overflow='';}
+      el('forgotPasswordBtn').addEventListener('click',openResetModal);
+      el('resetCloseBtn').addEventListener('click',closeResetModal);
+      el('resetModal').addEventListener('click',e=>{if(e.target===el('resetModal'))closeResetModal();});
+      el('resetCode').addEventListener('input',()=>{el('resetCode').value=el('resetCode').value.replace(/\D/g,'').slice(0,6);});
+      el('resetSendBtn').addEventListener('click',async()=>{
+        const email=el('resetEmail').value.trim(),status=el('resetStatus'),button=el('resetSendBtn');
+        if(!el('resetEmail').checkValidity()||!email){setFreeSatStatus(status,'Enter your registered email address.','error');return;}
+        button.disabled=true;button.textContent='Sending…';setFreeSatStatus(status,'');
+        try{
+          const response=await fetch('/api/password',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'requestReset',email})});
+          const data=await response.json().catch(()=>({}));
+          if(!response.ok||!data.ok)throw new Error(data.error||'The code could not be sent. Please retry.');
+          el('resetStep2').classList.remove('hidden');
+          setFreeSatStatus(status,'If this email is registered, a code is on its way. Enter it below.','ok');
+          setTimeout(()=>el('resetCode').focus(),50);
+        }catch(error){setFreeSatStatus(status,error.message,'error');}
+        finally{button.disabled=false;button.textContent='Email me a new code';}
+      });
+      el('resetSaveBtn').addEventListener('click',async()=>{
+        const email=el('resetEmail').value.trim(),code=el('resetCode').value.trim(),p1=el('resetPassword').value,p2=el('resetPassword2').value,status=el('resetStatus'),button=el('resetSaveBtn');
+        if(!/^\d{6}$/.test(code)){setFreeSatStatus(status,'Enter the 6-digit code from the email.','error');return;}
+        if(!strongPassword(p1)){setFreeSatStatus(status,PASSWORD_RULE,'error');return;}
+        if(p1!==p2){setFreeSatStatus(status,'The two passwords do not match.','error');return;}
+        button.disabled=true;button.textContent='Saving…';
+        try{
+          const response=await fetch('/api/password',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'reset',email,code,password:p1})});
+          const data=await response.json().catch(()=>({}));
+          if(!response.ok||!data.ok)throw new Error(data.error||'The password could not be reset. Please retry.');
+          closeResetModal();el('login_email').value=email;el('login_mobile').value='';el('login_mobile').focus();
+          showToast('Password changed. Log in with your email and new password.');
+        }catch(error){setFreeSatStatus(status,error.message,'error');}
+        finally{button.disabled=false;button.textContent='Set new password';}
+      });
       el('freeSatBtn').addEventListener('click',()=>{
         if(document.body.classList.contains('pass-only'))openFreeSatModal();
         else{setLoginPanel('stay');el('stayAddPanel').scrollIntoView({behavior:'smooth',block:'start'});}
@@ -2945,15 +3050,15 @@
 
       el('loginForm').addEventListener('submit', async (e) => {
         e.preventDefault();
-        const email=el('login_email').value.trim(), mobile=el('login_mobile').value.trim();
-        if (!el('login_email').checkValidity() || !/^[0-9]{10}$/.test(mobile)) {
-          el('loginError').textContent='Enter your registered email and a 10-digit mobile number without a leading 0 or country code.';
+        const email=el('login_email').value.trim(), password=el('login_mobile').value.trim();
+        if (!el('login_email').checkValidity() || !email || !password) {
+          el('loginError').textContent='Enter your registered email and your password. If you haven’t set a password, use your registered mobile number.';
           el('loginError').classList.remove('hidden'); return;
         }
         const btn=el('loginSubmitBtn'); btn.disabled=true; btn.textContent='Signing in…';
         el('loginError').classList.add('hidden');
         try {
-          const response=await fetch('/api/rooms',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'login',email,mobile})});
+          const response=await fetch('/api/rooms',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'login',email,password})});
           const data=await response.json();if(!response.ok||!data.ok)throw new Error(data.error||'Login could not be completed. Please retry.');
           state.regId=data.record.regId;delegateAccessCode=data.accessCode;roomStatus=data;registry=data.candidates;
           el('loginError').classList.add('hidden');enterLoginPassMode(data.record);el('login_mobile').value='';rememberMyPass();
