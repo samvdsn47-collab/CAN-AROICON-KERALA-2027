@@ -30,10 +30,13 @@ The same code also runs on Cloudflare Pages. `functions/api/[name].js` adapts th
 - Secrets (dashboard → Settings → Variables and Secrets, type Secret): `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `GOOGLE_SHEETS_WEBHOOK_URL`, `REGISTRATION_SECRET`. `REGISTRATION_MODE` and `VERCEL_ORIGIN` are set in `wrangler.toml`.
 - `/api/document` and `/api/payment-proof` read files from Vercel Blob storage, so Cloudflare forwards them to `VERCEL_ORIGIN`. Keep the Vercel deployment running for these.
 
-## Updating the pop-up pages
+## Updating the pop-up pages and PDFs
 
-The organisers' design export (`AROICON-2027-Web-Popups-*.zip`, folder `web/`) is cut into the five pop-ups:
+The pop-ups and PDFs come from the design project (`../aroicon-2027-design/AROICON-2027-project`, see its HANDOFF.md). Make content changes in its builder scripts, never here:
 
-    node scripts/build-popups.mjs <path-to-unzipped-web-folder>
+    python rebuild.py                          # in the design project: all PDFs + web export
+    node scripts/sync-from-design.mjs [--pdfs]  # here: rebuild popups/ (and copy PDFs with --pdfs)
 
-It writes `popups/*.html` and copies `popups/assets/`. The page numbers for each pop-up are listed at the top of the script; it stops with an error if a page heading no longer matches.
+`scripts/build-popups.mjs` cuts the export into the five pop-ups, adds the phone layout (under 700px),
+removes page numbers, turns the Day trips map into boxes on phones, and writes the programme calendar file.
+Trip photos for those boxes: `python scripts/make-trip-thumbs.py <design>/src/places`.
