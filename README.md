@@ -27,5 +27,5 @@ The same code also runs on Cloudflare Pages. `functions/api/[name].js` adapts th
 - Build command: `node scripts/build-cloudflare.mjs` (copies only `index.html`, `assets/`, `popups/`, `documents/` into `dist/`)
 - Build output directory: `dist`
 - Settings come from `wrangler.toml` (`nodejs_compat` is required for `node:crypto`).
-- Environment variables (as secrets): `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `GOOGLE_SHEETS_WEBHOOK_URL`, `REGISTRATION_SECRET`, `REGISTRATION_MODE` (same value as on Vercel), and `VERCEL_ORIGIN=https://can-kerala-aroicon-2027.vercel.app`.
+- Secrets (dashboard → Settings → Variables and Secrets, type Secret): `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `GOOGLE_SHEETS_WEBHOOK_URL`, `REGISTRATION_SECRET`. `REGISTRATION_MODE` and `VERCEL_ORIGIN` are set in `wrangler.toml`.
 - `/api/document` and `/api/payment-proof` read files from Vercel Blob storage, so Cloudflare forwards them to `VERCEL_ORIGIN`. Keep the Vercel deployment running for these.
