@@ -2489,6 +2489,7 @@
       el('editRoomPreferenceBtn').addEventListener('click', () => {
         el('editPartnerName').value = state.tailoredData?.preferredPartnerName || '';
         el('editPartnerCollege').value = state.tailoredData?.preferredPartnerCollege || '';
+        el('editPartnerCollegeStar').classList.toggle('hidden', !el('editPartnerName').value.trim());
         el('roomPreferenceFeedback').classList.add('hidden');
         el('roomPreferenceEditForm').classList.remove('hidden');
         el('editPartnerName').focus();
