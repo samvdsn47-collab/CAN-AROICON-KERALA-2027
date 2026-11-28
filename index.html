@@ -667,7 +667,7 @@
                 <div>
                   <h4 class="font-semibold text-slate-900 text-sm">Preferred Room-Sharing Partner (Twin Sharing)</h4>
                   <p class="text-xs text-slate-600 mt-0.5">
-                    Select a registered delegate (Name &amp; Hospital) from the dropdown below. The other person must also be registered to appear here. Please finalize this <strong>before 31 December 2026</strong> for prior room arrangements.
+                    Choose a registered delegate with matching stay dates here after registration, or return through <strong>Delegate Login</strong> to choose later. Please select by <strong>31 December 2026</strong>. If no partner is selected by then, the organizers will assign one after 31 December.
                   </p>
                 </div>
                 <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 shrink-0">Before 31 Dec 2026</span>
@@ -1423,7 +1423,7 @@
         el('roommateDropdownMenu').classList.add('hidden');
         el('roommateDropdownLabel').textContent=partner ? partner.basicData.fullName+' — '+(partner.basicData.college||'') : 'Select a delegate with the same stay dates…';
         el('roommateCurrentStatus').textContent=partner ? 'Confirmed for both delegates: '+partner.basicData.fullName+'. Contact organizers for changes.' :
-          roomStatus?.closed ? 'Partner selection has closed. Contact organizers for assignment.' : 'No partner selected. Select by 31 December 2026. Availability is checked again when you save.';
+          roomStatus?.closed ? 'Partner selection has closed. Organizers will assign a partner if you remain unpaired.' : 'No partner selected. Choose here by 31 December 2026, or log in later to choose. If still unpaired, organizers will assign a partner after that date.';
         renderRoommateDropdownList();
       }
 
@@ -1762,10 +1762,10 @@
             <div class="border border-sandbrand-200 bg-sandbrand-50/30 rounded-xl p-4 sm:p-5 space-y-3">
               <div class="flex flex-wrap items-center justify-between gap-2 border-b border-sandbrand-100 pb-2">
                 <h4 class="font-semibold text-sandbrand-900 text-sm">Room-Sharing Partner Preference</h4>
-                <span class="text-[11px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">Select After Login · Before 31 Dec 2026</span>
+                <span class="text-[11px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">Choose by 31 Dec 2026</span>
               </div>
               <p class="text-xs text-slate-700 leading-relaxed">
-                After logging into your account, you can select whom you want to share your twin-sharing room with from a dropdown of <strong>registered delegates</strong> (Name &amp; Hospital). The other person must also be registered before they can be selected—unregistered names cannot be entered manually. Please complete this selection <strong>before 31 December 2026</strong> for prior hotel arrangements.
+                You can choose a room-sharing partner from the <strong>registered delegates</strong> list on the final page after completing registration, or later through <strong>Delegate Login</strong>. The other person must also be registered and have matching stay dates. Choose by <strong>31 December 2026</strong>. If you have not chosen a partner by then, the organizers will assign one after 31 December.
               </p>
               <div>
                 <label class="block text-xs font-semibold text-slate-700 mb-1">Preferred Room-Sharing Partner</label>
@@ -1836,8 +1836,9 @@
             : '';
           rows.push([
             'Room-Sharing Partner',
-            t.preferredRoommateLabel || pairedByLabel || 'Not selected yet (select after login before 31 Dec 2026)',
+            t.preferredRoommateLabel || pairedByLabel || 'Not selected yet — organizers will assign after 31 Dec 2026 if you do not choose',
           ]);
+          rows.push(['Room-sharing selection', 'Choose on the final registration page or after login by 31 Dec 2026. If unpaired, organizers will assign a partner after 31 Dec.']);
         }
         rows.push(['Lunch & Banquet', t.mealPref || 'Non-Vegetarian']);
         if (state.hasAccompanying) {
