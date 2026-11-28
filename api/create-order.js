@@ -31,9 +31,13 @@ export default async function handler(req,res) {
       if(fee!==Number(record.totalFee)||!/^[-a-f0-9]{36}$/.test(String(record.requestId||'')))return res.status(400).json({error:'Registration amount changed. Review your fees.'});
       const duplicate=await sheetPost('checkDuplicate',{email:record.basicData.email,mobile:record.basicData.phone});
       if(duplicate.alreadyRegistered)return res.status(409).json({error:'Already registered. Use Registrant Login.'});
-      const reservation=await sheetPost('checkReservation',{requestId:record.requestId,regId:record.regId});
-      if(!reservation.reserved)return res.status(409).json({error:'Registration number expired. Return to the previous page and retry.'});
-      parts=initialParts(record);receipt=record.regId;
+      // New registrations get their number only when the paid registration is saved. Pages opened before
+      // that change still carry a number booked in advance; check that booking as before.
+      if(record.regId){
+        const reservation=await sheetPost('checkReservation',{requestId:record.requestId,regId:record.regId});
+        if(!reservation.reserved)return res.status(409).json({error:'Registration number expired. Return to the previous page and retry.'});
+      }else record.regId='';
+      parts=initialParts(record);receipt=record.regId||('REQ-'+String(record.requestId).slice(0,8));
     }else if(kind==='accompanying'||kind==='stay'){
       const id=String(body.regId||''),amendmentId=String(body.amendmentId||'');
       if(!/^AROI27-[A-Za-z0-9_-]{3,80}$/.test(id)||!/^[-a-f0-9]{36}$/.test(amendmentId)||!sameAccess(id,body.accessCode,process.env.REGISTRATION_SECRET))return res.status(401).json({error:'Please log in again.'});

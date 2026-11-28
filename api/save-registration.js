@@ -12,7 +12,9 @@ export default async function handler(req,res) {
     const body=typeof req.body==='string'?JSON.parse(req.body):req.body;
     if(!body||JSON.stringify(body).length>22000)return res.status(400).json({error:'Invalid registration request.'});
     const record=body.record,b=record?.basicData;
-    if(!record||!/^AROI27-[A-Za-z0-9_-]{3,80}$/.test(String(record.regId||''))||!b||!String(b.fullName||'').trim()||
+    // No number yet (new registrations): the Apps Script assigns it while saving. Older pages send a booked number.
+    if(record&&!record.regId)record.regId='';
+    if(!record||!(record.regId===''?/^[-a-f0-9]{36}$/.test(String(record.requestId||'')):/^AROI27-[A-Za-z0-9_-]{3,80}$/.test(String(record.regId)))||!b||!String(b.fullName||'').trim()||
        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(b.email||''))||!Number.isFinite(record.totalFee)||record.totalFee<1)
       return res.status(400).json({error:'Review the registration details.'});
     const payment=await verifiedPayment(body.payment,'registration',initialParts(record),record.totalFee*100);
@@ -24,7 +26,8 @@ export default async function handler(req,res) {
     const response=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({secret,record:saved}),redirect:'follow',signal:AbortSignal.timeout(20000)});
     const result=await response.json();
     if(result.alreadyRegistered)return res.status(409).json({alreadyRegistered:true,error:result.error||'Already registered.'});
-    if(!response.ok||!result.ok||result.regId!==record.regId)return res.status(502).json({error:result.error||'Payment was captured, but registration save was not confirmed. Retry saving with the same payment; do not pay again.'});
-    return res.status(200).json({ok:true,regId:record.regId,duplicate:!!result.duplicate,paymentStatus:'PAID',paymentMode:payment.mode,paymentId:payment.paymentId,orderId:payment.orderId,accessCode:accessCode(record.regId,secret)});
+    const regId=record.regId||String(result.regId||'');
+    if(!response.ok||!result.ok||!/^AROI27-[A-Za-z0-9_-]{3,80}$/.test(regId)||result.regId!==regId)return res.status(502).json({error:result.error||'Payment was captured, but registration save was not confirmed. Retry saving with the same payment; do not pay again.'});
+    return res.status(200).json({ok:true,regId,duplicate:!!result.duplicate,paymentStatus:'PAID',paymentMode:payment.mode,paymentId:payment.paymentId,orderId:payment.orderId,accessCode:accessCode(regId,secret)});
   }catch(error){return res.status(error.status||502).json({error:error.message||'Could not save registration.'});}
 }

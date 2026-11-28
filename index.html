@@ -3299,14 +3299,9 @@
         }
         btn.disabled=true;btn.textContent=pendingPayment?'Confirming registration…':'Opening Razorpay…';
         try{
-          if(!pendingSheetRecord.regId){
-            const reserve=await fetch('/api/reserve-registration-id',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({requestId:pendingSheetRecord.requestId,email:pendingSheetRecord.basicData.email,mobile:pendingSheetRecord.basicData.phone})});
-            const result=await reserve.json();
-            if(!reserve.ok||!result.ok)throw Object.assign(new Error(result.error||'Could not reserve a registration number.'),{alreadyRegistered:!!result.alreadyRegistered});
-            pendingSheetRecord.regId=result.regId;
-            try{sessionStorage.setItem(PENDING_SAVE_KEY,JSON.stringify(pendingSheetRecord));}catch(_){}
-          }
-          if(pendingPayment&&pendingPayment.record?.regId!==pendingSheetRecord.regId)throw new Error('An earlier paid registration needs confirmation. Contact the organisers before paying again.');
+          // No number is booked before payment: the registration number is given only when the paid
+          // registration is saved, so unfinished payments never use up a number.
+          if(pendingPayment&&(pendingPayment.record?.requestId!==pendingSheetRecord.requestId||(pendingPayment.record?.regId||'')!==(pendingSheetRecord.regId||'')))throw new Error('An earlier paid registration needs confirmation. Contact the organisers before paying again.');
           if(!pendingPayment){
             const payment=await razorpayCheckout('registration',{record:pendingSheetRecord},'Conference registration',{
               name:pendingSheetRecord.basicData.fullName,email:pendingSheetRecord.basicData.email,contact:pendingSheetRecord.basicData.phone},showPaymentConfirming);
@@ -3315,7 +3310,8 @@
           }
           const response=await fetch('/api/save-registration',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({record:pendingSheetRecord,payment:pendingPayment.payment})});
           const result=await response.json();
-          if(!response.ok||!result.ok||result.regId!==pendingSheetRecord.regId)throw Object.assign(new Error(result.error||'Payment was captured, but registration save is not confirmed. Do not pay again; retry saving.'),{alreadyRegistered:!!result.alreadyRegistered});
+          if(!response.ok||!result.ok||!result.regId||(pendingSheetRecord.regId&&result.regId!==pendingSheetRecord.regId))throw Object.assign(new Error(result.error||'Payment was captured, but registration save is not confirmed. Do not pay again; retry saving.'),{alreadyRegistered:!!result.alreadyRegistered});
+          pendingSheetRecord.regId=result.regId;
           delegateAccessCode=result.accessCode;roomStatus=null;
           const saved={...pendingSheetRecord,payment:{method:'Razorpay',status:'PAID',mode:result.paymentMode,orderId:result.orderId,paymentId:result.paymentId,txnId:result.paymentId}};
           Object.assign(state,saved);saveRecordToRegistry(saved);
