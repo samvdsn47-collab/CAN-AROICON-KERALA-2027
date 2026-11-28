@@ -33,7 +33,7 @@ function setup() {
 }
 
 function doGet(e) {
-  if (e && e.parameter && e.parameter.view === 'version') return json({service:'AROICON',version:'2026-11-28-v10'});
+  if (e && e.parameter && e.parameter.view === 'version') return json({service:'AROICON',version:'2026-11-28-v11'});
   if (e && e.parameter && e.parameter.view === 'dashboard') {
     try {
       requireOrganizer_();
@@ -98,7 +98,7 @@ function doPost(e) {
     }
     const r = payload.record;
     const b = r && r.basicData;
-    if (!r || !b || !/^AROI27-[A-Za-z0-9_-]{3,80}$/.test(r.regId || '') ||
+    if (!r || !b || !(r.regId === '' ? /^[a-f0-9-]{36}$/.test(String(r.requestId || '')) : /^AROI27-[A-Za-z0-9_-]{3,80}$/.test(r.regId || '')) ||
         typeof b.fullName !== 'string' || !b.fullName.trim() ||
         typeof b.email !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(b.email) ||
         !Number.isFinite(r.totalFee) || r.totalFee < 0 ||
@@ -108,6 +108,11 @@ function doPost(e) {
 
     lock = LockService.getScriptLock();
     lock.waitLock(10000);
+    if (r.regId === '') {
+      // Same paid registration sent again (e.g. a retry after a slow network): return the number it already got.
+      const again = records_().find(x => x.requestId === r.requestId && x.payment && r.payment && x.payment.paymentId === r.payment.paymentId);
+      if (again) return json({ ok: true, regId: again.regId, duplicate: true });
+    }
     if (/^AROI27-\d+$/.test(r.regId) && props.getProperty('REGISTRATION_ID_'+String(r.requestId||''))!==r.regId)
       return json({ok:false,error:'Registration number reservation not found. Please retry.'});
     const sheet = SpreadsheetApp.openById(props.getProperty('SPREADSHEET_ID'))
@@ -115,7 +120,7 @@ function doPost(e) {
     checkHeaders(sheet);
     if (sheet.getLastRow() > 1) {
       const ids = sheet.getRange(2, 2, sheet.getLastRow() - 1, 1).getValues();
-      const existing = ids.findIndex(row => row[0] === r.regId);
+      const existing = r.regId ? ids.findIndex(row => row[0] === r.regId) : -1;
       if (existing >= 0) {
         const previous = sheet.getRange(existing + 2, HEADERS.length).getValue();
         if (previous !== JSON.stringify(r)) return json({ ok: false, error: 'Registration ID conflict' });
@@ -127,6 +132,7 @@ function doPost(e) {
       return json({ok:false,alreadyRegistered:true,error:'This email and mobile number are already registered. Use Registrant Login to view your pass.'});
     }
     if(paymentUsed_(r.payment.paymentId))return json({ok:false,error:'This Razorpay payment is already attached to another registration.'});
+    if (r.regId === '') r.regId = nextRegistrationId_(props);
     const p = r.payment || {};
     const row = [new Date(), r.regId, b.fullName, b.email, b.phone,
       r.category, b.college, b.collegeRole, b.state, b.district,
@@ -268,17 +274,22 @@ function reserveRegistrationId_(payload, props) {
   const key='REGISTRATION_ID_'+requestId;
   const existing=props.getProperty(key);
   if(existing)return {ok:true,regId:existing};
+  const regId=nextRegistrationId_(props);
+  props.setProperty(key,regId);
+  return {ok:true,regId};
+}
+// Next registration number: one more than every number saved in the Sheet or already handed out.
+// Callers hold the script lock, so two registrations never get the same number.
+function nextRegistrationId_(props) {
   const sheet=book_().getSheetByName('Registrations'); checkHeaders(sheet);
   const ids=sheet.getLastRow()>1?sheet.getRange(2,2,sheet.getLastRow()-1,1).getValues().flat():[];
   const maxSaved=ids.reduce((max,id)=>{
     const match=String(id).match(/^AROI27-(\d+)$/);
     return match?Math.max(max,Number(match[1])):max;
   },100);
-  const last=Math.max(100,maxSaved,Number(props.getProperty('LAST_REGISTRATION_NUMBER'))||100);
-  const number=last+1;
-  const regId='AROI27-'+number;
-  props.setProperties({[key]:regId,LAST_REGISTRATION_NUMBER:String(number)});
-  return {ok:true,regId};
+  const number=Math.max(100,maxSaved,Number(props.getProperty('LAST_REGISTRATION_NUMBER'))||100)+1;
+  props.setProperty('LAST_REGISTRATION_NUMBER',String(number));
+  return 'AROI27-'+number;
 }
 function updatePreference_(payload) {
   const id=String(payload.regId||'');
