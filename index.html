@@ -608,15 +608,23 @@
               <p id="payTotalAmount" class="text-2xl font-serif font-bold text-sandbrand-900">₹4,500</p>
             </div>
 
-            <div class="rounded-xl border border-amber-200 bg-amber-50 p-4 space-y-2">
-              <p class="text-sm font-semibold text-amber-900">UPI test payment temporarily unavailable</p>
-              <p class="text-xs text-amber-800">The recipient's banking name could not be loaded in the UPI app. Registration can still be saved as an unverified test entry. Please wait for the organizer to confirm a working payment address.</p>
+            <div class="rounded-xl border border-sandbrand-200 bg-white p-4 space-y-3">
+              <p class="text-sm font-semibold text-slate-900">Bank transfer details</p>
+              <div class="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-stone-50 p-3">
+                <div><p class="text-xs text-slate-600">Account number</p><p id="bankAccountNumber" class="text-sm font-semibold text-slate-900">926020051905984</p></div>
+                <button type="button" data-copy-bank="bankAccountNumber" class="rounded-lg border border-sandbrand-300 bg-white px-3 py-2 text-xs font-semibold text-sandbrand-800 hover:bg-sandbrand-50">Copy account number</button>
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-stone-50 p-3">
+                <div><p class="text-xs text-slate-600">IFSC code</p><p id="bankIfscCode" class="text-sm font-semibold text-slate-900">UTIB0000051</p></div>
+                <button type="button" data-copy-bank="bankIfscCode" class="rounded-lg border border-sandbrand-300 bg-white px-3 py-2 text-xs font-semibold text-sandbrand-800 hover:bg-sandbrand-50">Copy IFSC code</button>
+              </div>
+              <p class="text-xs text-slate-600">Enter these details in your banking app and check the recipient name there before sending money. A transfer is not automatically verified by this website.</p>
             </div>
             <div id="payPanelUpi" class="hidden"></div>
             <div id="payPanelCard" class="hidden"></div>
             <div id="payPanelWallet" class="hidden"></div>
             <p id="sheetSaveStatus" role="status" aria-live="polite" class="text-sm text-slate-700 bg-amber-50 border border-amber-200 rounded-xl p-4">
-              <strong>Test registration only.</strong> UPI test payment is temporarily unavailable. Submit below to save an unverified test entry to the organizer’s Google Sheet; this is not a valid conference pass.
+              <strong>Test registration only.</strong> Bank transfer details are shown above. Submit below to save an unverified test entry to the organizer’s Google Sheet. The website cannot confirm a bank transfer or issue a valid conference pass automatically.
             </p>
 
             <div class="flex items-center justify-between pt-3 border-t border-stone-200">
@@ -2076,6 +2084,19 @@
       const PENDING_SAVE_KEY = 'aroicon_pending_sheet_save_v1';
       let pendingSheetRecord = null;
       try { pendingSheetRecord = JSON.parse(sessionStorage.getItem(PENDING_SAVE_KEY)); } catch (_) {}
+
+      document.querySelectorAll('[data-copy-bank]').forEach((button) => {
+        button.addEventListener('click', async () => {
+          const id = button.dataset.copyBank;
+          const value = el(id).textContent.trim();
+          try {
+            await navigator.clipboard.writeText(value);
+            showToast(id === 'bankAccountNumber' ? 'Account number copied.' : 'IFSC code copied.');
+          } catch (_) {
+            showToast('Copy the number shown above into your banking app.');
+          }
+        });
+      });
 
       el('confirmPayBtn').addEventListener('click', async () => {
         if (!pendingSheetRecord && !checkRegistrationWindow()) return;
