@@ -33,7 +33,7 @@ function setup() {
 }
 
 function doGet(e) {
-  if (e && e.parameter && e.parameter.view === 'version') return json({service:'AROICON',version:'2026-11-28-v7'});
+  if (e && e.parameter && e.parameter.view === 'version') return json({service:'AROICON',version:'2026-11-28-v8'});
   if (e && e.parameter && e.parameter.view === 'dashboard') {
     try {
       requireOrganizer_();
@@ -172,7 +172,7 @@ function json(value) {
 // Helpers ending in underscore cannot be invoked through google.script.run.
 function requireOrganizer_() {
   const active = Session.getActiveUser().getEmail().toLowerCase();
-  const organizers = ['samvdsn47@gmail.com', 'drbinesh4@gmail.com'];
+  const organizers = ['samvdsn47@gmail.com', 'drbinesh4@gmail.com', 'dhanyaprabhas@gmail.com'];
   if (!active || !organizers.includes(active)) throw new Error('Organizer sign-in required.');
 }
 function loginPhone_(value) {
