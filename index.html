@@ -638,7 +638,7 @@
               </button>
               <button type="button" data-tier="spot" class="tier-card p-3 rounded-xl border-2 text-left transition cursor-pointer">
                 <div class="text-sm font-semibold text-slate-900">Spot</div>
-                <div class="text-xs text-slate-500" data-tier-sub="spot">1–10 Jan 2027</div>
+                <div class="text-xs text-slate-500" data-tier-sub="spot">1–7 Jan 2027</div>
               </button>
             </div>
             <p id="spotNotice" class="hidden mt-2 text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
@@ -1040,7 +1040,7 @@
                   <th class="px-3 py-2 font-semibold">Category</th>
                   <th class="px-3 py-2 font-semibold">Early Bird<br><span class="font-normal text-[11px]">Through 6 Dec 2026</span></th>
                   <th class="px-3 py-2 font-semibold">Regular<br><span class="font-normal text-[11px]">7–31 Dec 2026</span></th>
-                  <th class="px-3 py-2 font-semibold">Spot<br><span class="font-normal text-[11px]">1–10 Jan 2027</span></th>
+                  <th class="px-3 py-2 font-semibold">Spot<br><span class="font-normal text-[11px]">1–7 Jan 2027</span></th>
                   <th class="px-3 py-2 font-semibold">Friday extra night<br><span class="font-normal text-[11px]">8 Jan · per person</span></th>
                 </tr>
               </thead>
@@ -1081,11 +1081,11 @@
           <div class="bg-ivory p-3.5 rounded-xl border border-stone-200">
             <p class="font-semibold text-slate-900 mb-2">Organising Executives</p>
             <div class="space-y-1">
-              <p><strong>Dr Ajay Kumar T</strong> — Organising Chairperson</p>
+              <p><strong>Dr Ajayakumar T</strong> — Organising Chairperson</p>
               <p><strong>Dr Abdul Malik</strong> — Organising Secretary</p>
-              <p><strong>Dr K. L. Jayakumar</strong> — President, AROI Kerala Chapter</p>
-              <p><strong>Dr Shabreenath P</strong> — Secretary, AROI Kerala Chapter</p>
-              <p><strong>Dr Nibin Bose</strong> — Treasurer, AROI Kerala Chapter</p>
+              <p><strong>Dr K L Jayakumar</strong> — State President, AROI Kerala Chapter</p>
+              <p><strong>Dr Sabarinath P S</strong> — State Secretary, AROI Kerala Chapter</p>
+              <p><strong>Dr Nibin Bose V B</strong> — Treasurer, AROI Kerala Chapter</p>
             </div>
           </div>
         </div>
@@ -1158,7 +1158,7 @@
       // Organizer schedule: explicit India offsets keep transitions independent of visitor timezone.
       const REGULAR_START = Date.parse('2026-12-07T00:01:00+05:30');
       const SPOT_START = Date.parse('2027-01-01T00:01:00+05:30');
-      const REGISTRATION_CLOSE = Date.parse('2027-01-11T00:00:00+05:30');
+      const REGISTRATION_CLOSE = Date.parse('2027-01-08T00:00:00+05:30'); // spot registration closes on 7 January (brochure)
       const FEES = {
         pg_resident: { early: 2000, regular: 2500, spot: 4000, label: 'PG / Senior Resident' },
         delegate: { early: 3500, regular: 4500, spot: 6500, label: 'Delegate / Faculty' },
@@ -1168,7 +1168,7 @@
       const TIER_LABELS = {
         early: 'Early Bird',
         regular: 'Regular (7–31 Dec 2026)',
-        spot: 'Spot (1–10 Jan 2027)',
+        spot: 'Spot (1–7 Jan 2027)',
       };
 
       const ACCOM_LABELS = {
@@ -2654,11 +2654,27 @@
       }
       // onPaid runs the moment Razorpay reports success, before the server checks and saves,
       // so the page never looks stuck on "Pay" while the registration is being saved.
+      // A brief server or network hiccup should not stop a payment: retry once (twice in total)
+      // when the failure is temporary (network error or a 5xx answer), then show a clear message.
+      async function postJsonWithRetry(url,payload){
+        let lastError;
+        for(let attempt=1;attempt<=3;attempt++){
+          try{
+            const response=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+            const data=await response.json().catch(()=>({}));
+            if(response.status>=500&&attempt<3){lastError=new Error(data.error||'Temporary server error');await new Promise(r=>setTimeout(r,700*attempt));continue;}
+            return {response,data};
+          }catch(error){lastError=error;if(attempt<3)await new Promise(r=>setTimeout(r,700*attempt));}
+        }
+        throw new Error('Could not reach the payment service. Check your connection and tap Pay again.');
+      }
       async function razorpayCheckout(kind,request,description,prefill,onPaid){
         await loadRazorpayCheckout();
-        const response=await fetch('/api/create-order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind,...request})});
-        const order=await response.json();
-        if(!response.ok||!order.order_id||!order.key_id)throw new Error(order.error||'Could not create the payment order.');
+        const {response,data:order}=await postJsonWithRetry('/api/create-order',{kind,...request});
+        if(!response.ok||!order.order_id||!order.key_id){
+          if(response.status>=500)throw new Error('The payment service is busy for a moment. Please tap Pay again. You have not been charged.');
+          throw new Error(order.error||'Could not create the payment order.');
+        }
         return await new Promise((resolve,reject)=>{
           let settled=false;
           const checkout=new Razorpay({key:order.key_id,amount:order.amount,currency:order.currency,order_id:order.order_id,
@@ -2667,8 +2683,7 @@
               if(settled)return;settled=true;
               try{onPaid?.();}catch(_){}
               try{
-                const verify=await fetch('/api/verify-payment',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payment)});
-                const result=await verify.json();
+                const {response:verify,data:result}=await postJsonWithRetry('/api/verify-payment',payment);
                 if(!verify.ok||!result.signatureValid)throw new Error(result.error||'Payment signature could not be verified.');
                 resolve(payment);
               }catch(error){reject(error);}
@@ -3133,7 +3148,7 @@
       function checkRegistrationWindow() {
         const changed = refreshRegistrationWindow();
         if (Date.now() >= REGISTRATION_CLOSE) {
-          showToast('Registration closed after 10 January 2027.');
+          showToast('Registration closed on 7 January 2027.');
           return false;
         }
         return !changed;
