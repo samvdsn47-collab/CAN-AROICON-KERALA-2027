@@ -234,6 +234,15 @@
         <button id="mobileTotalDetails" type="button" class="rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-stone-50">Details</button>
       </div>
     </div>
+    <!-- Review page only: the "I confirm" tick and Proceed button stay frozen with the amount -->
+    <div id="mobileConfirmRow" class="hidden mx-auto mt-2 max-w-3xl items-center gap-2.5 rounded-xl border-2 border-[#C9A66E] bg-[#FBF3DC] px-3 py-2">
+      <label class="flex min-w-0 flex-1 cursor-pointer select-none items-center gap-2.5">
+        <input id="mobileConsent" type="checkbox" class="h-6 w-6 shrink-0 cursor-pointer accent-sandbrand-700" />
+        <span class="text-xs font-bold leading-snug text-slate-900">I confirm my details &amp; accept the terms</span>
+      </label>
+      <button id="mobileProceedBtn" type="button" class="shrink-0 rounded-lg bg-ochre-500 px-3 py-2 text-xs font-bold text-white hover:bg-ochre-600">Proceed &rarr;</button>
+    </div>
+    <p id="mobileConsentHint" class="hidden mx-auto mt-1.5 max-w-3xl text-center text-sm font-bold text-rose-700">Tick “I confirm” to continue to payment.</p>
   </div>
 
   <!-- Small chooser for email and calendar links (opened from pop-ups) -->
@@ -800,17 +809,23 @@
                 <li>Registration covers scientific sessions, delegate kit, conference lunch &amp; banquet, and official accommodation on <strong>9 January 2027 (Saturday)</strong> (Spot registration subject to availability).</li>
                 <li><strong>Cancellation &amp; Refund:</strong> Written requests emailed to <span class="font-semibold">keralaaroi@gmail.com</span> on or before <strong>25 December 2026</strong> qualify for a <strong>50% refund</strong> (paid via bank transfer within 1 month after the conference). Requests after 25 December 2026 do not qualify for a refund.</li>
               </ul>
-              <label class="flex items-start gap-2.5 pt-2 cursor-pointer select-none">
-                <input id="policyConsent" type="checkbox" class="mt-0.5 w-4 h-4 accent-sandbrand-700 rounded cursor-pointer" />
-                <span class="text-slate-800 font-medium">I confirm the details above are accurate and agree to the CAN Kerala AROICON 2027 registration &amp; cancellation terms.</span>
+            </div>
+            <!-- Computers only: phones and tablets tick "I confirm" in the frozen bar under the total amount -->
+            <div id="policyConsentBox" class="hidden lg:block mb-5 rounded-xl border-2 border-[#C9A66E] bg-[#FBF3DC] p-4 transition">
+              <label class="flex items-start gap-3 cursor-pointer select-none">
+                <input id="policyConsent" type="checkbox" class="mt-0.5 h-6 w-6 shrink-0 cursor-pointer rounded accent-sandbrand-700" />
+                <span class="text-sm font-semibold text-slate-900">I confirm the details above are accurate and agree to the CAN Kerala AROICON 2027 registration &amp; cancellation terms.
+                  <span class="ml-1 inline-block rounded-full bg-rose-600 px-2 py-0.5 align-middle text-[10px] font-bold uppercase tracking-wide text-white">Required</span></span>
               </label>
+              <p id="policyConsentHint" class="hidden mt-2 pl-9 text-sm font-semibold text-rose-700">Tick this box to continue to payment.</p>
             </div>
 
             <div class="flex items-center justify-between pt-3 border-t border-stone-200">
               <button id="backToStep3FooterBtn" type="button" class="px-4 py-2.5 rounded-xl border border-stone-300 text-slate-700 hover:bg-stone-50 font-medium text-sm transition cursor-pointer">
                 &larr; Back
               </button>
-              <button id="submitFinalBtn" type="button" class="px-6 py-2.5 rounded-xl bg-ochre-500 hover:bg-ochre-600 text-white font-semibold text-sm shadow-sm transition cursor-pointer">
+              <!-- Computers only: on phones the Proceed button sits in the frozen bar next to "I confirm" -->
+              <button id="submitFinalBtn" type="button" class="hidden lg:block px-6 py-2.5 rounded-xl bg-ochre-500 hover:bg-ochre-600 text-white font-semibold text-sm shadow-sm transition cursor-pointer">
                 Proceed to Payment &rarr;
               </button>
             </div>
@@ -2398,7 +2413,15 @@
         const show = visible(el('workspaceGrid')) && visible(el('sidebarCol')) &&
           [1, 2, 3, 4, 5].some(n => visible(el('step' + n + 'View')));
         bar.classList.toggle('hidden', !show);
-        document.body.style.paddingBottom = show && window.innerWidth < 1024 ? '84px' : '';
+        const onReview = show && visible(el('step4View'));
+        el('mobileConfirmRow').classList.toggle('hidden', !onReview);
+        el('mobileConfirmRow').classList.toggle('flex', onReview);
+        if (!onReview) el('mobileConsentHint').classList.add('hidden');
+        const hintShown = onReview && !el('mobileConsentHint').classList.contains('hidden');
+        if (onReview) el('mobileConsent').checked = el('policyConsent').checked;
+        document.body.style.paddingBottom = show && window.innerWidth < 1024 ? (onReview ? (hintShown ? '175px' : '150px') : '84px') : '';
+        // Keep pop-up messages above the frozen bar so they never cover it.
+        el('toastBox').style.bottom = show && window.innerWidth < 1024 ? (onReview ? (hintShown ? '185px' : '160px') : '96px') : '';
         if (!show) return;
         const total = el('sumTotal').textContent.trim();
         el('mobileTotalAmount').textContent = total;
@@ -2406,6 +2429,18 @@
           : [el('sumCategory').textContent, el('sumAccom').textContent].map(s => s.trim()).filter(s => s && s !== '—').join(' · ');
       }
       el('mobileTotalDetails').addEventListener('click', () => el('sidebarCol').scrollIntoView({ behavior: 'smooth', block: 'start' }));
+      // The frozen-bar tick and the review-page tick are the same agreement: keep them in step.
+      function syncConsent(checked) {
+        el('policyConsent').checked = checked; el('mobileConsent').checked = checked;
+        if (checked) {
+          el('policyConsentHint').classList.add('hidden'); el('policyConsentBox').classList.remove('border-rose-500', 'ring-4', 'ring-rose-400');
+          el('mobileConsentHint').classList.add('hidden'); el('mobileConfirmRow').classList.remove('border-rose-500', 'ring-4', 'ring-rose-400');
+          syncMobileTotalBar();
+        }
+      }
+      el('mobileConsent').addEventListener('change', () => { syncConsent(el('mobileConsent').checked); el('policyConsent').dispatchEvent(new Event('change', { bubbles: true })); });
+      el('policyConsent').addEventListener('change', () => syncConsent(el('policyConsent').checked));
+      el('mobileProceedBtn').addEventListener('click', () => el('submitFinalBtn').click());
       new MutationObserver(syncMobileTotalBar).observe(el('workspaceGrid'), { attributes: true, attributeFilter: ['class'] });
       new MutationObserver(syncMobileTotalBar).observe(el('sidebarCol'), { attributes: true, attributeFilter: ['class'] });
       new MutationObserver(syncMobileTotalBar).observe(el('sumTotal'), { childList: true, characterData: true, subtree: true });
@@ -3104,7 +3139,22 @@
       el('submitFinalBtn').addEventListener('click', () => {
         if (!checkRegistrationWindow()) return;
         if (!el('policyConsent').checked) {
-          showToast('Please accept the registration & cancellation policy to continue.');
+          // Point straight at the box: scroll to it, flash it red and say what to do.
+          const box = el('policyConsentBox');
+          if (window.innerWidth >= 1024) {
+            // Computers: the box under the policy.
+            el('policyConsentHint').classList.remove('hidden');
+            box.classList.add('ring-4', 'ring-rose-400', 'border-rose-500');
+            box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            setTimeout(() => box.classList.remove('ring-4', 'ring-rose-400'), 2500);
+            showToast('Tick “I confirm” to continue to payment.');
+          } else {
+            // Phones: the frozen bar under the total amount.
+            el('mobileConsentHint').classList.remove('hidden');
+            el('mobileConfirmRow').classList.add('ring-4', 'ring-rose-400', 'border-rose-500');
+            setTimeout(() => el('mobileConfirmRow').classList.remove('ring-4', 'ring-rose-400'), 2500);
+            syncMobileTotalBar();
+          }
           return;
         }
         state.payment = null;
