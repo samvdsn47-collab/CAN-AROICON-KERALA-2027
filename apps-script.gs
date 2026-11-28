@@ -33,7 +33,7 @@ function setup() {
 }
 
 function doGet(e) {
-  if (e && e.parameter && e.parameter.view === 'version') return json({service:'AROICON',version:'2026-11-28-v9'});
+  if (e && e.parameter && e.parameter.view === 'version') return json({service:'AROICON',version:'2026-11-28-v10'});
   if (e && e.parameter && e.parameter.view === 'dashboard') {
     try {
       requireOrganizer_();
@@ -81,8 +81,11 @@ function doPost(e) {
     }
     if (payload.action === 'login') {
       lock = LockService.getScriptLock(); lock.waitLock(10000);
-      return json(loginDelegate_(payload.email, payload.mobile));
+      return json(loginDelegate_(payload.email, payload.mobile, payload.password));
     }
+    if (payload.action === 'setPassword') return json(setPassword_(payload.regId, payload.password));
+    if (payload.action === 'requestReset') return json(requestPasswordReset_(payload.email));
+    if (payload.action === 'resetPassword') return json(resetPassword_(payload.email, payload.code, payload.password));
     if (payload.action === 'addAccompanying') {
       lock = LockService.getScriptLock(); lock.waitLock(10000);
       return json(addAccompanying_(payload));
@@ -181,17 +184,22 @@ function loginPhone_(value) {
   if(digits.length===11 && digits.startsWith('0')) digits=digits.slice(1);
   return digits;
 }
-function loginDelegate_(email,mobile) {
-  email=String(email||'').trim().toLowerCase();const phone=loginPhone_(mobile);
-  const denied={ok:false,error:'Check your registered email address and mobile number.'};
-  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||email.length>254||!/^\d{7,15}$/.test(phone))return denied;
+function loginDelegate_(email,mobile,password) {
+  email=String(email||'').trim().toLowerCase();const phone=loginPhone_(mobile), pass=String(password||mobile||''); // older site versions send only the mobile number
+  const denied={ok:false,error:'Check your registered email and password (or mobile number).'};
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||email.length>254||!pass||pass.length>128)return denied;
   const cache=CacheService.getScriptCache(), key='login:'+Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,email));
   const attempts=Number(cache.get(key)||0);
   if(attempts>=10)return {ok:false,error:'Too many login attempts. Please wait 10 minutes and retry.'};
   cache.put(key,String(attempts+1),600);
-  const matches=records_().filter(r=>String(r.basicData?.email||'').trim().toLowerCase()===email&&loginPhone_(r.basicData?.phone)===phone);
-  if(!matches.length)return denied;
-  cache.remove(key);return roomData_(matches[matches.length-1].regId);
+  const props=PropertiesService.getScriptProperties();
+  const mine=records_().filter(r=>String(r.basicData?.email||'').trim().toLowerCase()===email).reverse();
+  for(const r of mine){
+    const saved=props.getProperty(pwdKey_(r.regId));
+    const ok=saved ? pwdMatches_(pass,JSON.parse(saved)) : (/^\d{7,15}$/.test(phone)&&loginPhone_(r.basicData?.phone)===phone);
+    if(ok){cache.remove(key);return roomData_(r.regId);}
+  }
+  return denied;
 }
 
 function book_() { return SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('SPREADSHEET_ID')); }
@@ -415,6 +423,68 @@ function addAccompanying_(payload) {
   SpreadsheetApp.flush();
   return {ok:true,record,additionalFee};
 }
+// ---- Delegate passwords: stored only as a salted, keyed hash in Script Properties ----
+function pwdKey_(id){return 'PWD_'+id;}
+function pwdHash_(password,salt){
+  const secret=PropertiesService.getScriptProperties().getProperty('REGISTRATION_SECRET');
+  let h=salt+'|'+password;
+  for(let i=0;i<300;i++)h=Utilities.base64Encode(Utilities.computeHmacSha256Signature(h,secret));
+  return h;
+}
+function pwdMatches_(password,saved){return !!(saved&&saved.salt&&saved.hash)&&pwdHash_(password,saved.salt)===saved.hash;}
+function validPassword_(password){password=String(password||'');return password.length>=8&&password.length<=64&&/[A-Za-z]/.test(password)&&/\d/.test(password);}
+function storePassword_(id,password){
+  const salt=Utilities.getUuid();
+  PropertiesService.getScriptProperties().setProperty(pwdKey_(id),JSON.stringify({salt,hash:pwdHash_(password,salt),setAt:new Date().toISOString()}));
+}
+function setPassword_(id,password){
+  id=String(id||'');
+  if(!/^AROI27-[A-Za-z0-9_-]{3,80}$/.test(id)||!records_().some(r=>r.regId===id))return {ok:false,error:'Registration not found.'};
+  if(!validPassword_(password))return {ok:false,error:'Use 8 to 64 characters with at least one letter and one number.'};
+  storePassword_(id,String(password));return {ok:true};
+}
+function resetCacheKey_(email){return 'pwreset:'+Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,email));}
+// Emails a 6-digit code. Always answers the same way, so it never reveals who is registered.
+function requestPasswordReset_(email){
+  email=String(email||'').trim().toLowerCase();
+  const done={ok:true};
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||email.length>254)return done;
+  const mine=records_().filter(r=>String(r.basicData?.email||'').trim().toLowerCase()===email);
+  if(!mine.length)return done;
+  const cache=CacheService.getScriptCache(), key=resetCacheKey_(email), countKey=key+':count', sent=Number(cache.get(countKey)||0);
+  if(sent>=3)return {ok:false,error:'A code was already sent several times. Please check your inbox and spam folder, or wait an hour.'};
+  if(MailApp.getRemainingDailyQuota()<1)return {ok:false,error:'Email is busy today. Please contact keralaaroi@gmail.com.'};
+  const code=String(Math.floor(100000+Math.random()*900000));
+  cache.put(key,JSON.stringify({hash:pwdHash_(code,email),tries:0}),900);
+  cache.put(countKey,String(sent+1),3600);
+  const name=((mine[0].basicData.salutation||'')+' '+(mine[0].basicData.fullName||'')).trim();
+  MailApp.sendEmail({to:mine[0].basicData.email,subject:'Your CAN Kerala AROICON 2027 password reset code: '+code,
+    body:'Dear '+name+',\n\nYour code to reset your CAN Kerala AROICON 2027 registration password is: '+code+'\n\nIt works for 15 minutes. If you did not ask for this, you can ignore this email.\n\nOrganising Committee, CAN Kerala AROICON 2027\nkeralaaroi@gmail.com',
+    htmlBody:'<div style="font-family:Arial,Helvetica,sans-serif;color:#173036;max-width:520px;margin:0 auto;line-height:1.5">'+
+      '<p>Dear '+name.replace(/[&<>"]/g,'')+',</p><p>Your code to reset your <b>CAN Kerala AROICON 2027</b> registration password is:</p>'+
+      '<p style="font-size:30px;font-weight:bold;letter-spacing:6px;margin:16px 0">'+code+'</p>'+
+      '<p>It works for 15 minutes. If you did not ask for this, you can ignore this email.</p>'+
+      '<p>Organising Committee · CAN Kerala AROICON 2027<br>keralaaroi@gmail.com</p></div>',
+    name:'CAN Kerala AROICON 2027 (keralaaroi@gmail.com)',replyTo:'keralaaroi@gmail.com'});
+  return done;
+}
+function resetPassword_(email,code,password){
+  email=String(email||'').trim().toLowerCase();code=String(code||'').replace(/\D/g,'');
+  const bad={ok:false,error:'That code is wrong or has expired. Request a new code.'};
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||!/^\d{6}$/.test(code))return bad;
+  if(!validPassword_(password))return {ok:false,error:'Use 8 to 64 characters with at least one letter and one number.'};
+  const cache=CacheService.getScriptCache(), key=resetCacheKey_(email), raw=cache.get(key);
+  if(!raw)return bad;
+  const entry=JSON.parse(raw);
+  if(entry.tries>=5){cache.remove(key);return {ok:false,error:'Too many wrong codes. Request a new code.'};}
+  if(pwdHash_(code,email)!==entry.hash){entry.tries++;cache.put(key,JSON.stringify(entry),900);return bad;}
+  const mine=records_().filter(r=>String(r.basicData?.email||'').trim().toLowerCase()===email);
+  if(!mine.length)return bad;
+  mine.forEach(r=>storePassword_(r.regId,String(password)));
+  cache.remove(key);
+  return {ok:true};
+}
+
 function getDashboardData() {
   requireOrganizer_();
   return {records:records_(),pairs:pairs_(),updatedAt:new Date().toISOString()};
