@@ -29,3 +29,11 @@ The same code also runs on Cloudflare Pages. `functions/api/[name].js` adapts th
 - Settings come from `wrangler.toml` (`nodejs_compat` is required for `node:crypto`).
 - Secrets (dashboard → Settings → Variables and Secrets, type Secret): `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `GOOGLE_SHEETS_WEBHOOK_URL`, `REGISTRATION_SECRET`. `REGISTRATION_MODE` and `VERCEL_ORIGIN` are set in `wrangler.toml`.
 - `/api/document` and `/api/payment-proof` read files from Vercel Blob storage, so Cloudflare forwards them to `VERCEL_ORIGIN`. Keep the Vercel deployment running for these.
+
+## Updating the pop-up pages
+
+The organisers' design export (`AROICON-2027-Web-Popups-*.zip`, folder `web/`) is cut into the five pop-ups:
+
+    node scripts/build-popups.mjs <path-to-unzipped-web-folder>
+
+It writes `popups/*.html` and copies `popups/assets/`. The page numbers for each pop-up are listed at the top of the script; it stops with an error if a page heading no longer matches.
