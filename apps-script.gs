@@ -164,7 +164,7 @@ function partner_(id,pairs) { const p=pairs.find(p=>p.a===id || p.b===id); retur
 function roomData_(id) {
   const records=records_(), pairs=pairs_(), own=records.find(r=>r.regId===id);
   if(!own) return {ok:false,error:'Registration not found.'};
-  return {ok:true,record:own,closed:Date.now()>Date.parse('2026-12-31T23:59:59+05:30'),partnerId:partner_(id,pairs),
+  return {ok:true,record:own,closed:Date.now()>Date.parse('2026-12-31T23:59:59+05:30'),partnerId:partner_(id,pairs),canChangePartner:!!pairs.find(p=>(p.a===id||p.b===id)&&p.source!=='Organizer'),
     candidates:records.filter(r=>['sat_only','fri_and_sat'].indexOf(r.accommodation)>=0).map(r=>({regId:r.regId,
       basicData:{fullName:r.basicData.fullName,salutation:r.basicData.salutation,college:r.basicData.college},
       accommodation:r.accommodation,partnerId:partner_(r.regId,pairs)}))};
