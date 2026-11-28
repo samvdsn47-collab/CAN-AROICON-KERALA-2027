@@ -127,8 +127,8 @@
     .gt-lbl { font-size: 9.5px; letter-spacing: .24em; font-weight: 700; color: var(--ink-soft); text-transform: uppercase; }
     .gt-id { font-family: 'Cormorant Garamond', serif; font-weight: 700; font-size: 28px; margin-top: 2px; letter-spacing: .02em; }
     .gt-paid { display: none; margin-top: 6px; background: #0f6b4c; color: #fff; font-size: 11px; font-weight: 700; letter-spacing: .2em; padding: 3px 10px; border-radius: 999px; }
-    .gt-qr { margin-top: 12px; background: var(--cream); padding: 7px; border-radius: 8px; box-shadow: inset 0 0 0 1px rgba(80,55,10,.3); min-width: 110px; min-height: 110px; }
-    .gt-qr canvas, .gt-qr img { display: block; }
+    .gt-qr { margin-top: 12px; background: var(--cream); padding: 7px; border-radius: 8px; box-shadow: inset 0 0 0 1px rgba(80,55,10,.3); min-width: 142px; min-height: 142px; }
+    .gt-qr canvas, .gt-qr img { display: block; width: 128px !important; height: 128px !important; }
     .gt-desk { margin-top: 8px; font-size: 10.5px; color: var(--ink-soft); line-height: 1.3; }
     .gticket.unpaid .gt-stamp, .gticket.unpaid .gt-paid { display: none !important; }
     @media (max-width: 639px) {
@@ -1764,9 +1764,21 @@
         const box = el('ticketQr');
         box.innerHTML = '';
         if (!state.regId) return;
+        // Scanning shows a readable summary (no phone, email or fees). The first lines stay stable for desk scanners.
+        const qrText = [
+          'CAN Kerala AROICON 2027 - Delegate pass',
+          'Reg. no: ' + state.regId,
+          'Name: ' + el('passName').textContent,
+          'Category: ' + el('ticketCategory').textContent,
+          'Stay: ' + el('ticketStay').textContent,
+          'Accompanying: ' + el('ticketAccomp').textContent,
+          'Meal: ' + el('ticketMeal').textContent,
+          'Payment: ' + (paid ? 'Paid' : 'Not verified'),
+        ].join('\n');
+        box.dataset.qrText = qrText;
         loadQrLibrary().then(() => {
           box.innerHTML = '';
-          new QRCode(box, { text: state.regId, width: 96, height: 96, colorDark: '#2b1d05', colorLight: '#fffaf0', correctLevel: QRCode.CorrectLevel.M });
+          new QRCode(box, { text: qrText, width: 256, height: 256, colorDark: '#2b1d05', colorLight: '#fffaf0', correctLevel: QRCode.CorrectLevel.L });
         }).catch(() => { box.textContent = state.regId; });
       }
       // The PDF contains only the ticket: print a one-page document built from it (A4 landscape).
@@ -1775,7 +1787,7 @@
         const canvas = el('ticketQr').querySelector('canvas');
         if (canvas) {
           const box = ticket.querySelector('.gt-qr');
-          box.innerHTML = '<img alt="" width="96" height="96" src="' + canvas.toDataURL('image/png') + '">';
+          box.innerHTML = '<img alt="" width="128" height="128" src="' + canvas.toDataURL('image/png') + '">';
         }
         const styles = [...document.querySelectorAll('style')].map(s => s.outerHTML).join('');
         const fonts = document.querySelector('link[rel="stylesheet"][href*="fonts.googleapis"]')?.outerHTML || '';
