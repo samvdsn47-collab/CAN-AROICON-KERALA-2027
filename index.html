@@ -66,11 +66,9 @@
   <header class="bg-[#EFE4D2] text-slate-900 border-b border-[#DFCEB4] sticky top-0 z-30 no-print">
     <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
-        <button id="brandHomeBtn" type="button" class="w-9 h-9 rounded-full bg-[#E5D4BA] border border-[#C9B08A] flex items-center justify-center shrink-0 text-slate-900 font-serif font-bold text-sm cursor-pointer hover:bg-[#DAC5A5] transition" title="Back to Home">
-          51
-        </button>
+        <span class="shrink-0 rounded-full border border-[#C9B08A] bg-[#E5D4BA] px-2.5 py-1 text-xs font-serif font-bold text-slate-900" aria-label="AROI Kerala Chapter, 51 years">51 years</span>
         <div class="min-w-0">
-          <p class="text-[11px] uppercase tracking-wider text-sandbrand-900 font-semibold truncate">AROI Kerala Chapter · 41st Annual Conference</p>
+          <p class="text-[11px] uppercase tracking-wider text-sandbrand-900 font-semibold truncate">AROI Kerala Chapter</p>
           <h1 class="text-sm sm:text-base font-sans font-bold tracking-wider text-slate-900 truncate">CAN KERALA AROICON 2027</h1>
         </div>
       </div>
@@ -816,7 +814,7 @@
     <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[88vh] overflow-y-auto shadow-xl border border-stone-200 p-5 sm:p-6">
       <div class="flex items-start justify-between gap-3 border-b border-stone-200 pb-3 mb-4">
         <div>
-          <p class="text-xs font-semibold uppercase tracking-wider text-ochre-600">AROI Kerala Chapter · 51 Years</p>
+          <p class="text-xs font-semibold uppercase tracking-wider text-ochre-600">AROI Kerala Chapter · 51 years</p>
           <h3 class="text-xl font-serif font-bold text-slate-900">CAN Kerala AROICON 2027 — Key Details</h3>
         </div>
         <button id="closeInfoBtn" type="button" class="w-8 h-8 rounded-lg bg-stone-100 hover:bg-stone-200 text-slate-700 font-bold text-sm flex items-center justify-center cursor-pointer">
@@ -835,6 +833,7 @@
                   <th class="px-3 py-2 font-semibold">Early Bird</th>
                   <th class="px-3 py-2 font-semibold">Regular<br><span class="font-normal text-[11px]">7–31 Dec 2026</span></th>
                   <th class="px-3 py-2 font-semibold">Spot<br><span class="font-normal text-[11px]">1–10 Jan 2027</span></th>
+                  <th class="px-3 py-2 font-semibold">Friday extra night<br><span class="font-normal text-[11px]">8 Jan · per person</span></th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-stone-200">
@@ -843,22 +842,26 @@
                   <td class="px-3 py-2">₹ 2,000</td>
                   <td class="px-3 py-2">₹ 2,500</td>
                   <td class="px-3 py-2">₹ 4,000</td>
+                  <td class="px-3 py-2">₹ 1,500</td>
                 </tr>
                 <tr>
                   <td class="px-3 py-2 font-medium">Delegates</td>
                   <td class="px-3 py-2">₹ 3,500</td>
                   <td class="px-3 py-2">₹ 4,500</td>
                   <td class="px-3 py-2">₹ 6,500</td>
+                  <td class="px-3 py-2">₹ 1,750</td>
                 </tr>
                 <tr>
                   <td class="px-3 py-2 font-medium">Accompanying persons</td>
                   <td class="px-3 py-2">₹ 3,500</td>
                   <td class="px-3 py-2">₹ 4,500</td>
                   <td class="px-3 py-2">₹ 6,500</td>
+                  <td class="px-3 py-2">₹ 1,750</td>
                 </tr>
               </tbody>
             </table>
           </div>
+          <p class="text-xs text-slate-500 mt-1.5">Saturday night is included with registration. The Friday extra-night amount is added per paying person; children under 10 stay free.</p>
           <p class="text-xs text-slate-500 mt-1.5">Early bird is open now. Regular opens 7 December 2026 at 12:01 a.m.; spot opens 1 January 2027 at 12:01 a.m. Registration stays open through 10 January 2027. All times are Indian Standard Time (IST).</p>
         </div>
 
@@ -2028,7 +2031,6 @@
 
       // Landing Page Listeners
       el('startRegisterBtn').addEventListener('click', enterRegisterMode);
-      el('brandHomeBtn').addEventListener('click', showLanding);
       el('headerHomeBtn').addEventListener('click', showLanding);
       el('step1BackHomeBtn').addEventListener('click', showLanding);
 
