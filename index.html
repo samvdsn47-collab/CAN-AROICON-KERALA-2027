@@ -248,6 +248,37 @@
     </div>
   </div>
 
+  <!-- Book the free Saturday stay, with an optional room-sharing partner -->
+  <div id="freeSatModal" role="dialog" aria-modal="true" aria-labelledby="freeSatTitle" class="hidden fixed inset-0 z-[90] bg-slate-950/60 p-3 sm:p-4 flex items-center justify-center no-print">
+    <div class="w-full max-w-md max-h-[92vh] overflow-y-auto rounded-2xl bg-white shadow-2xl border border-stone-200">
+      <div class="rounded-t-2xl bg-gradient-to-r from-[#F6E6A2] via-[#E9CF85] to-[#D4AF37] px-5 py-4 flex items-start justify-between gap-3">
+        <div>
+          <h2 id="freeSatTitle" class="text-lg font-serif font-bold text-[#3b2a0a]">Book your free Saturday stay</h2>
+          <p class="mt-1 text-sm text-[#4a3610]">Saturday night, 9 January 2027 · twin-sharing room at KPM Tripenta Hotel · <b>free, no payment</b></p>
+        </div>
+        <button id="freeSatCloseBtn" type="button" class="rounded-lg border border-[#a8874a] bg-white/60 px-2.5 py-1 text-sm font-semibold text-[#3b2a0a] hover:bg-white" aria-label="Close">✕</button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div>
+          <h3 class="text-sm font-semibold text-slate-900">Preferred room-sharing partner <span class="font-normal text-slate-500">(optional)</span></h3>
+          <p class="text-xs text-slate-600 mt-0.5">Tell us who you would like to share the room with. Leave both blank if you have no preference.</p>
+        </div>
+        <div class="grid grid-cols-1 gap-3">
+          <div><label for="freeSatPartnerName" class="block text-xs font-semibold text-slate-700 mb-1">Preferred partner name</label>
+            <input id="freeSatPartnerName" type="text" maxlength="200" placeholder="Full name" class="w-full rounded-xl border border-stone-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sandbrand-600"></div>
+          <div><label for="freeSatPartnerCollege" class="block text-xs font-semibold text-slate-700 mb-1">Partner's college / hospital <span id="freeSatCollegeStar" class="hidden text-rose-600">*</span></label>
+            <input id="freeSatPartnerCollege" type="text" maxlength="200" placeholder="College or hospital" class="w-full rounded-xl border border-stone-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sandbrand-600"></div>
+        </div>
+        <p class="text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded-lg p-2.5">This is a preference, not a confirmed room assignment. We will try to match it; otherwise we will assign another suitable partner. The final assignment appears under <b>Room sharing partner</b>.</p>
+        <p id="freeSatModalStatus" role="status" aria-live="polite" class="hidden text-sm rounded-lg border p-2.5"></p>
+        <div class="flex flex-wrap gap-2 justify-end">
+          <button id="freeSatCancelBtn" type="button" class="rounded-xl border border-stone-300 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-stone-50">Cancel</button>
+          <button id="freeSatConfirmBtn" type="button" class="rounded-xl bg-[#173036] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#0c6670] disabled:opacity-60 disabled:cursor-wait">Confirm free Saturday stay</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Hero Banner -->
   <section class="relative bg-gradient-to-br from-[#F5E8D0] via-[#ECD7B2] to-[#DFC08E] text-slate-900 border-b border-[#D5B582] overflow-hidden no-print">
     <div class="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-12 items-center">
@@ -687,11 +718,9 @@
               <span id="accomQNum">4.</span> Accommodation &amp; Stay Requirement
             </label>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-              <button type="button" data-accom="sat_only" class="accom-card p-3 rounded-xl border-2 text-left transition cursor-pointer">
-                <div class="flex items-center justify-between gap-2">
-                  <span class="text-sm font-semibold text-slate-900">Sat Night (9 Jan)</span>
-                  <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-600 text-white shrink-0">FREE</span>
-                </div>
+              <button type="button" data-accom="sat_only" class="accom-card relative overflow-visible p-3 rounded-xl border-2 text-left transition cursor-pointer">
+                <span class="absolute -top-3 -right-2 rounded-full border-2 border-white bg-emerald-600 px-2.5 py-0.5 text-xs font-extrabold tracking-wider text-white shadow-[0_3px_8px_rgba(5,150,105,0.35)]">FREE</span>
+                <div class="text-sm font-semibold text-slate-900 pr-8">Sat Night (9 Jan)</div>
                 <div class="text-xs text-slate-500 mt-0.5">Hotel stay free with your registration · twin-sharing</div>
               </button>
               <button type="button" data-accom="fri_and_sat" class="accom-card p-3 rounded-xl border-2 text-left transition cursor-pointer">
@@ -870,7 +899,7 @@
               <button id="passOnlyHomeBtn" type="button" class="rounded-xl border border-stone-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-stone-50">&larr; Back to home</button>
             </div>
 
-            <div id="freeSatNote" class="hidden rounded-2xl border border-[#C9A66E] bg-gradient-to-r from-[#F6E6A2] via-[#E9CF85] to-[#D4AF37] p-4 sm:p-5 no-print">
+            <div id="freeSatNote" class="po-keep hidden rounded-2xl border border-[#C9A66E] bg-gradient-to-r from-[#F6E6A2] via-[#E9CF85] to-[#D4AF37] p-4 sm:p-5 no-print">
               <p class="text-sm sm:text-base font-semibold text-[#3b2a0a]">Your Saturday night (9 January) hotel stay is free with your registration.</p>
               <p class="text-sm text-[#4a3610] mt-1">You haven't booked it yet. Twin-sharing room at KPM Tripenta Hotel, no payment needed.</p>
               <div class="mt-3 flex flex-wrap items-center gap-3">
@@ -973,6 +1002,28 @@
             <div id="stayAddPanel" class="hidden rounded-xl border border-sandbrand-200 bg-white p-5 space-y-4 no-print">
               <div><h4 class="text-lg font-serif font-bold">Add stay dates</h4><p class="text-sm text-slate-600">Saturday night is included with registration. Add Friday, 8 January 2027, here. Booked nights cannot be removed online.</p></div>
               <p id="currentStayText" class="text-sm font-semibold"></p>
+              <div id="stayFreeSatBox" class="hidden rounded-xl border border-[#C9A66E] bg-gradient-to-r from-[#F6E6A2] via-[#E9CF85] to-[#D4AF37] p-4">
+                <p class="text-sm font-semibold text-[#3b2a0a]">Saturday night (9 January) hotel stay is free with your registration.</p>
+                <p class="text-sm text-[#4a3610] mt-1">Twin-sharing room at KPM Tripenta Hotel, no payment needed.</p>
+                <div class="mt-3 rounded-xl bg-white/80 border border-[#d9c08a] p-3.5 space-y-3">
+                  <div>
+                    <p class="text-sm font-semibold text-slate-900">Preferred room-sharing partner <span class="font-normal text-slate-500">(optional)</span></p>
+                    <p class="text-xs text-slate-600 mt-0.5">Leave both blank if you have no preference.</p>
+                  </div>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div><label for="stayPartnerName" class="block text-xs font-semibold text-slate-700 mb-1">Preferred partner name</label>
+                      <input id="stayPartnerName" type="text" maxlength="200" placeholder="Full name" class="w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2 text-sm"></div>
+                    <div><label for="stayPartnerCollege" class="block text-xs font-semibold text-slate-700 mb-1">Partner's college / hospital <span id="stayPartnerCollegeStar" class="hidden text-rose-600">*</span></label>
+                      <input id="stayPartnerCollege" type="text" maxlength="200" placeholder="College or hospital" class="w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2 text-sm"></div>
+                  </div>
+                  <p class="text-xs text-amber-900">This is a preference, not a confirmed room assignment.</p>
+                </div>
+                <div class="mt-3 flex flex-wrap items-center gap-3">
+                  <button id="stayFreeSatBtn" type="button" class="rounded-xl bg-[#173036] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#0c6670] disabled:opacity-60 disabled:cursor-wait">Book my free Saturday stay</button>
+                </div>
+                <p id="stayFreeSatStatus" role="status" aria-live="polite" class="hidden mt-3 text-sm rounded-lg border p-2.5"></p>
+                <p class="text-xs text-[#4a3610] mt-3">Need Friday night too? Choose it below (Friday night is charged).</p>
+              </div>
               <label for="newStayChoice" class="block text-sm font-semibold">Choose additional stay</label>
               <select id="newStayChoice" class="w-full rounded-xl border border-stone-300 p-3"></select>
               <div class="rounded-xl border border-sandbrand-200 bg-sandbrand-50 p-4"><p class="text-xs font-semibold uppercase">Additional amount to pay</p><p id="stayTotalAmount" class="text-2xl font-serif font-bold">₹0</p><p id="stayFeeExplanation" class="text-xs text-slate-600"></p></div>
@@ -2099,7 +2150,9 @@
       function renderStayPanel() {
         const current=state.accommodation;
         el('currentStayText').textContent='Current booking: '+({none:'No hotel accommodation',sat_only:'Saturday night only',fri_and_sat:'Friday and Saturday nights'}[current]||current);
-        el('newStayChoice').innerHTML=current==='none'?'<option value="sat_only">Add Saturday night (included)</option><option value="fri_and_sat">Add Friday and Saturday nights</option>':'<option value="fri_and_sat">Add Friday night</option>';
+        el('stayFreeSatBox').classList.toggle('hidden',current!=='none');
+        if(current==='none'){fillPartnerBoxes('stayPartnerName','stayPartnerCollege','stayPartnerCollegeStar');setFreeSatStatus(el('stayFreeSatStatus'),'');}
+        el('newStayChoice').innerHTML=current==='none'?'<option value="fri_and_sat">Add Friday and Saturday nights</option>':'<option value="fri_and_sat">Add Friday night</option>';
         updateStayFee();
       }
       function updateStayFee() {
@@ -2490,15 +2543,17 @@
             <div class="border border-sandbrand-200 bg-sandbrand-50/30 rounded-xl p-4 sm:p-5 space-y-4">
               <div class="flex items-center justify-between border-b border-sandbrand-100 pb-2">
                 <h4 class="font-semibold text-sandbrand-900 text-sm">Scientific Abstract Submission</h4>
-                <span class="text-[11px] font-semibold text-sandbrand-700 bg-sandbrand-100 px-2 py-0.5 rounded-full">Unlocked</span>
+                <span class="text-[11px] font-semibold text-sandbrand-700 bg-sandbrand-100 px-2 py-0.5 rounded-full">Optional</span>
               </div>
+              <p class="text-xs text-slate-700">Not ready yet? Leave these blank. You can send your abstract later by email (see <b>Academic guidelines</b>).</p>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                ${buildSelect('absFormat', 'Presentation Preference', [
+                ${buildSelect('absFormat', 'Presentation Preference (Optional)', [
+                  { value: '', label: 'Not decided yet' },
                   { value: 'Oral Paper', label: 'Oral Paper Presentation' },
                   { value: 'E-Poster', label: 'E-Poster' },
-                ])}
+                ], false)}
                 <div class="sm:col-span-2">
-                  ${buildInput('absTitle', 'Abstract Title', 'text', true, 'Enter the working or final title of your abstract')}
+                  ${buildInput('absTitle', 'Abstract Title (Optional)', 'text', false, 'Working or final title, if you have one')}
                 </div>
                 <div class="sm:col-span-2">
                   ${buildInput('absCoAuthors', 'Co-Authors (Optional)', 'text', false, 'Comma-separated names')}
@@ -2588,7 +2643,7 @@
         }
 
         if (state.abstract === 'yes') {
-          rows.push(['Abstract', `${t.absFormat}: "${t.absTitle}"`]);
+          rows.push(['Abstract', (t.absFormat || t.absTitle) ? `${t.absFormat || 'Format not decided'}${t.absTitle ? `: "${t.absTitle}"` : ' (title to follow)'}` : 'Presenting (details to follow)']);
         }
 
         rows.push(['Accommodation', state.accommodation === 'none' ? ACCOM_LABELS[state.accommodation] : `${ACCOM_LABELS[state.accommodation]} (Twin-Sharing)`]);
@@ -2718,21 +2773,68 @@
         const show=state.mode==='login'&&activeLoginPanel==='pass'&&registrationUpdatesReady&&state.accommodation==='none'&&!!delegateAccessCode;
         el('freeSatNote').classList.toggle('hidden',!show);
       }
-      el('freeSatBtn').addEventListener('click',async()=>{
-        const button=el('freeSatBtn'),status=el('freeSatStatus');
-        button.disabled=true;button.textContent='Booking…';status.textContent='';
+      // Free Saturday stay with an optional preferred room-sharing partner (same rules as the registration form).
+      // Home page "Open my pass" view: the gold note opens a popup. Inside the login: the gold note opens
+      // "Add stay dates", which has the partner boxes inline. Both save the stay, then the preference, in one go.
+      let freeSatAmendmentId='';
+      function setFreeSatStatus(node,text,tone){
+        node.textContent=text||'';
+        node.className=node.className.replace(/ ?(hidden|border-(rose|emerald|stone)-200|bg-(rose|emerald|stone)-50|text-(rose|emerald)-900|text-slate-700)/g,'')+(text?'':' hidden')+
+          (tone==='error'?' border-rose-200 bg-rose-50 text-rose-900':tone==='ok'?' border-emerald-200 bg-emerald-50 text-emerald-900':' border-stone-200 bg-stone-50 text-slate-700');
+      }
+      function linkCollegeStar(nameId,starId){el(nameId).addEventListener('input',()=>el(starId).classList.toggle('hidden',!el(nameId).value.trim()));}
+      function fillPartnerBoxes(nameId,collegeId,starId){
+        el(nameId).value=state.tailoredData?.preferredPartnerName||'';el(collegeId).value=state.tailoredData?.preferredPartnerCollege||'';
+        el(starId).classList.toggle('hidden',!el(nameId).value.trim());
+      }
+      async function bookFreeSaturday({nameId,collegeId,button,status,onDone}){
+        const name=el(nameId).value.trim(),college=el(collegeId).value.trim();
+        if(name&&!college){setFreeSatStatus(status,'Enter the preferred partner’s college or hospital, or leave both blank.','error');el(collegeId).focus();return;}
+        freeSatAmendmentId=freeSatAmendmentId||crypto.randomUUID();
+        const label=button.textContent;button.disabled=true;button.textContent='Booking…';setFreeSatStatus(status,'Booking your free Saturday stay…');
         try{
-          const request={action:'addStay',regId:state.regId,accessCode:delegateAccessCode,amendmentId:crypto.randomUUID(),expectedAccommodation:'none',target:'sat_only',payment:null};
-          const response=await fetch('/api/update-registration',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(request)});
-          const result=await response.json().catch(()=>({}));
-          if(!response.ok||!result.ok)throw new Error(result.error||'Could not book the stay. Please retry.');
-          Object.assign(state,result.record);state.mode='login';
-          el('accountStayBtn').classList.toggle('hidden',state.accommodation==='fri_and_sat');
-          renderPassCard('Registration updated · Saturday stay booked');setLoginPanel('pass');
-          showToast('Your free Saturday night stay is booked. Your pass is updated.');
-        }catch(error){status.textContent=error.message||'Could not book the stay. Please retry.';}
-        finally{button.disabled=false;button.textContent='Book my free Saturday stay';syncFreeSatNote();}
+          if(state.accommodation==='none'){
+            const request={action:'addStay',regId:state.regId,accessCode:delegateAccessCode,amendmentId:freeSatAmendmentId,expectedAccommodation:'none',target:'sat_only',payment:null};
+            const response=await fetch('/api/update-registration',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(request)});
+            const result=await response.json().catch(()=>({}));
+            if(!response.ok||!result.ok)throw new Error(result.error||'Could not book the stay. Please retry.');
+            Object.assign(state,result.record);state.mode='login';freeSatAmendmentId='';
+            el('accountStayBtn').classList.toggle('hidden',state.accommodation==='fri_and_sat');
+            renderPassCard('Registration updated · Saturday stay booked');
+          }
+          let note='';
+          if(name&&(name!==(state.tailoredData?.preferredPartnerName||'')||college!==(state.tailoredData?.preferredPartnerCollege||''))){
+            setFreeSatStatus(status,'Stay booked. Saving your partner preference…');
+            try{
+              const response=await fetch('/api/update-room-preference',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({regId:state.regId,accessCode:delegateAccessCode,name,college})});
+              const data=await response.json().catch(()=>({}));
+              if(!response.ok||!data.ok)throw new Error(data.error||'');
+              Object.assign(state,data.record);state.mode='login';roomStatus=data;
+            }catch(error){note=' Your partner preference could not be saved'+(error.message?' ('+error.message+')':'')+'. You can add it under Room sharing partner.';}
+          }
+          if(note){setFreeSatStatus(status,'Your free Saturday stay is booked.'+note,'error');}
+          else{setFreeSatStatus(status,'');onDone();showToast('Your free Saturday night stay is booked'+(name?' with your partner preference':'')+'. Your pass is updated.');}
+          if(typeof renderRoommatePreferenceCard==='function')renderRoommatePreferenceCard();
+        }catch(error){setFreeSatStatus(status,error.message||'Could not book the stay. Please retry.','error');}
+        finally{button.disabled=false;button.textContent=label;syncFreeSatNote();}
+      }
+      function openFreeSatModal(){
+        fillPartnerBoxes('freeSatPartnerName','freeSatPartnerCollege','freeSatCollegeStar');setFreeSatStatus(el('freeSatModalStatus'),'');
+        el('freeSatModal').classList.remove('hidden');document.body.style.overflow='hidden';
+        setTimeout(()=>el('freeSatPartnerName').focus(),50);
+      }
+      function closeFreeSatModal(){el('freeSatModal').classList.add('hidden');document.body.style.overflow='';}
+      el('freeSatBtn').addEventListener('click',()=>{
+        if(document.body.classList.contains('pass-only'))openFreeSatModal();
+        else{setLoginPanel('stay');el('stayAddPanel').scrollIntoView({behavior:'smooth',block:'start'});}
       });
+      el('freeSatConfirmBtn').addEventListener('click',()=>bookFreeSaturday({nameId:'freeSatPartnerName',collegeId:'freeSatPartnerCollege',button:el('freeSatConfirmBtn'),status:el('freeSatModalStatus'),onDone:closeFreeSatModal}));
+      el('stayFreeSatBtn').addEventListener('click',()=>bookFreeSaturday({nameId:'stayPartnerName',collegeId:'stayPartnerCollege',button:el('stayFreeSatBtn'),status:el('stayFreeSatStatus'),onDone:()=>setLoginPanel('pass')}));
+      el('freeSatCancelBtn').addEventListener('click',closeFreeSatModal);
+      el('freeSatCloseBtn').addEventListener('click',closeFreeSatModal);
+      el('freeSatModal').addEventListener('click',e=>{if(e.target===el('freeSatModal'))closeFreeSatModal();});
+      linkCollegeStar('freeSatPartnerName','freeSatCollegeStar');
+      linkCollegeStar('stayPartnerName','stayPartnerCollegeStar');
       el('saveStayBtn').addEventListener('click',async()=>{
         const button=el('saveStayBtn'),status=el('staySaveStatus');
         status.classList.remove('hidden');button.disabled=true;button.textContent='Processing stay…';
