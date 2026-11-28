@@ -1,4 +1,5 @@
 import { accessCode } from './rooms.js';
+import { put } from '@vercel/blob';
 // Registration receiver bridge. Google credentials must never reach the browser.
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
@@ -21,20 +22,38 @@ export default async function handler(req, res) {
     } catch { return res.status(403).json({ error: 'Invalid origin' }); }
   }
   let record;
+  let proof;
   try {
     const body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body;
     record = body?.record;
-    if (!record || JSON.stringify(body).length > 16000) throw new Error();
+    proof = body?.proof;
+    if (!record || JSON.stringify(body).length > 2200000) throw new Error();
     const b = record.basicData;
     if (!/^AROI27-[A-Za-z0-9_-]{4,80}$/.test(record.regId || '') ||
         !b || typeof b.fullName !== 'string' || !b.fullName.trim() || b.fullName.length > 200 ||
         typeof b.email !== 'string' || b.email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(b.email) ||
         !Number.isFinite(record.totalFee) || record.totalFee < 0) throw new Error();
-    record = { ...record, tailoredData: { ...record.tailoredData, preferredRoommateId: '', preferredRoommateLabel: '' }, payment: { method: 'Bank transfer', txnId: '', status: 'PENDING_VERIFICATION' } };
+    if (record.totalFee > 0 && (!proof || !['image/jpeg', 'image/png', 'image/webp'].includes(proof.mime) || typeof proof.base64 !== 'string' || proof.base64.length > 2000000 || !/^[A-Za-z0-9+/]+={0,2}$/.test(proof.base64))) throw new Error();
+    if (record.totalFee === 0 && proof) throw new Error();
+    record = { ...record, tailoredData: { ...record.tailoredData, preferredRoommateId: '', preferredRoommateLabel: '' }, payment: { method: record.totalFee > 0 ? 'Bank transfer screenshot' : 'No payment required', txnId: '', status: record.totalFee > 0 ? 'PROOF_SUBMITTED' : 'NO_PAYMENT_REQUIRED' } };
   } catch {
     return res.status(400).json({ error: 'Enter a valid name and email address before submitting.' });
   }
   try {
+    if (record.totalFee > 0) {
+      if (!process.env.BLOB_READ_WRITE_TOKEN) return res.status(503).json({ error: 'Screenshot storage is not connected yet. Please retry later.' });
+      const bytes = Buffer.from(proof.base64, 'base64');
+      if (bytes.length < 100 || bytes.length > 1500000) return res.status(400).json({ error: 'Screenshot must be 1.5 MB or smaller.' });
+      const jpeg = proof.mime === 'image/jpeg' && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+      const png = proof.mime === 'image/png' && bytes.subarray(0, 8).equals(Buffer.from([137,80,78,71,13,10,26,10]));
+      const webp = proof.mime === 'image/webp' && bytes.toString('ascii', 0, 4) === 'RIFF' && bytes.toString('ascii', 8, 12) === 'WEBP';
+      if (!jpeg && !png && !webp) return res.status(400).json({ error: 'Choose a valid JPG, PNG or WebP screenshot.' });
+      const ext = jpeg ? 'jpg' : png ? 'png' : 'webp';
+      const blob = await put('payment-proofs/' + record.regId + '.' + ext, bytes, {
+        access: 'private', contentType: proof.mime, allowOverwrite: true,
+      });
+      record.tailoredData.paymentProofUrl = blob.url;
+    }
     const response = await fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -46,7 +65,7 @@ export default async function handler(req, res) {
     if (!response.ok || result.ok !== true || result.regId !== record.regId) {
       return res.status(502).json({ error: 'Google Sheets did not confirm the save. Check the connection settings and retry.' });
     }
-    return res.status(200).json({ ok: true, regId: record.regId, duplicate: !!result.duplicate, accessCode: accessCode(record.regId, secret) });
+    return res.status(200).json({ ok: true, regId: record.regId, duplicate: !!result.duplicate, paymentStatus: record.payment.status, proofUrl: record.tailoredData.paymentProofUrl || '', accessCode: accessCode(record.regId, secret) });
   } catch {
     return res.status(502).json({ error: 'Could not confirm the Google Sheets save. Retry with the same registration.' });
   }
