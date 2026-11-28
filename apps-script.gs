@@ -1,4 +1,4 @@
-// AROICON test registry. Only the Vercel server should call doPost.
+// AROICON registration registry. Only the Vercel server should call doPost.
 // Never put REGISTRATION_SECRET in index.html or share it in chat.
 const HEADERS = [
   'Received at', 'Registration ID', 'Name', 'Email', 'Phone',
@@ -86,7 +86,7 @@ function doPost(e) {
     const row = [new Date(), r.regId, b.fullName, b.email, b.phone,
       r.category, b.college, b.collegeRole, b.state, b.district,
       r.tier, r.accommodation, r.accompAbove10, r.accompBelow10,
-      r.totalFee, 'UNVERIFIED - TEST INTEGRATION', p.method, p.txnId, JSON.stringify(r)];
+      r.totalFee, 'PENDING PAYMENT VERIFICATION', p.method, p.txnId, JSON.stringify(r)];
     sheet.appendRow(row.map(safeCell));
     SpreadsheetApp.flush();
     return json({ ok: true, regId: r.regId });
