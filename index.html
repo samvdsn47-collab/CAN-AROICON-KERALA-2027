@@ -1892,6 +1892,22 @@
           '.gticket{width:900px!important;max-width:none!important;flex-direction:row!important;box-shadow:none!important}</style>' +
           '</head><body>' + ticket.outerHTML + '</body></html>';
       }
+      // Phones: save a real PDF file of the pass to the phone's Downloads (no print screen).
+      async function downloadTicketPdf() {
+        const btn = el('downloadTicketBtn'), label = btn.textContent;
+        btn.disabled = true; btn.textContent = 'Preparing PDF…';
+        try {
+          const ready = await (ticketImageReady || prepareTicketImage());
+          if (!ready) throw new Error('The ticket could not be made.');
+          const jpeg = await canvasJpeg(ready.canvas);
+          const pdf = jpegToPdf(new Uint8Array(await jpeg.arrayBuffer()), ready.canvas.width, ready.canvas.height);
+          const a = document.createElement('a'); a.href = URL.createObjectURL(pdf); a.download = 'AROICON-2027-pass-' + (state.regId || 'ticket') + '.pdf';
+          document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+          ticketStatus(IS_PHONE ? 'Saved. Find the PDF in your phone’s Downloads.' : 'Saved to your Downloads folder.');
+        } catch (_) { ticketStatus(IS_PHONE ? 'The PDF could not be made. Please use Save to Photos instead.' : 'The PDF could not be made. Please refresh the page and try again.'); }
+        finally { btn.disabled = false; btn.textContent = label; }
+      }
+      // Old print-window version of the ticket; the Download button now uses downloadTicketPdf() instead.
       function printTicket() {
         const html = ticketDocumentHtml();
         if (IS_PHONE) {
@@ -2097,8 +2113,8 @@
       el('myPassOpenBtn').addEventListener('click', openMyPass);
       el('myPassForgetBtn').addEventListener('click', () => { try { localStorage.removeItem(MY_PASS_KEY); } catch (_) {} showMyPassCard(); showToast('This device no longer remembers your pass.'); });
       el('savePhotoBtn').addEventListener('click', saveTicketToPhotos);
-      // Computers have no Photos app: the button just downloads the picture there.
-      if (!/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) && !(navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) el('savePhotoBtn').textContent = 'Download picture';
+      // Computers have no Photos app: they get the single "Download ticket (PDF)" button only.
+      if (!/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) && !(navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) el('savePhotoBtn').classList.add('hidden');
       el('emailPassBtn').addEventListener('click', () => emailTicket(false));
       emailFeatureReady().then(ok => el('emailPassBtn').classList.toggle('hidden', !ok));
       showMyPassCard();
@@ -3327,7 +3343,7 @@
       });
 
       el('printPassBtn').addEventListener('click', () => {if(state.mode==='login')setLoginPanel('pass');printTicket();});
-      el('downloadTicketBtn').addEventListener('click', printTicket);
+      el('downloadTicketBtn').addEventListener('click', downloadTicketPdf); // phones and computers: save the PDF straight to Downloads
       // Computers: show the five documents above the box whenever the pass / logged-in view is on screen.
       function syncAccountDocNav() {
         const visible = id => !el(id).classList.contains('hidden');
@@ -3455,7 +3471,12 @@
         el('pdfDownloadBtn').classList.toggle('hidden', !config.download);
         el('pdfSubmitBtn').classList.toggle('hidden', !config.submit);
         el('pdfCalendarBtn').classList.toggle('hidden', !config.calendar);
-        if (config.download) el('pdfDownloadBtn').href = config.download;
+        if (config.download) {
+          el('pdfDownloadBtn').href = config.download;
+          // Phones save the file straight to Downloads instead of opening a viewer tab.
+          if (IS_PHONE) el('pdfDownloadBtn').setAttribute('download', 'AROICON-2027-' + config.title.replace(/[^A-Za-z0-9]+/g, '-') + '.pdf');
+          else el('pdfDownloadBtn').removeAttribute('download');
+        }
         el('popupLoading').classList.remove('hidden');
         el('popupFrame').src = config.page;
         previousPdfOverflow = document.body.style.overflow;
