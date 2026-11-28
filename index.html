@@ -2514,13 +2514,14 @@
         const available = getWindowAvailability();
         const current = Object.keys(available).find(key => available[key]) || 'closed';
         if (current === lastRegistrationWindow) return false;
+        const initialCheck = lastRegistrationWindow === '';
         lastRegistrationWindow = current;
         if (state.regId) return false;
         const changed = current !== 'closed' && state.tier !== current;
         syncSidebarAndStep2UI();
         if (state.step === 4) el('reviewSummaryCard').innerHTML = renderReviewHTML();
         if (state.step === 5) syncPaymentUI();
-        if (changed) showToast('The registration fee window has changed. Please review the updated total.');
+        if (changed && !initialCheck) showToast('The registration fee window has changed. Please review the updated total.');
         return changed;
       }
 
