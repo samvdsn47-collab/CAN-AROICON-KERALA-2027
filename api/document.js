@@ -7,6 +7,12 @@ const DOCUMENTS = {
     size: 11672202,
     name: 'CAN-Kerala-AROICON-2027-Online-Final.pdf',
   },
+  committee: {
+    full: 'conference-documents/CAN-Kerala-AROICON-2027-Organising-Committee.pdf',
+    preview: 'conference-documents/CAN-Kerala-AROICON-2027-Organising-Committee.pdf',
+    size: 1369325,
+    name: 'CAN-Kerala-AROICON-2027-Organising-Committee.pdf',
+  },
   programme: {
     full: 'conference-documents/CAN-Kerala-AROICON-2027-Scientific-Programme-Final.pdf',
     preview: 'conference-documents/CAN-Kerala-AROICON-2027-Scientific-Programme-Preview.pdf',
