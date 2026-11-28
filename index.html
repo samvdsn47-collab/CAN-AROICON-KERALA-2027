@@ -608,21 +608,15 @@
               <p id="payTotalAmount" class="text-2xl font-serif font-bold text-sandbrand-900">₹4,500</p>
             </div>
 
-            <div class="rounded-xl border border-sandbrand-200 bg-white p-4 space-y-3">
-              <p class="text-sm font-semibold text-slate-900">UPI test payment · ₹1</p>
-              <a id="upiTestPaymentLink" href="upi://pay?pa=926020051905984@UTIB0000051.ifsc.npci&amp;pn=Your%20Society%20Name&amp;am=1&amp;cu=INR&amp;tn=Registration%20Fee" class="inline-flex items-center justify-center rounded-xl bg-sandbrand-700 px-5 py-3 text-sm font-semibold text-white hover:bg-sandbrand-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sandbrand-700">Open UPI app to pay ₹1 →</a>
-              <p class="text-xs text-slate-600">On a phone with a UPI app, tap the link. On a computer, open your UPI app on your phone, use the UPI ID below, and enter ₹1. Check the recipient shown in your UPI app before approving. The full registration amount above is for reference.</p>
-              <div class="flex flex-wrap items-center gap-2 rounded-lg border border-stone-200 bg-stone-50 p-3">
-                <span class="text-xs font-semibold text-slate-700">UPI ID:</span>
-                <span id="upiTestId" class="text-xs text-slate-900 break-all">926020051905984@UTIB0000051.ifsc.npci</span>
-                <button id="copyUpiTestId" type="button" class="rounded-lg border border-sandbrand-300 bg-white px-3 py-1.5 text-xs font-semibold text-sandbrand-800 hover:bg-sandbrand-50">Copy UPI ID</button>
-              </div>
+            <div class="rounded-xl border border-amber-200 bg-amber-50 p-4 space-y-2">
+              <p class="text-sm font-semibold text-amber-900">UPI test payment temporarily unavailable</p>
+              <p class="text-xs text-amber-800">The recipient's banking name could not be loaded in the UPI app. Registration can still be saved as an unverified test entry. Please wait for the organizer to confirm a working payment address.</p>
             </div>
             <div id="payPanelUpi" class="hidden"></div>
             <div id="payPanelCard" class="hidden"></div>
             <div id="payPanelWallet" class="hidden"></div>
             <p id="sheetSaveStatus" role="status" aria-live="polite" class="text-sm text-slate-700 bg-amber-50 border border-amber-200 rounded-xl p-4">
-              <strong>Test registration only.</strong> A ₹1 UPI test link is available above. Paying through it does not automatically verify or mark this registration as paid. Submit below to save an unverified test entry to the organizer’s Google Sheet; this is not a valid conference pass.
+              <strong>Test registration only.</strong> UPI test payment is temporarily unavailable. Submit below to save an unverified test entry to the organizer’s Google Sheet; this is not a valid conference pass.
             </p>
 
             <div class="flex items-center justify-between pt-3 border-t border-stone-200">
@@ -2082,15 +2076,6 @@
       const PENDING_SAVE_KEY = 'aroicon_pending_sheet_save_v1';
       let pendingSheetRecord = null;
       try { pendingSheetRecord = JSON.parse(sessionStorage.getItem(PENDING_SAVE_KEY)); } catch (_) {}
-
-      el('copyUpiTestId').addEventListener('click', async () => {
-        try {
-          await navigator.clipboard.writeText(el('upiTestId').textContent.trim());
-          showToast('UPI ID copied. Enter ₹1 in your UPI app.');
-        } catch (_) {
-          showToast('Copy the UPI ID shown above into your UPI app.');
-        }
-      });
 
       el('confirmPayBtn').addEventListener('click', async () => {
         if (!pendingSheetRecord && !checkRegistrationWindow()) return;
