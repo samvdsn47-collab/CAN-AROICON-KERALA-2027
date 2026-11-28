@@ -16,10 +16,12 @@ export default async function handler(req,res) {
     const body=typeof req.body==='string'?JSON.parse(req.body):req.body;
     if(!body||JSON.stringify(body).length>2200000)throw new Error('Invalid request.');
     const id=String(body.regId||''), given=String(body.accessCode||'').trim().toLowerCase();
-    if(!/^AROI27-[A-Za-z0-9_-]{4,80}$/.test(id)||!/^[-a-f0-9]{36}$/.test(body.amendmentId||''))throw new Error('Invalid registration.');
+    if(!/^AROI27-[A-Za-z0-9_-]{3,80}$/.test(id)||!/^[-a-f0-9]{36}$/.test(body.amendmentId||''))throw new Error('Invalid registration.');
     const expected=accessCode(id,secret);
     if(given.length!==expected.length||!timingSafeEqual(Buffer.from(given),Buffer.from(expected)))return res.status(401).json({error:'Please log in again.'});
     const addAbove=Number(body.addAbove),addBelow=Number(body.addBelow);
+    const names=Array.isArray(body.names)?body.names.map(x=>String(x||'').trim()):[];
+    if(names.length!==addAbove||names.some(x=>!x||x.length>200))throw new Error('Enter the name of each accompanying person.');
     if(!Number.isInteger(addAbove)||!Number.isInteger(addBelow)||addAbove<0||addBelow<0||addAbove>10||addBelow>10||addAbove+addBelow===0)throw new Error('Choose accompanying people to add.');
     const read=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({secret,action:'rooms',regId:id}),redirect:'follow',signal:AbortSignal.timeout(20000)});
     const data=await read.json();
@@ -47,7 +49,7 @@ export default async function handler(req,res) {
       const token=createHmac('sha256',secret).update('proof-accompanying-v1:'+id+':'+body.amendmentId).digest('hex');
       proofInfo={url:blob.url,ext,viewUrl:BASE+'/api/payment-proof?regId='+encodeURIComponent(id)+'&ext='+ext+'&amendmentId='+encodeURIComponent(body.amendmentId)+'&token='+token};
     }
-    const response=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({secret,action:'addAccompanying',regId:id,amendmentId:body.amendmentId,addAbove,addBelow,expectedAbove:oldAbove,expectedBelow:oldBelow,proof:proofInfo}),redirect:'follow',signal:AbortSignal.timeout(20000)});
+    const response=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({secret,action:'addAccompanying',regId:id,amendmentId:body.amendmentId,addAbove,addBelow,names,expectedAbove:oldAbove,expectedBelow:oldBelow,proof:proofInfo}),redirect:'follow',signal:AbortSignal.timeout(20000)});
     const result=await response.json();
     if(!response.ok||!result.ok)return res.status(409).json({error:result.error||'Could not save accompanying people. Please retry.'});
     return res.status(200).json({ok:true,record:result.record,additionalFee:result.additionalFee});
