@@ -1,4 +1,4 @@
-import { get, issueSignedToken, presignUrl } from '@vercel/blob';
+import { issueSignedToken, presignUrl } from '@vercel/blob';
 
 const DOCUMENTS = {
   brochure: {
@@ -31,9 +31,11 @@ export default async function handler(req, res) {
       const requestedEnd = match && match[2] ? Number(match[2]) : doc.size - 1;
       const end = Math.min(doc.size - 1, requestedEnd, start + 1048575);
       if (!Number.isSafeInteger(end) || end < start) return res.status(416).end();
-      const result = await get(doc.preview, { access: 'private', headers: { Range: 'bytes=' + start + '-' + end } });
-      if (!result || !result.stream || ![200, 206].includes(result.statusCode)) return res.status(404).end();
-      if (result.statusCode === 200 && doc.size > 1048576) return res.status(502).end();
+      const validUntil = Date.now() + 5 * 60 * 1000;
+      const token = await issueSignedToken({ pathname: doc.preview, operations: ['get'], validUntil });
+      const { presignedUrl } = await presignUrl(token, { pathname: doc.preview, operation: 'get', access: 'private', validUntil });
+      const upstream = await fetch(presignedUrl, { headers: { Range: 'bytes=' + start + '-' + end } });
+      if (upstream.status !== 206 || !upstream.body) return res.status(502).end();
       res.setHeader('Content-Type', 'application/pdf');
       res.setHeader('Content-Disposition', 'inline; filename="' + doc.name + '"');
       res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -42,7 +44,7 @@ export default async function handler(req, res) {
       res.setHeader('Content-Length', String(end - start + 1));
       res.setHeader('Cache-Control', 'public, max-age=300');
       res.status(206);
-      for await (const chunk of result.stream) res.write(chunk);
+      for await (const chunk of upstream.body) res.write(chunk);
       return res.end();
     }
     const pathname = doc.full;
