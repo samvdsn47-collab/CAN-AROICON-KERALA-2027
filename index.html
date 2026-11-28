@@ -688,8 +688,11 @@
             </label>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               <button type="button" data-accom="sat_only" class="accom-card p-3 rounded-xl border-2 text-left transition cursor-pointer">
-                <div class="text-sm font-semibold text-slate-900">Sat Night (9 Jan)</div>
-                <div class="text-xs text-slate-500">Twin-sharing · Included in fee</div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-sm font-semibold text-slate-900">Sat Night (9 Jan)</span>
+                  <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-600 text-white shrink-0">FREE</span>
+                </div>
+                <div class="text-xs text-slate-500 mt-0.5">Hotel stay free with your registration · twin-sharing</div>
               </button>
               <button type="button" data-accom="fri_and_sat" class="accom-card p-3 rounded-xl border-2 text-left transition cursor-pointer">
                 <div class="flex items-center justify-between gap-2">
@@ -867,6 +870,14 @@
               <button id="passOnlyHomeBtn" type="button" class="rounded-xl border border-stone-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-stone-50">&larr; Back to home</button>
             </div>
 
+            <div id="freeSatNote" class="hidden rounded-2xl border border-[#C9A66E] bg-gradient-to-r from-[#F6E6A2] via-[#E9CF85] to-[#D4AF37] p-4 sm:p-5 no-print">
+              <p class="text-sm sm:text-base font-semibold text-[#3b2a0a]">Your Saturday night (9 January) hotel stay is free with your registration.</p>
+              <p class="text-sm text-[#4a3610] mt-1">You haven't booked it yet. Twin-sharing room at KPM Tripenta Hotel, no payment needed.</p>
+              <div class="mt-3 flex flex-wrap items-center gap-3">
+                <button id="freeSatBtn" type="button" class="rounded-xl bg-[#173036] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#0c6670] disabled:opacity-60 disabled:cursor-wait">Book my free Saturday stay</button>
+                <span id="freeSatStatus" role="status" aria-live="polite" class="text-sm text-[#3b2a0a]"></span>
+              </div>
+            </div>
             <div id="delegateAccountNav" class="hidden grid grid-cols-1 sm:grid-cols-3 gap-2 no-print">
               <button id="accountPassBtn" type="button" class="rounded-xl border border-stone-300 bg-white px-3 py-3 text-sm font-semibold text-slate-800">View registration pass</button>
               <button id="accountRoomBtn" type="button" class="rounded-xl border border-stone-300 bg-white px-3 py-3 text-sm font-semibold text-slate-800">Room sharing partner</button>
@@ -1095,7 +1106,8 @@
               </tbody>
             </table>
           </div>
-          <p class="text-xs text-slate-500 mt-1.5">Saturday night is included with registration. Friday extra-night charges apply only to people aged 10 or above.</p>
+          <p class="text-sm font-semibold text-emerald-800 mt-2">Saturday night (9 January) hotel stay is free with every registration (twin-sharing).</p>
+          <p class="text-xs text-slate-500 mt-1">Friday extra-night charges apply only to people aged 10 or above.</p>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
@@ -1675,6 +1687,7 @@
         state.regId = null;
         roomStatus = null; delegateAccessCode = ''; pendingRoommateId = null; roommateEditing = false; activeLoginPanel = 'pass';
         el('delegateAccountNav').classList.add('hidden');
+        el('freeSatNote').classList.add('hidden');
         el('loginDocumentNav').classList.add('hidden');
         el('duplicateRegistrationNotice').classList.add('hidden');
         el('duplicateSavedLoginBtn').classList.add('hidden');
@@ -1742,6 +1755,7 @@
         fetch('/api/registration-features',{cache:'no-store'}).then(r=>r.json()).then(data=>{
           registrationUpdatesReady=Boolean(data.ready&&Number(data.version)>=3);
           el('accountStayBtn').classList.toggle('hidden',!registrationUpdatesReady||state.accommodation==='fri_and_sat');
+          syncFreeSatNote();
           el('accountDetailsBtn').classList.toggle('hidden',!registrationUpdatesReady);
           if(activeLoginPanel==='accompanying')renderAccompanyingPanel();
         }).catch(()=>{});
@@ -2110,6 +2124,7 @@
         el('roomPanelNoStay').classList.toggle('hidden',panel!=='room'||state.accommodation!=='none');
         el('roommatePreferenceCard').classList.add('hidden');
         el('roomAssignmentCard').classList.toggle('hidden',panel!=='room'||state.accommodation==='none');
+        syncFreeSatNote();
         for(const [name,id] of [['pass','accountPassBtn'],['room','accountRoomBtn'],['accompanying','accountAccompBtn'],['stay','accountStayBtn'],['details','accountDetailsBtn']]){
           const active=name===panel,button=el(id);
           button.classList.toggle('bg-sandbrand-700',active);
@@ -2698,6 +2713,26 @@
       el('accountDetailsBtn').addEventListener('click',()=>setLoginPanel('details'));
       el('newStayChoice').addEventListener('change',()=>{pendingStayAmendmentId='';updateStayFee();});
       let pendingStayAmendmentId='';
+      // Gold note in the logged-in box: Saturday stay is free; one tap books it (no payment).
+      function syncFreeSatNote() {
+        const show=state.mode==='login'&&activeLoginPanel==='pass'&&registrationUpdatesReady&&state.accommodation==='none'&&!!delegateAccessCode;
+        el('freeSatNote').classList.toggle('hidden',!show);
+      }
+      el('freeSatBtn').addEventListener('click',async()=>{
+        const button=el('freeSatBtn'),status=el('freeSatStatus');
+        button.disabled=true;button.textContent='Booking…';status.textContent='';
+        try{
+          const request={action:'addStay',regId:state.regId,accessCode:delegateAccessCode,amendmentId:crypto.randomUUID(),expectedAccommodation:'none',target:'sat_only',payment:null};
+          const response=await fetch('/api/update-registration',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(request)});
+          const result=await response.json().catch(()=>({}));
+          if(!response.ok||!result.ok)throw new Error(result.error||'Could not book the stay. Please retry.');
+          Object.assign(state,result.record);state.mode='login';
+          el('accountStayBtn').classList.toggle('hidden',state.accommodation==='fri_and_sat');
+          renderPassCard('Registration updated · Saturday stay booked');setLoginPanel('pass');
+          showToast('Your free Saturday night stay is booked. Your pass is updated.');
+        }catch(error){status.textContent=error.message||'Could not book the stay. Please retry.';}
+        finally{button.disabled=false;button.textContent='Book my free Saturday stay';syncFreeSatNote();}
+      });
       el('saveStayBtn').addEventListener('click',async()=>{
         const button=el('saveStayBtn'),status=el('staySaveStatus');
         status.classList.remove('hidden');button.disabled=true;button.textContent='Processing stay…';
