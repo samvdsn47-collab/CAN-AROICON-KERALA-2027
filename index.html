@@ -624,7 +624,7 @@
             <div id="payPanelCard" class="hidden"></div>
             <div id="payPanelWallet" class="hidden"></div>
             <p id="sheetSaveStatus" role="status" aria-live="polite" class="text-sm text-slate-700 bg-amber-50 border border-amber-200 rounded-xl p-4">
-              <strong>Test registration only.</strong> Bank transfer details are shown above. Submit below to save an unverified test entry to the organizer’s Google Sheet. The website cannot confirm a bank transfer or issue a valid conference pass automatically.
+              Bank transfer details are shown above. Save your registration below. Payment will remain pending until the organizer checks the transfer.
             </p>
 
             <div class="flex items-center justify-between pt-3 border-t border-stone-200">
@@ -632,7 +632,7 @@
                 &larr; Back
               </button>
               <button id="confirmPayBtn" type="button" class="px-6 py-2.5 rounded-xl bg-sandbrand-700 hover:bg-sandbrand-800 text-white font-semibold text-sm shadow-sm transition cursor-pointer">
-                Save test registration &rarr;
+                Save registration &rarr;
               </button>
             </div>
           </div>
@@ -1374,7 +1374,7 @@
         el('reviewContainer').classList.add('hidden');
         el('confirmationContainer').classList.remove('hidden');
 
-        renderPassCard(record.payment?.status === 'TEST_UNVERIFIED' ? 'TEST REGISTRATION · No payment collected' : 'Retrieved Conference Pass');
+        renderPassCard(record.payment?.status === 'PAID' ? 'Registration confirmed · Payment received' : 'Registration received · Payment pending verification');
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
 
@@ -2016,7 +2016,7 @@
         const total = getTotalFee();
         el('payTotalAmount').textContent = formatINR(total);
         el('paySummaryMeta').textContent = `${FEES[state.category].label}${state.hasAccompanying ? ' + Accompanying' : ''} · ${TIER_LABELS[state.tier]}`;
-        el('confirmPayBtn').textContent = 'Save test registration →';
+        el('confirmPayBtn').textContent = 'Save registration →';
         document.querySelectorAll('.pay-method-card').forEach((btn) => {
           const active = btn.dataset.paymethod === state.payMethod;
           btn.classList.toggle('border-sandbrand-700', active);
@@ -2100,7 +2100,7 @@
             accompBelow10: Number(state.accompBelow10) || 0,
             accommodation: state.accommodation, totalFee: getTotalFee(),
             basicData: { ...state.basicData }, tailoredData: { ...state.tailoredData },
-            payment: { method: 'Test submission', txnId: '', status: 'TEST_UNVERIFIED' },
+            payment: { method: 'Bank transfer', txnId: '', status: 'PENDING_VERIFICATION' },
           };
           try { sessionStorage.setItem(PENDING_SAVE_KEY, JSON.stringify(pendingSheetRecord)); } catch (_) {}
         }
@@ -2122,16 +2122,16 @@
           saveRecordToRegistry(saved);
           pendingSheetRecord = null;
           try { sessionStorage.removeItem(PENDING_SAVE_KEY); } catch (_) {}
-          renderPassCard('TEST REGISTRATION SAVED · No payment collected');
+          renderPassCard('Registration received · Payment pending verification');
           el('paymentContainer').classList.add('hidden');
           el('confirmationContainer').classList.remove('hidden');
-          showToast('Test registration saved to Google Sheets. No payment was collected.');
+          showToast('Registration saved. Payment remains pending organizer verification.');
         } catch (error) {
           showToast(error.message || 'Save not confirmed. Please retry.');
           el('sheetSaveStatus').textContent = 'Save not confirmed. ' + (error.message || '') + ' Use Retry to resend the same registration.';
         } finally {
           btn.disabled = false;
-          btn.textContent = pendingSheetRecord ? 'Retry saving registration →' : 'Save test registration →';
+          btn.textContent = pendingSheetRecord ? 'Retry saving registration →' : 'Save registration →';
         }
       });
 
