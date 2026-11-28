@@ -1,0 +1,9 @@
+{
+  "redirects": [
+    {
+      "source": "/:path((?!api/).*)",
+      "destination": "https://can-aroicon-kerala-2027.pages.dev/:path",
+      "permanent": false
+    }
+  ]
+}
