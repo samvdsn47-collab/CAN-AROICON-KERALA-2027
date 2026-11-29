@@ -334,6 +334,19 @@
     </div>
   </div>
 
+  <!-- Shown only inside app browsers (WhatsApp, Instagram, Facebook...), where UPI apps often don't open -->
+  <div id="inAppBanner" class="hidden no-print border-b-2 border-amber-400 bg-amber-50 px-4 py-3 text-amber-950">
+    <div class="mx-auto max-w-5xl">
+      <p class="text-sm font-bold">For UPI payment (GPay / PhonePe), please open this website in <span class="inapp-browser-name">Chrome</span>.</p>
+      <p class="mt-0.5 text-xs sm:text-sm">You are viewing it inside <span class="inapp-name">an app</span>, where UPI apps often don't open. Open it in <span class="inapp-browser-name">Chrome</span> <b>before</b> filling the form.</p>
+      <div class="mt-2 flex flex-wrap items-center gap-2">
+        <a id="openInChromeBtn" href="#" class="hidden rounded-lg bg-sandbrand-700 px-3.5 py-2 text-sm font-bold text-white">Open in Chrome</a>
+        <button type="button" data-copy-site class="rounded-lg border border-amber-600 bg-white px-3.5 py-2 text-sm font-semibold text-amber-900">Copy website link</button>
+        <span class="inapp-ios-steps hidden text-xs sm:text-sm">Or tap <b>•••</b> / the compass icon → <b>Open in Safari</b>.</span>
+      </div>
+    </div>
+  </div>
+
   <!-- Hero Banner -->
   <section class="relative bg-gradient-to-br from-[#F5E8D0] via-[#ECD7B2] to-[#DFC08E] text-slate-900 border-b border-[#D5B582] overflow-hidden no-print">
     <div class="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-12 items-center">
@@ -927,6 +940,14 @@
               <button id="confirmPayBtn" type="button" class="px-6 py-2.5 rounded-xl bg-sandbrand-700 hover:bg-sandbrand-800 text-white font-semibold text-sm shadow-sm transition cursor-pointer">
                 Pay securely with Razorpay &rarr;
               </button>
+            </div>
+            <div id="inAppPayNote" class="hidden rounded-xl border-2 border-rose-300 bg-rose-50 p-4 text-sm text-rose-950">
+              <p class="font-bold">UPI may not appear here, because this page is open inside <span class="inapp-name">an app</span>.</p>
+              <p class="mt-1">For GPay / PhonePe, open the website in <span class="inapp-browser-name">Chrome</span> and fill the form there (your details here won't carry over). Or pay by scanning the <b>UPI QR code</b> from another phone.</p>
+              <div class="mt-2 flex flex-wrap gap-2">
+                <a href="#" data-open-chrome class="hidden rounded-lg bg-sandbrand-700 px-3.5 py-2 text-sm font-bold text-white">Open in Chrome</a>
+                <button type="button" data-copy-site class="rounded-lg border border-rose-400 bg-white px-3.5 py-2 text-sm font-semibold text-rose-900">Copy website link</button>
+              </div>
             </div>
             <div class="rounded-xl border-2 border-amber-400 bg-amber-50 p-4 text-sm text-amber-950">
               <p class="font-bold">⚠️ Please don't close or leave this page while paying.</p>
@@ -3246,6 +3267,7 @@
           let settled=false;
           const checkout=new Razorpay({key:order.key_id,amount:order.amount,currency:order.currency,order_id:order.order_id,
             name:'CAN Kerala AROICON 2027',description,prefill,theme:{color:'#7b643b'},
+            config:{display:{blocks:{upi:{name:'Pay using UPI (GPay, PhonePe, Paytm, BHIM)',instruments:[{method:'upi'}]}},sequence:['block.upi'],preferences:{show_default_blocks:true}}},
             handler:async payment=>{
               if(settled)return;settled=true;
               try{onPaid?.();}catch(_){}
@@ -3651,6 +3673,30 @@
       // Phones always have a mail app: open it straight away with everything filled in.
       // Computers often have none, so they get the chooser (Gmail, Outlook, mail app, copy).
       const IS_PHONE = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+      // ---- Opened inside WhatsApp / Instagram / Facebook etc.: UPI apps often can't open there ----
+      (function inAppNotice(){
+        const ua = navigator.userAgent;
+        const apps = [['WhatsApp',/WhatsApp/i],['Instagram',/Instagram/i],['Facebook',/FBAN|FBAV|FB_IAB|FBIOS|FB4A/i],['LinkedIn',/LinkedInApp/i],
+          ['Telegram',/Telegram/i],['Snapchat',/Snapchat/i],['Gmail',/GSA\//i],['an app',/; wv\)/i]];
+        const hit = apps.find(([, re]) => re.test(ua));
+        if (!hit) return;
+        const isIOS = /iPhone|iPad|iPod/i.test(ua), isAndroid = /Android/i.test(ua);
+        const browser = isIOS ? 'Safari' : 'Chrome';
+        document.querySelectorAll('.inapp-name').forEach(n => { n.textContent = hit[0]; });
+        document.querySelectorAll('.inapp-browser-name').forEach(n => { n.textContent = browser; });
+        el('inAppBanner').classList.remove('hidden'); el('inAppPayNote').classList.remove('hidden');
+        if (isAndroid) {
+          // Android "intent" link opens the same page in Chrome.
+          const intent = 'intent://' + location.host + location.pathname + location.search + '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(location.href) + ';end';
+          [el('openInChromeBtn'), ...document.querySelectorAll('[data-open-chrome]')].forEach(a => { a.href = intent; a.classList.remove('hidden'); });
+        }
+        if (isIOS) document.querySelectorAll('.inapp-ios-steps').forEach(n => n.classList.remove('hidden'));
+        document.querySelectorAll('[data-copy-site]').forEach(b => b.addEventListener('click', async () => {
+          const link = location.origin + '/';
+          try { await navigator.clipboard.writeText(link); showToast('Link copied. Paste it in ' + browser + '.'); }
+          catch (_) { prompt('Copy this link and open it in ' + browser + ':', link); }
+        }));
+      })();
       function openEmailChoice({ to, subject = '', body = '' }) {
         const q = (key, value) => value ? '&' + key + '=' + encodeURIComponent(value) : '';
         if (IS_PHONE) {
