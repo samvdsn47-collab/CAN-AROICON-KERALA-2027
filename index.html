@@ -928,6 +928,10 @@
                 Pay securely with Razorpay &rarr;
               </button>
             </div>
+            <div class="text-center">
+              <button id="claimPaidBtn" type="button" class="text-xs sm:text-sm font-semibold text-sandbrand-700 underline underline-offset-2 disabled:opacity-60">Already paid but didn't get your pass? Check my payment</button>
+              <p id="claimStatus" class="hidden mt-2 text-sm"></p>
+            </div>
           </div>
 
           <!-- Post-submission / Logged-in Pass -->
@@ -3226,13 +3230,14 @@
         }
         throw new Error('Could not reach the payment service. Check your connection and tap Pay again.');
       }
-      async function razorpayCheckout(kind,request,description,prefill,onPaid){
+      async function razorpayCheckout(kind,request,description,prefill,onPaid,onOrder){
         await loadRazorpayCheckout();
         const {response,data:order}=await postJsonWithRetry('/api/create-order',{kind,...request});
         if(!response.ok||!order.order_id||!order.key_id){
           if(response.status>=500)throw new Error('The payment service is busy for a moment. Please tap Pay again. You have not been charged.');
           throw new Error(order.error||'Could not create the payment order.');
         }
+        try{onOrder?.(order.order_id);}catch(_){}
         return await new Promise((resolve,reject)=>{
           let settled=false;
           const checkout=new Razorpay({key:order.key_id,amount:order.amount,currency:order.currency,order_id:order.order_id,
@@ -3305,6 +3310,7 @@
       // Keep the captured Razorpay response across a failed Sheet save or browser return.
       const PENDING_SAVE_KEY='aroicon_pending_sheet_save_v1';
       const PENDING_PAYMENT_KEY='aroicon_pending_razorpay_payment_v1';
+      const PENDING_ORDER_KEY='aroicon_pending_order_v1'; // order opened on this device, until its registration is saved
       let pendingSheetRecord=null,pendingPayment=null;
       try{pendingSheetRecord=JSON.parse(sessionStorage.getItem(PENDING_SAVE_KEY));}catch(_){}
       try{pendingPayment=JSON.parse(localStorage.getItem(PENDING_PAYMENT_KEY));}catch(_){}
@@ -3334,7 +3340,8 @@
           if(pendingPayment&&(pendingPayment.record?.requestId!==pendingSheetRecord.requestId||(pendingPayment.record?.regId||'')!==(pendingSheetRecord.regId||'')))throw new Error('An earlier paid registration needs confirmation. Contact the organisers before paying again.');
           if(!pendingPayment){
             const payment=await razorpayCheckout('registration',{record:pendingSheetRecord},'Conference registration',{
-              name:pendingSheetRecord.basicData.fullName,email:pendingSheetRecord.basicData.email,contact:pendingSheetRecord.basicData.phone},showPaymentConfirming);
+              name:pendingSheetRecord.basicData.fullName,email:pendingSheetRecord.basicData.email,contact:pendingSheetRecord.basicData.phone},showPaymentConfirming,
+              orderId=>{try{localStorage.setItem(PENDING_ORDER_KEY,JSON.stringify({orderId,requestId:pendingSheetRecord.requestId,name:pendingSheetRecord.basicData.fullName,at:Date.now()}));}catch(_){}});
             pendingPayment={record:pendingSheetRecord,payment};
             try{localStorage.setItem(PENDING_PAYMENT_KEY,JSON.stringify(pendingPayment));}catch(_){}
           }
@@ -3346,7 +3353,7 @@
           const saved={...pendingSheetRecord,payment:{method:'Razorpay',status:'PAID',mode:result.paymentMode,orderId:result.orderId,paymentId:result.paymentId,txnId:result.paymentId}};
           Object.assign(state,saved);saveRecordToRegistry(saved);
           pendingPayment=null;pendingSheetRecord=null;
-          try{localStorage.removeItem(PENDING_PAYMENT_KEY);sessionStorage.removeItem(PENDING_SAVE_KEY);}catch(_){}
+          try{localStorage.removeItem(PENDING_PAYMENT_KEY);localStorage.removeItem(PENDING_ORDER_KEY);sessionStorage.removeItem(PENDING_SAVE_KEY);}catch(_){}
           clearRegistrationDraft();
           renderPassCard(result.paymentMode==='test'?'Registration confirmed · Razorpay test payment':'Registration confirmed · Payment received');
           el('paymentContainer').classList.add('hidden');el('confirmationContainer').classList.remove('hidden');
@@ -3358,6 +3365,47 @@
           el('sheetSaveStatus').classList.remove('hidden');
           el('sheetSaveStatus').textContent=(pendingPayment?'Payment may have been captured. Do not pay again. ':'')+(error.message||'Please retry.');
         }finally{btn.disabled=false;btn.textContent=pendingPayment?'Retry saving payment →':'Pay securely with Razorpay →';}
+      });
+
+      // ---- Paid but the page was lost (e.g. the phone switched to GPay and reloaded) ----
+      // The order is remembered on this device when Razorpay opens; on the next visit we ask the server
+      // whether it was paid, and if so the registration is saved and the pass shown. No second payment.
+      function finishRecoveredRegistration(result,name,message){
+        try{
+          localStorage.setItem(MY_PASS_KEY,JSON.stringify({regId:result.regId,code:result.accessCode,name:name||''}));
+          localStorage.removeItem(PENDING_ORDER_KEY);localStorage.removeItem(PENDING_PAYMENT_KEY);sessionStorage.removeItem(PENDING_SAVE_KEY);
+        }catch(_){}
+        pendingPayment=null;pendingSheetRecord=null;clearRegistrationDraft();
+        showMyPassCard();showToast(message);openMyPass();
+      }
+      async function recoverPendingOrder(){
+        let p=null;try{p=JSON.parse(localStorage.getItem(PENDING_ORDER_KEY)||'null');}catch(_){}
+        if(!p||!p.orderId||!p.requestId)return;
+        if(Date.now()-(p.at||0)>3*86400000){try{localStorage.removeItem(PENDING_ORDER_KEY);}catch(_){}return;}
+        try{
+          const response=await fetch('/api/recover-order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({orderId:p.orderId,requestId:p.requestId})});
+          const data=await response.json().catch(()=>({}));
+          if(data.ok&&data.status==='saved'&&data.regId)finishRecoveredRegistration(data,p.name,'Your payment was received and your registration is saved: '+data.regId+'.');
+          else if(['expired','unknown'].includes(data.status)){try{localStorage.removeItem(PENDING_ORDER_KEY);}catch(_){}}
+        }catch(_){}
+      }
+      recoverPendingOrder();
+      el('claimPaidBtn').addEventListener('click',async()=>{
+        const btn=el('claimPaidBtn'),status=el('claimStatus');
+        if(!state.basicData.fullName?.trim()||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(state.basicData.email||'')){showToast('Complete your name, email and mobile number first.');return;}
+        const record=pendingSheetRecord||{requestId:crypto.randomUUID(),regId:'',category:state.category,tier:state.tier,abstract:state.abstract,
+          hasAccompanying:state.hasAccompanying,accompAbove10:Number(state.accompAbove10)||0,accompBelow10:Number(state.accompBelow10)||0,
+          accommodation:state.accommodation,totalFee:getTotalFee(),basicData:{...state.basicData},tailoredData:{...state.tailoredData}};
+        btn.disabled=true;status.className='mt-2 text-sm text-slate-700';status.textContent='Checking your payment with Razorpay…';
+        try{
+          const response=await fetch('/api/claim-payment',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({record})});
+          const data=await response.json().catch(()=>({}));
+          if(!response.ok||!data.ok)throw Object.assign(new Error(data.error||'Your payment could not be found.'),{alreadyRegistered:!!data.alreadyRegistered});
+          status.textContent='';finishRecoveredRegistration(data,record.basicData.fullName,'We found your payment. Your registration is saved: '+data.regId+'.');
+        }catch(error){
+          status.className='mt-2 text-sm text-rose-700';status.textContent=error.message;
+          if(error.alreadyRegistered)el('duplicateSavedLoginBtn').classList.remove('hidden');
+        }finally{btn.disabled=false;}
       });
 
       el('duplicateSavedLoginBtn').addEventListener('click',()=>{const email=state.basicData?.email||'';showLanding();el('login_email').value=email;el('login_mobile').focus();});

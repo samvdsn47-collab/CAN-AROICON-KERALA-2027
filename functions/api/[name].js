@@ -4,9 +4,12 @@
 // the Vercel deployment named by VERCEL_ORIGIN.
 import addAccompanying from '../../api/add-accompanying.js';
 import checkRegistration from '../../api/check-registration.js';
+import claimPayment from '../../api/claim-payment.js';
 import createOrder from '../../api/create-order.js';
 import emailTicket from '../../api/email-ticket.js';
 import password from '../../api/password.js';
+import razorpayWebhook from '../../api/razorpay-webhook.js';
+import recoverOrder from '../../api/recover-order.js';
 import registrationFeatures from '../../api/registration-features.js';
 import reserveRegistrationId from '../../api/reserve-registration-id.js';
 import rooms from '../../api/rooms.js';
@@ -18,9 +21,12 @@ import verifyPayment from '../../api/verify-payment.js';
 const ROUTES = {
   'add-accompanying': addAccompanying,
   'check-registration': checkRegistration,
+  'claim-payment': claimPayment,
   'create-order': createOrder,
   'email-ticket': emailTicket,
   'password': password,
+  'razorpay-webhook': razorpayWebhook,
+  'recover-order': recoverOrder,
   'registration-features': registrationFeatures,
   'reserve-registration-id': reserveRegistrationId,
   'rooms': rooms,
@@ -86,15 +92,16 @@ async function toNodeRequest(request) {
   const headers = {};
   for (const [key, value] of request.headers) headers[key] = value;
   if (!headers.host) headers.host = url.host;
-  let body;
+  let body, rawBody;
   if (request.method !== 'GET' && request.method !== 'HEAD') {
     const text = await request.text();
     body = text;
+    rawBody = text;
     if (text && String(headers['content-type'] || '').includes('application/json')) {
       try { body = JSON.parse(text); } catch { body = text; }
     }
   }
-  return { method: request.method, url: url.pathname + url.search, headers, query: Object.fromEntries(url.searchParams), body };
+  return { method: request.method, url: url.pathname + url.search, headers, query: Object.fromEntries(url.searchParams), body, rawBody };
 }
 
 function nodeResponse() {

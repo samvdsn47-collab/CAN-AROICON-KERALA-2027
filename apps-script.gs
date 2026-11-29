@@ -33,7 +33,7 @@ function setup() {
 }
 
 function doGet(e) {
-  if (e && e.parameter && e.parameter.view === 'version') return json({service:'AROICON',version:'2026-11-29-v13'});
+  if (e && e.parameter && e.parameter.view === 'version') return json({service:'AROICON',version:'2026-11-30-v14'});
   if (e && e.parameter && e.parameter.view === 'dashboard') {
     try {
       requireOrganizer_();
@@ -84,6 +84,13 @@ function doPost(e) {
       return json(loginDelegate_(payload.email, payload.mobile, payload.password));
     }
     if (payload.action === 'setPassword') return json(setPassword_(payload.regId, payload.password));
+    if (payload.action === 'stashPending' || payload.action === 'markPending') {
+      lock = LockService.getScriptLock(); lock.waitLock(10000);
+      return json(payload.action === 'stashPending' ? stashPending_(payload.orderId, payload.record) : markPending_(payload.orderId, payload.status, payload.regId));
+    }
+    if (payload.action === 'getPending') return json(getPending_(payload.orderId));
+    if (payload.action === 'listPending') return json(listPending_(payload.olderThanMinutes, payload.limit));
+    if (payload.action === 'findPayment') return json({ok:true, regId: paymentOwner_(payload.paymentId)});
     if (payload.action === 'requestReset') return json(requestPasswordReset_(payload.email));
     if (payload.action === 'resetPassword') return json(resetPassword_(payload.email, payload.code, payload.password));
     if (payload.action === 'addAccompanying') {
@@ -494,6 +501,62 @@ function resetPassword_(email,code,password){
   mine.forEach(r=>storePassword_(r.regId,String(password)));
   cache.remove(key);
   return {ok:true};
+}
+
+// ---- Pending orders: the registration form is kept here from the moment the Razorpay window opens, so a
+// paid registration can still be saved if the delegate's phone loses the page after paying. ----
+const PENDING_HEADERS = ['Created at', 'Order ID', 'Request ID', 'Email', 'Phone', 'Amount INR', 'Status', 'Registration ID', 'Updated at', 'Record JSON'];
+function pendingSheet_() {
+  const book = book_();
+  let sh = book.getSheetByName('PendingOrders');
+  if (!sh) { sh = book.insertSheet('PendingOrders'); sh.appendRow(PENDING_HEADERS); sh.setFrozenRows(1); sh.getRange(1, 1, 1, PENDING_HEADERS.length).setFontWeight('bold'); }
+  return sh;
+}
+function pendingRow_(sh, orderId) {
+  if (sh.getLastRow() < 2) return 0;
+  const ids = sh.getRange(2, 2, sh.getLastRow() - 1, 1).getValues().flat();
+  const i = ids.indexOf(orderId);
+  return i < 0 ? 0 : i + 2;
+}
+function stashPending_(orderId, record) {
+  orderId = String(orderId || '');
+  if (!/^order_[A-Za-z0-9]+$/.test(orderId) || !record || typeof record !== 'object' || !record.basicData) return {ok:false, error:'Invalid pending order.'};
+  const json = JSON.stringify(record);
+  if (json.length > 40000) return {ok:false, error:'Registration form too large.'};
+  const sh = pendingSheet_();
+  if (pendingRow_(sh, orderId)) return {ok:true, duplicate:true};
+  sh.appendRow([new Date(), orderId, String(record.requestId || ''), String(record.basicData.email || ''), String(record.basicData.phone || ''),
+    Number(record.totalFee) || 0, 'pending', '', new Date(), json].map(safeCell));
+  return {ok:true};
+}
+function getPending_(orderId) {
+  const sh = pendingSheet_(), row = pendingRow_(sh, String(orderId || ''));
+  if (!row) return {ok:true, found:false};
+  const v = sh.getRange(row, 1, 1, PENDING_HEADERS.length).getValues()[0];
+  return {ok:true, found:true, orderId:v[1], status:v[6], regId:v[7], createdAt:new Date(v[0]).toISOString(), record:JSON.parse(v[9])};
+}
+function markPending_(orderId, status, regId) {
+  if (!['pending', 'saved', 'expired', 'failed'].includes(String(status))) return {ok:false, error:'Invalid status.'};
+  const sh = pendingSheet_(), row = pendingRow_(sh, String(orderId || ''));
+  if (!row) return {ok:false, error:'Pending order not found.'};
+  sh.getRange(row, 7, 1, 3).setValues([[String(status), String(regId || ''), new Date()]]);
+  return {ok:true};
+}
+function listPending_(olderThanMinutes, limit) {
+  const sh = pendingSheet_();
+  if (sh.getLastRow() < 2) return {ok:true, orders:[]};
+  const cutoff = Date.now() - (Number(olderThanMinutes) || 0) * 60000, max = Math.min(Number(limit) || 10, 25);
+  const rows = sh.getRange(2, 1, sh.getLastRow() - 1, 7).getValues();
+  const orders = rows.filter(v => v[6] === 'pending' && new Date(v[0]).getTime() <= cutoff)
+    .map(v => ({orderId:v[1], createdAt:new Date(v[0]).toISOString()})).reverse().slice(0, max);  // newest first
+  return {ok:true, orders};
+}
+// The registration that already uses this Razorpay payment ('' if none).
+function paymentOwner_(paymentId) {
+  paymentId = String(paymentId || '');
+  if (!paymentId) return '';
+  const r = records_().find(x => x.payment?.paymentId === paymentId || (x.amendments || []).some(a => a.payment?.paymentId === paymentId));
+  return r ? r.regId : '';
 }
 
 function getDashboardData() {

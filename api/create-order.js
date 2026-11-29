@@ -1,6 +1,7 @@
 import { timingSafeEqual } from 'node:crypto';
 import { accessCode } from './rooms.js';
 import { accompanyingRate, amendmentParts, createRazorpayOrder, currentTier, initialParts, registrationFee, razorpayReady } from '../lib/razorpay.js';
+import { sweepPending } from '../lib/recovery.js';
 
 const sameAccess=(id,given,secret)=>{
   const expected=accessCode(id,secret),value=String(given||'').trim().toLowerCase();
@@ -56,6 +57,12 @@ export default async function handler(req,res) {
       parts=amendmentParts(kind,id,amendmentId,fee);receipt=id+'-'+amendmentId.slice(0,8);
     }else return res.status(400).json({error:'Invalid order type.'});
     const order=await createRazorpayOrder(kind,parts,fee,receipt);
+    if(kind==='registration'){
+      // Keep the form so the registration can still be saved if the phone loses the page after paying.
+      try{await sheetPost('stashPending',{orderId:order.order_id,record:body.record});}catch{/* payment still works; the browser saves as before */}
+      // Background safety net: save any earlier paid orders whose browser never came back.
+      if(typeof req.waitUntil==='function')req.waitUntil(sweepPending(req.waitUntil));
+    }
     return res.status(200).json(order);
   }catch(error){return res.status(error.status||500).json({error:error.message||'Could not create order.'});}
 }
