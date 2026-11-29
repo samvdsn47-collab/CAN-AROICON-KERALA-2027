@@ -928,6 +928,10 @@
                 Pay securely with Razorpay &rarr;
               </button>
             </div>
+            <div class="rounded-xl border-2 border-amber-400 bg-amber-50 p-4 text-sm text-amber-950">
+              <p class="font-bold">⚠️ Please don't close or leave this page while paying.</p>
+              <p class="mt-1">After paying in GPay, PhonePe or your bank app, come back to this page and wait until your pass appears. If the page closes by mistake, open this website again on the same phone: your registration will be completed automatically. <b>Never pay a second time.</b></p>
+            </div>
             <div class="text-center">
               <button id="claimPaidBtn" type="button" class="text-xs sm:text-sm font-semibold text-sandbrand-700 underline underline-offset-2 disabled:opacity-60">Already paid but didn't get your pass? Check my payment</button>
               <p id="claimStatus" class="hidden mt-2 text-sm"></p>
@@ -3251,7 +3255,8 @@
                 resolve(payment);
               }catch(error){reject(error);}
             },
-            modal:{ondismiss:()=>{if(!settled){settled=true;reject(new Error('Payment cancelled. Your registration details are saved; you can retry.'));}}}
+            // Ask before closing the Razorpay window by mistake.
+            modal:{confirm_close:true,ondismiss:()=>{if(!settled){settled=true;reject(new Error('Payment cancelled. Your registration details are saved; you can retry.'));}}}
           });
           checkout.on('payment.failed',failure=>showToast(failure?.error?.description||'Payment failed. Retry in Razorpay Checkout or close it.'));
           checkout.open();
@@ -3334,6 +3339,9 @@
           try{sessionStorage.setItem(PENDING_SAVE_KEY,JSON.stringify(pendingSheetRecord));}catch(_){}
         }
         btn.disabled=true;btn.textContent=pendingPayment?'Confirming registration…':'Opening Razorpay…';
+        // While paying and saving, the browser asks "Leave site?" if the page is closed or reloaded.
+        const stayHere=e=>{e.preventDefault();e.returnValue='Your payment is being completed. Please stay on this page.';return e.returnValue;};
+        window.addEventListener('beforeunload',stayHere);
         try{
           // No number is booked before payment: the registration number is given only when the paid
           // registration is saved, so unfinished payments never use up a number.
@@ -3364,7 +3372,7 @@
           if(error.alreadyRegistered)el('duplicateSavedLoginBtn').classList.remove('hidden');
           el('sheetSaveStatus').classList.remove('hidden');
           el('sheetSaveStatus').textContent=(pendingPayment?'Payment may have been captured. Do not pay again. ':'')+(error.message||'Please retry.');
-        }finally{btn.disabled=false;btn.textContent=pendingPayment?'Retry saving payment →':'Pay securely with Razorpay →';}
+        }finally{window.removeEventListener('beforeunload',stayHere);btn.disabled=false;btn.textContent=pendingPayment?'Retry saving payment →':'Pay securely with Razorpay →';}
       });
 
       // ---- Paid but the page was lost (e.g. the phone switched to GPay and reloaded) ----
