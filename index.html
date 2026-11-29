@@ -3677,7 +3677,7 @@
       (function inAppNotice(){
         const ua = navigator.userAgent;
         const apps = [['WhatsApp',/WhatsApp/i],['Instagram',/Instagram/i],['Facebook',/FBAN|FBAV|FB_IAB|FBIOS|FB4A/i],['LinkedIn',/LinkedInApp/i],
-          ['Telegram',/Telegram/i],['Snapchat',/Snapchat/i],['Gmail',/GSA\//i],['an app',/; wv\)/i]];
+          ['Telegram',/Telegram/i],['Snapchat',/Snapchat/i],['Gmail',/GSA\//i],['WPS Office',/WpsMoffice|WPS ?Office|Kingsoft/i],['a PDF or other app',/; wv\)/i]];
         const hit = apps.find(([, re]) => re.test(ua));
         if (!hit) return;
         const isIOS = /iPhone|iPad|iPod/i.test(ua), isAndroid = /Android/i.test(ua);
