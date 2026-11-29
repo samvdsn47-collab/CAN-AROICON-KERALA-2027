@@ -181,6 +181,9 @@
         <button id="openInfoBtn" type="button" class="hidden sm:block px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-[#FAF4EA] hover:bg-white text-slate-900 border border-[#CDB593] shadow-xs transition cursor-pointer">
           Fees &amp; Info
         </button>
+        <button id="openContactBtn" type="button" data-open-contact class="hidden sm:block px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-sandbrand-700 hover:bg-sandbrand-800 text-white border border-sandbrand-800 shadow-xs transition cursor-pointer">
+          Contact us
+        </button>
         <button id="docMenuBtn" type="button" class="sm:hidden flex h-9 w-9 items-center justify-center rounded-lg border border-[#CDB593] bg-[#FAF4EA] text-slate-900 shadow-xs" aria-label="Open conference information menu" aria-expanded="false" aria-controls="docMenu">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
         </button>
@@ -200,6 +203,7 @@
         <button type="button" data-home-goto="registerCard" class="w-full rounded-xl border border-ochre-600 bg-ochre-500 px-4 py-3 text-left"><span class="block text-sm font-bold text-white">Register as attendee</span><span class="block text-xs text-white/90 mt-0.5">New registration: start here</span></button>
         <button type="button" data-home-goto="loginCard" class="w-full rounded-xl border border-sandbrand-800 bg-sandbrand-700 px-4 py-3 text-left"><span class="block text-sm font-bold text-white">Login</span><span class="block text-xs text-white/90 mt-0.5">Already registered? View your pass, add an accompanying person or stay</span></button>
         <button type="button" data-home-goto="myPassCard" class="w-full rounded-xl border border-[#C9A66E] bg-gradient-to-r from-[#F6E6A2] to-[#E0BE5A] px-4 py-3 text-left"><span class="block text-sm font-bold text-[#3b2a0a]">View pass</span><span class="block text-xs text-[#4a3610] mt-0.5">Open your conference pass</span></button>
+        <button type="button" data-open-contact class="w-full rounded-xl border border-sandbrand-700 bg-white px-4 py-3 text-left"><span class="block text-sm font-bold text-slate-900">Contact us</span><span class="block text-xs text-slate-600 mt-0.5">Phone numbers of the committee conveners</span></button>
         <p class="px-1 pt-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500">Conference information</p>
         <button id="docMenuInfo" type="button" class="w-full rounded-xl border border-sandbrand-700 bg-white px-4 py-3 text-left"><span class="block text-sm font-semibold text-slate-900">Fees &amp; Info</span><span class="block text-xs text-slate-600 mt-0.5">Registration fees, venue and contacts</span></button>
         <button type="button" data-pdf-kind="brochure" class="doc-menu-item w-full rounded-xl border border-[#CDB593] bg-[#FAF4EA] px-4 py-3 text-left"><span class="block text-sm font-semibold text-slate-900">Conference Brochure</span><span class="block text-xs text-slate-600 mt-0.5">Welcome and registration</span></button>
@@ -258,6 +262,19 @@
       </div>
       <div id="choiceList" class="mt-4 grid gap-2"></div>
       <p id="choiceNote" class="mt-3 hidden text-xs text-slate-600"></p>
+    </div>
+  </div>
+
+  <!-- Contact us: committee conveners' phone numbers -->
+  <div id="contactModal" role="dialog" aria-modal="true" aria-labelledby="contactTitle" class="hidden fixed inset-0 z-[90] bg-slate-950/60 p-3 sm:p-4 flex items-center justify-center no-print">
+    <div class="w-full max-w-lg max-h-[92vh] flex flex-col rounded-2xl bg-white shadow-2xl border border-stone-200">
+      <div class="flex items-start justify-between gap-3 border-b border-stone-200 px-5 py-4">
+        <div><h2 id="contactTitle" class="text-lg font-serif font-bold text-slate-900">Contact us</h2>
+          <p class="mt-1 text-sm text-slate-600">Committee conveners, CAN Kerala AROICON 2027. Tap a number to call.</p></div>
+        <button id="contactCloseBtn" type="button" class="rounded-lg border border-stone-300 px-2.5 py-1 text-sm font-semibold text-slate-700 hover:bg-stone-50" aria-label="Close">✕</button>
+      </div>
+      <div id="contactList" class="overflow-y-auto px-3 sm:px-4 py-3 divide-y divide-stone-100"></div>
+      <p class="border-t border-stone-200 px-5 py-3 text-sm text-slate-700">Email: <a href="mailto:keralaaroi@gmail.com" class="font-semibold text-sandbrand-700 underline underline-offset-2">keralaaroi@gmail.com</a></p>
     </div>
   </div>
 
@@ -331,7 +348,7 @@
           KPM Tripenta Hotel, Opposite Sarovaram Bio Park, Kozhikode. Register as a new delegate, or log in if you have already registered.
         </p>
         <div id="heroLoginNotice" class="mt-4 max-w-xl rounded-xl border-2 border-[#C9A66E] bg-[#FFFCF5]/95 p-3.5 shadow-sm">
-          <p class="text-sm font-bold text-slate-900">Already registered? Log in below.</p>
+          <p class="text-sm font-bold text-slate-900">Already registered? Log in below or view your pass.</p>
           <p class="mt-1 text-sm text-slate-700 leading-relaxed">After logging in you can view or download your pass, add an accompanying person, add stay dates (Friday night, or the free Saturday night), choose a room-sharing partner and edit your details.</p>
           <div class="mt-3 flex flex-wrap gap-1.5 sm:gap-2">
             <button type="button" data-home-goto="registerCard" class="rounded-lg bg-ochre-500 whitespace-nowrap px-2.5 sm:px-3.5 py-2 text-[13px] sm:text-sm font-semibold text-white hover:bg-ochre-600">Registration &darr;</button>
@@ -3701,6 +3718,30 @@
         else if (!el('pdfModal').classList.contains('hidden')) closePdfModal();
       });
       el('openInfoBtn').addEventListener('click', () => el('infoModal').classList.remove('hidden'));
+      // Contact us: the conveners only (from the Committee Directory).
+      const CONVENERS = [
+        ['Dr Geetha Muttath', 'Convenor, Organising Committee', '94960 48805'],
+        ['Dr Anand R K', 'Joint Convenor, Organising Committee', '62821 97372'],
+        ['Dr Swetha', 'Registration Committee', '94004 66306'],
+        ['Dr Vishnu Nambiar', 'Academic Scientific Committee', '98950 80853'],
+        ['Dr Divya', 'Souvenir Committee', '94465 28176'],
+        ['Dr Kalyani', 'Reception Committee', '91085 86930'],
+        ['Dr Archana', 'Media & Publicity Committee', '94477 31347'],
+        ['Dr Mithun Murali', 'Stage & Venue Committee', '87144 22715'],
+        ['Dr Sruthi S Nath', 'Entertainment Committee', '99471 53402'],
+        ['Dr Joneetha', 'Accommodation Committee', '82817 81855'],
+        ['Dr Sameer', 'Food Committee', '98954 49213'],
+        ['Dr Asoora', 'Transportation Committee', '97468 76432'],
+        ['Dr Sajeed A', 'Cancer Care Policy & Planning Committee', '94470 41690'],
+      ];
+      el('contactList').innerHTML = CONVENERS.map(([name, role, phone]) =>
+        `<div class="flex items-center justify-between gap-3 px-1 py-2.5"><div class="min-w-0"><p class="text-sm font-semibold text-slate-900">${escapeAttr(name)}</p><p class="text-xs text-slate-600">${escapeAttr(role)}</p></div>` +
+        `<a href="tel:+91${phone.replace(/\D/g, '')}" class="shrink-0 rounded-lg border border-sandbrand-700 bg-sandbrand-50 px-3 py-1.5 text-sm font-semibold text-sandbrand-800 hover:bg-sandbrand-100">📞 ${escapeAttr(phone)}</a></div>`).join('');
+      function openContact() { setDocMenu(false); el('contactModal').classList.remove('hidden'); document.body.style.overflow = 'hidden'; }
+      function closeContact() { el('contactModal').classList.add('hidden'); document.body.style.overflow = ''; }
+      document.querySelectorAll('[data-open-contact]').forEach(b => b.addEventListener('click', openContact));
+      el('contactCloseBtn').addEventListener('click', closeContact);
+      el('contactModal').addEventListener('click', e => { if (e.target === el('contactModal')) closeContact(); });
       el('docMenuInfo').addEventListener('click', () => { setDocMenu(false); el('infoModal').classList.remove('hidden'); });
       el('closeInfoBtn').addEventListener('click', () => el('infoModal').classList.add('hidden'));
       el('infoModal').addEventListener('click', (e) => {
