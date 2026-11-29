@@ -3689,6 +3689,13 @@
           // Android "intent" link opens the same page in Chrome.
           const intent = 'intent://' + location.host + location.pathname + location.search + '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(location.href) + ';end';
           [el('openInChromeBtn'), ...document.querySelectorAll('[data-open-chrome]')].forEach(a => { a.href = intent; a.classList.remove('hidden'); });
+          // Jump to Chrome by itself, once per visit, before anything is filled in here. Not if this app
+          // already holds a started form or a payment being completed (that must finish here).
+          let started = false;
+          try { started = !!localStorage.getItem('aroicon_registration_draft_v1') || !!localStorage.getItem('aroicon_pending_order_v1') || !!localStorage.getItem('aroicon_pending_razorpay_payment_v1'); } catch (_) {}
+          let tried = false;
+          try { tried = sessionStorage.getItem('aroicon_chrome_jump') === '1'; sessionStorage.setItem('aroicon_chrome_jump', '1'); } catch (_) { tried = true; }
+          if (!started && !tried) setTimeout(() => { location.href = intent; }, 700);
         }
         if (isIOS) document.querySelectorAll('.inapp-ios-steps').forEach(n => n.classList.remove('hidden'));
         document.querySelectorAll('[data-copy-site]').forEach(b => b.addEventListener('click', async () => {
