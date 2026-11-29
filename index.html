@@ -193,10 +193,13 @@
     <div id="docMenuBackdrop" class="absolute inset-0 bg-slate-950/50 opacity-0 transition-opacity duration-200"></div>
     <nav id="docMenuPanel" aria-label="Conference information" class="absolute right-0 top-0 flex h-full w-[84%] max-w-xs translate-x-full flex-col bg-[#FFFCF5] shadow-2xl transition-transform duration-200">
       <div class="flex items-center justify-between border-b border-[#DFCEB4] bg-[#EFE4D2] px-4 py-3">
-        <p class="font-serif text-lg font-bold text-slate-900">Conference information</p>
+        <p class="font-serif text-lg font-bold text-slate-900">Menu</p>
         <button id="docMenuClose" type="button" class="flex h-9 w-9 items-center justify-center rounded-lg border border-[#CDB593] bg-[#FAF4EA] text-slate-900" aria-label="Close menu">✕</button>
       </div>
       <div class="flex-1 overflow-y-auto p-3 space-y-2">
+        <button type="button" data-home-goto="registerCard" class="w-full rounded-xl border border-ochre-600 bg-ochre-500 px-4 py-3 text-left"><span class="block text-sm font-bold text-white">Register as attendee</span><span class="block text-xs text-white/90 mt-0.5">New registration: start here</span></button>
+        <button type="button" data-home-goto="loginCard" class="w-full rounded-xl border border-sandbrand-800 bg-sandbrand-700 px-4 py-3 text-left"><span class="block text-sm font-bold text-white">Login</span><span class="block text-xs text-white/90 mt-0.5">Already registered? View your pass, add an accompanying person or stay</span></button>
+        <p class="px-1 pt-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500">Conference information</p>
         <button id="docMenuInfo" type="button" class="w-full rounded-xl border border-sandbrand-700 bg-white px-4 py-3 text-left"><span class="block text-sm font-semibold text-slate-900">Fees &amp; Info</span><span class="block text-xs text-slate-600 mt-0.5">Registration fees, venue and contacts</span></button>
         <button type="button" data-pdf-kind="brochure" class="doc-menu-item w-full rounded-xl border border-[#CDB593] bg-[#FAF4EA] px-4 py-3 text-left"><span class="block text-sm font-semibold text-slate-900">Conference Brochure</span><span class="block text-xs text-slate-600 mt-0.5">Welcome and registration</span></button>
         <button type="button" data-pdf-kind="programme" class="doc-menu-item w-full rounded-xl border border-[#CDB593] bg-[#FAF4EA] px-4 py-3 text-left"><span class="block text-sm font-semibold text-slate-900">Scientific Programme</span><span class="block text-xs text-slate-600 mt-0.5">Programme at a glance and daily sessions</span></button>
@@ -324,8 +327,16 @@
           Welcome to CAN Kerala AROICON 2027
         </h2>
         <p class="text-sm text-slate-700 leading-relaxed max-w-xl">
-          KPM Tripenta Hotel, Opposite Sarovaram Bio Park, Kozhikode. Register as a new delegate or sign in with your registered email address and mobile number to access your conference pass.
+          KPM Tripenta Hotel, Opposite Sarovaram Bio Park, Kozhikode. Register as a new delegate, or log in if you have already registered.
         </p>
+        <div id="heroLoginNotice" class="mt-4 max-w-xl rounded-xl border-2 border-[#C9A66E] bg-[#FFFCF5]/95 p-3.5 shadow-sm">
+          <p class="text-sm font-bold text-slate-900">Already registered? Log in below.</p>
+          <p class="mt-1 text-sm text-slate-700 leading-relaxed">After logging in you can view or download your pass, add an accompanying person, add stay dates (Friday night, or the free Saturday night), choose a room-sharing partner and edit your details.</p>
+          <div class="mt-3 flex flex-wrap gap-2">
+            <button type="button" data-home-goto="loginCard" class="rounded-lg bg-sandbrand-700 px-4 py-2 text-sm font-semibold text-white hover:bg-sandbrand-800">Go to Login &darr;</button>
+            <button type="button" data-home-goto="registerCard" class="rounded-lg border border-ochre-600 bg-white px-4 py-2 text-sm font-semibold text-ochre-600 hover:bg-ochre-50">New registration &darr;</button>
+          </div>
+        </div>
       </div>
       <div class="md:col-span-5 h-36 sm:h-44 md:h-full relative">
         <img
@@ -439,7 +450,7 @@
         </a>
       </nav>     <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-stretch">
         <!-- New Registration Card -->
-        <div class="md:col-span-6 bg-white rounded-2xl shadow-sm border border-stone-200 p-6 sm:p-7 flex flex-col justify-between">
+        <div id="registerCard" class="scroll-mt-24 transition-shadow md:col-span-6 bg-white rounded-2xl shadow-sm border border-stone-200 p-6 sm:p-7 flex flex-col justify-between">
           <div>
             <span class="inline-block text-xs font-semibold uppercase tracking-wider text-ochre-600 bg-ochre-50 border border-ochre-100 px-2.5 py-1 rounded-full mb-3">
               New Registration
@@ -461,7 +472,7 @@
         </div>
 
         <!-- Returning Registrant Login Card -->
-        <div class="md:col-span-6 bg-white rounded-2xl shadow-sm border border-stone-200 p-6 sm:p-7 flex flex-col justify-between">
+        <div id="loginCard" class="scroll-mt-24 transition-shadow md:col-span-6 bg-white rounded-2xl shadow-sm border border-stone-200 p-6 sm:p-7 flex flex-col justify-between">
           <div>
             <span class="inline-block text-xs font-semibold uppercase tracking-wider text-sandbrand-700 bg-sandbrand-50 border border-sandbrand-100 px-2.5 py-1 rounded-full mb-3">
               Already Registered?
@@ -3653,6 +3664,23 @@
         if (open) el('docMenuClose').focus();
       }
       el('docMenuBtn').addEventListener('click', () => setDocMenu(true));
+      // Menu and banner shortcuts to the Register / Login boxes on the home page.
+      function goHomeSection(id) {
+        setDocMenu(false);
+        const wasAway = el('landingView').classList.contains('hidden');
+        if (wasAway) showLanding();
+        setTimeout(() => {
+          const box = el(id);
+          box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          box.classList.add('ring-4', 'ring-[#C9A66E]');
+          setTimeout(() => box.classList.remove('ring-4', 'ring-[#C9A66E]'), 2200);
+        }, wasAway ? 450 : 220);
+      }
+      document.querySelectorAll('[data-home-goto]').forEach(b => b.addEventListener('click', () => goHomeSection(b.dataset.homeGoto)));
+      // The login notice in the banner belongs to the home page only.
+      const syncHeroNotice = () => el('heroLoginNotice').classList.toggle('hidden', el('landingView').classList.contains('hidden'));
+      new MutationObserver(syncHeroNotice).observe(el('landingView'), { attributes: true, attributeFilter: ['class'] });
+      syncHeroNotice();
       el('docMenuClose').addEventListener('click', () => setDocMenu(false));
       el('docMenuBackdrop').addEventListener('click', () => setDocMenu(false));
       document.querySelectorAll('.doc-menu-item').forEach(item => item.addEventListener('click', () => setDocMenu(false)));
