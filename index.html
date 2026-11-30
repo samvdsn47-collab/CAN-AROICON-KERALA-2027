@@ -361,8 +361,26 @@
           KPM Tripenta Hotel, Opposite Sarovaram Bio Park, Kozhikode. Register as a new delegate, or log in if you have already registered.
         </p>
         <div id="heroLoginNotice" class="mt-4 max-w-xl rounded-xl border-2 border-[#C9A66E] bg-[#FFFCF5]/95 p-3.5 shadow-sm">
-          <p class="text-sm font-bold text-slate-900">Already registered? Log in below or view your pass.</p>
-          <p class="mt-1 text-sm text-slate-700 leading-relaxed">After logging in you can view or download your pass, add an accompanying person, add stay dates (Friday night, or the free Saturday night), choose a room-sharing partner and edit your details.</p>
+          <p id="heroLoginTitle" class="text-sm font-bold text-slate-900">Already registered? View your pass below, or log in to add an accompanying person, add stay dates or choose a room-sharing partner.</p>
+          <!-- Changes by itself with the fee window: early bird until 7 Dec 12:01 a.m., regular until 1 Jan 12:01 a.m., then the plain sentence. -->
+          <div id="heroRateNote" class="mt-2 rounded-lg border border-ochre-400/60 bg-ochre-50 px-3 py-2 text-sm leading-relaxed text-slate-800">
+            <p class="font-bold text-slate-900">Not decided on an accompanying person or stay dates yet? Don't worry, we've got you covered.</p>
+            <p class="mt-0.5">Register yourself now at the <b id="heroRateName">early bird rate</b> (<span id="heroRateTill">till 6 Dec</span>) and add them later by logging in. An accompanying person is charged at the rate on the day you add them, so add them early if you can. The Friday night stay is a fixed charge, whenever you add it.</p>
+          </div>
+          <p id="heroAfterLoginNote" class="hidden mt-1 text-sm text-slate-700 leading-relaxed">After logging in you can view or download your pass, add an accompanying person, add stay dates (Friday night, or the free Saturday night), choose a room-sharing partner and edit your details.</p>
+          <script>
+            (function () {
+              var now = Date.now();
+              if (now >= Date.parse('2027-01-01T00:01:00+05:30')) {
+                document.getElementById('heroRateNote').classList.add('hidden');
+                document.getElementById('heroAfterLoginNote').classList.remove('hidden');
+                document.getElementById('heroLoginTitle').textContent = 'Already registered? View your pass or log in below.';
+              } else if (now >= Date.parse('2026-12-07T00:01:00+05:30')) {
+                document.getElementById('heroRateName').textContent = 'regular rate';
+                document.getElementById('heroRateTill').textContent = 'till 31 Dec';
+              }
+            })();
+          </script>
           <div class="mt-3 flex flex-wrap gap-1.5 sm:gap-2">
             <button type="button" data-home-goto="registerCard" class="rounded-lg bg-ochre-500 whitespace-nowrap px-2.5 sm:px-3.5 py-2 text-[13px] sm:text-sm font-semibold text-white hover:bg-ochre-600">Registration &darr;</button>
             <button type="button" data-home-goto="myPassCard" class="rounded-lg border border-[#C9A66E] bg-gradient-to-r from-[#F6E6A2] to-[#E0BE5A] whitespace-nowrap px-2.5 sm:px-3.5 py-2 text-[13px] sm:text-sm font-semibold text-[#3b2a0a] hover:brightness-95">View pass &darr;</button>
