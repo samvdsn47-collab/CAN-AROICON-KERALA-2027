@@ -365,7 +365,7 @@
           <!-- Changes by itself with the fee window: early bird until 7 Dec 12:01 a.m., regular until 1 Jan 12:01 a.m., then the plain sentence. -->
           <div id="heroRateNote" class="mt-2 rounded-lg border border-ochre-400/60 bg-ochre-50 px-3 py-2 text-sm leading-relaxed text-slate-800">
             <p class="font-bold text-slate-900">Not decided on an accompanying person or stay dates yet? Don't worry, we've got you covered.</p>
-            <p class="mt-0.5">Register yourself now at the <b id="heroRateName">early bird rate</b> (<span id="heroRateTill">till 6 Dec</span>) and add them later by logging in. An accompanying person is charged at the rate on the day you add them, so add them early if you can. The Friday night stay is a fixed charge, whenever you add it.</p>
+            <p class="mt-0.5">Register yourself now at the <b id="heroRateName">regular rate</b> (<span id="heroRateTill">till 31 Dec</span>) and add them later by logging in. An accompanying person is charged at the rate on the day you add them, so add them early if you can. The Friday night stay is a fixed charge, whenever you add it.</p>
           </div>
           <p id="heroAfterLoginNote" class="hidden mt-1 text-sm text-slate-700 leading-relaxed">After logging in you can view or download your pass, add an accompanying person, add stay dates (Friday night, or the free Saturday night), choose a room-sharing partner and edit your details.</p>
           <script>
@@ -511,7 +511,7 @@
             </p>
             <div class="bg-ivory border border-stone-200 rounded-xl p-4 text-xs text-slate-700 space-y-1.5 mb-6">
               <p id="landingFeeTier" class="font-semibold text-slate-900">Registration fees</p>
-              <p id="landingFees">Early bird: PG / Senior Resident ₹2,000 · Delegates &amp; Accompanying ₹3,500</p>
+              <p id="landingFees">PG / Senior Resident ₹2,500 · Delegates &amp; Accompanying ₹4,500</p>
               <p class="text-slate-500">Includes scientific sessions, kit, lunch, banquet &amp; 9 Jan (Sat) stay.</p>
             </div>
           </div>
@@ -730,7 +730,7 @@
               <button type="button" data-category="pg_resident" class="cat-card text-left p-4 rounded-xl border-2 transition cursor-pointer">
                 <div class="flex items-center justify-between gap-2 mb-1">
                   <span class="font-semibold text-slate-900 text-sm">PG / Senior Resident</span>
-                  <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-sandbrand-50 text-sandbrand-700" data-price-badge="pg_resident">₹2,000</span>
+                  <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-sandbrand-50 text-sandbrand-700" data-price-badge="pg_resident">₹2,500</span>
                 </div>
                 <p class="text-xs text-slate-500">Postgraduate trainees &amp; Senior Residents in Oncology</p>
               </button>
@@ -773,7 +773,7 @@
                 <option value="3">3</option>
                 <option value="4">4</option>
               </select>
-              <p class="text-[11px] text-slate-500 mt-1">Accompanying-person registration: ₹3,500 early bird / ₹4,500 regular / ₹6,500 spot, plus ₹1,750 per person for Friday night. Children under 10 years are free (no registration or hotel room fee).</p>
+              <p class="text-[11px] text-slate-500 mt-1">Accompanying-person registration: ₹4,500 regular / ₹6,500 spot, plus ₹1,750 per person for Friday night. Children under 10 years are free (no registration or hotel room fee).</p>
             </div>
           </div>
 
@@ -781,7 +781,6 @@
           <div class="mb-6">
             <label class="block text-sm font-semibold text-slate-800 mb-2.5">3. Registration Window <span class="text-rose-600">*</span></label>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5" id="tierGrid">
-              <button type="button" data-tier="early" class="tier-card p-3 rounded-xl border-2 text-left transition cursor-pointer"><div class="text-sm font-semibold text-slate-900">Early Bird</div><div class="text-xs text-slate-500" data-tier-sub="early">Till 6 Dec 2026</div></button>
               <button type="button" data-tier="regular" class="tier-card p-3 rounded-xl border-2 text-left transition cursor-pointer">
                 <div class="text-sm font-semibold text-slate-900">Regular</div>
                 <div class="text-xs text-slate-500" data-tier-sub="regular">7–31 Dec 2026</div>
@@ -1262,8 +1261,7 @@
               <thead class="bg-sandbrand-50 text-sandbrand-900">
                 <tr>
                   <th class="px-3 py-2 font-semibold">Category</th>
-                  <th class="px-3 py-2 font-semibold">Early Bird<br><span class="font-normal text-[11px]">Through 6 Dec 2026</span></th>
-                  <th class="px-3 py-2 font-semibold">Regular<br><span class="font-normal text-[11px]">7–31 Dec 2026</span></th>
+                                    <th class="px-3 py-2 font-semibold">Regular<br><span class="font-normal text-[11px]">7–31 Dec 2026</span></th>
                   <th class="px-3 py-2 font-semibold">Spot<br><span class="font-normal text-[11px]">1–7 Jan 2027</span></th>
                   <th class="px-3 py-2 font-semibold">Friday extra night<br><span class="font-normal text-[11px]">8 Jan · per person</span></th>
                 </tr>
@@ -1271,21 +1269,18 @@
               <tbody class="divide-y divide-stone-200">
                 <tr>
                   <td class="px-3 py-2 font-medium">PG / Senior Resident</td>
-                  <td class="px-3 py-2">₹ 2,000</td>
                   <td class="px-3 py-2">₹ 2,500</td>
                   <td class="px-3 py-2">₹ 4,000</td>
                   <td class="px-3 py-2">₹ 1,500</td>
                 </tr>
                 <tr>
                   <td class="px-3 py-2 font-medium">Delegates</td>
-                  <td class="px-3 py-2">₹ 3,500</td>
                   <td class="px-3 py-2">₹ 4,500</td>
                   <td class="px-3 py-2">₹ 6,500</td>
                   <td class="px-3 py-2">₹ 1,750</td>
                 </tr>
                 <tr>
                   <td class="px-3 py-2 font-medium">Accompanying persons</td>
-                  <td class="px-3 py-2">₹ 3,500</td>
                   <td class="px-3 py-2">₹ 4,500</td>
                   <td class="px-3 py-2">₹ 6,500</td>
                   <td class="px-3 py-2">₹ 1,750</td>
