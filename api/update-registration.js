@@ -18,12 +18,20 @@ export default async function handler(req,res) {
     if(!validId(id))return res.status(400).json({error:'Invalid registration ID.'});
     const expected=accessCode(id,secret);
     if(given.length!==expected.length||!timingSafeEqual(Buffer.from(given),Buffer.from(expected)))return res.status(401).json({error:'Please log in again.'});
-    if(!['addStay','updateDetails'].includes(body.action))return res.status(400).json({error:'Invalid update.'});
+    if(!['addStay','updateDetails','requestCancellation','withdrawCancellation'].includes(body.action))return res.status(400).json({error:'Invalid update.'});
     const capabilityResponse=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({secret,action:'capabilities'}),redirect:'follow',signal:AbortSignal.timeout(20000)});
     const capabilities=await capabilityResponse.json();
     if(!capabilities.ok||Number(capabilities.version)<3)return res.status(503).json({error:'Registration updates are being prepared. Please retry later.'});
     let payload={secret,action:body.action,regId:id};
-    if(body.action==='updateDetails') {
+    if(body.action==='requestCancellation'||body.action==='withdrawCancellation') {
+      // Older Apps Script versions don't know this action, so never forward it to them.
+      if(!capabilities.cancellationRequests)return res.status(503).json({error:'Cancellation requests are not available here yet. Please email keralaaroi@gmail.com.'});
+      if(body.action==='requestCancellation') {
+        const reason=typeof body.reason==='string'?body.reason.trim():'';
+        if(!reason||reason.length>500)return res.status(400).json({error:'Enter a short reason (up to 500 characters).'});
+        payload.reason=reason;
+      }
+    } else if(body.action==='updateDetails') {
       const fields=body.fields||{};
       const allowed=['fullName','college','collegeRole','state','district'];
       const clean={};

@@ -1034,6 +1034,7 @@
               <button id="accountStayBtn" type="button" class="hidden rounded-xl border border-stone-300 bg-white px-3 py-3 text-sm font-semibold text-slate-800">Add stay dates</button>
               <button id="accountDetailsBtn" type="button" class="hidden rounded-xl border border-stone-300 bg-white px-3 py-3 text-sm font-semibold text-slate-800">Edit registration details</button>
               <button id="accountPasswordBtn" type="button" class="rounded-xl border border-stone-300 bg-white px-3 py-3 text-sm font-semibold text-slate-800">Change password</button>
+              <button id="accountCancelBtn" type="button" class="hidden rounded-xl border border-stone-300 bg-white px-3 py-3 text-sm font-semibold text-slate-800">Request cancellation</button>
             </div>
             <a id="removalEmailLink" class="hidden no-print block break-words rounded-xl border border-stone-200 bg-stone-50 p-3 text-xs sm:text-sm leading-relaxed text-sandbrand-800 underline" href="mailto:keralaaroi@gmail.com?subject=AROICON%202027%20removal%20or%20refund%20request">Need to remove an accompanying person or booked stay? Email keralaaroi@gmail.com to request a change and any applicable refund.</a>
             <nav id="loginDocumentNav" aria-label="Conference information" class="hidden grid grid-cols-2 sm:grid-cols-5 gap-2 no-print">
@@ -1165,6 +1166,24 @@
               <p class="text-xs text-slate-600">At least 8 characters, with at least one letter and one number. Forgot it later? Use “Forgot password?” on the login page and we will email you a code.</p>
               <p id="passwordStatus" role="status" aria-live="polite" class="hidden rounded-lg border p-3 text-sm"></p>
               <button id="savePasswordBtn" type="button" class="rounded-xl bg-sandbrand-700 px-4 py-2.5 text-sm font-semibold text-white disabled:bg-stone-400 disabled:cursor-wait">Save password</button>
+            </div>
+            <div id="cancelPanel" class="hidden rounded-xl border border-rose-200 bg-white p-5 space-y-4 no-print">
+              <div id="cancelFormBox" class="space-y-4">
+                <div><h4 class="text-lg font-serif font-bold">Request cancellation</h4>
+                  <p class="mt-1 text-sm text-slate-700">This asks the organisers to cancel your <b>whole registration</b>. It is not cancelled straight away: they will contact you.</p></div>
+                <p id="cancelPolicy" class="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950"></p>
+                <div><label for="cancelReason" class="block text-xs font-semibold text-slate-700 mb-1">Reason <span class="text-rose-600">*</span></label>
+                  <textarea id="cancelReason" rows="3" maxlength="500" class="w-full rounded-xl border border-stone-300 px-3.5 py-2 text-sm"></textarea></div>
+                <label class="flex items-start gap-2 text-sm text-slate-700 cursor-pointer"><input id="cancelConfirm" type="checkbox" class="mt-0.5 h-4 w-4 accent-sandbrand-700"> <span>I want to cancel my registration.</span></label>
+                <button id="sendCancelBtn" type="button" class="rounded-xl bg-rose-700 px-4 py-2.5 text-sm font-semibold text-white disabled:bg-stone-400 disabled:cursor-wait">Send cancellation request</button>
+              </div>
+              <div id="cancelSentBox" class="hidden space-y-3">
+                <h4 class="text-lg font-serif font-bold">Cancellation request received</h4>
+                <p id="cancelSentText" class="text-sm text-slate-700"></p>
+                <p id="cancelBankText" class="text-sm text-slate-700">For the refund, email your bank details (account name, account number, bank, branch and IFSC code) to <a id="cancelBankLink" class="font-semibold underline text-sandbrand-800" href="mailto:keralaaroi@gmail.com">keralaaroi@gmail.com</a>.</p>
+                <button id="withdrawCancelBtn" type="button" class="rounded-xl border border-stone-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 disabled:opacity-60 disabled:cursor-wait">I changed my mind, keep my registration</button>
+              </div>
+              <p id="cancelStatus" role="status" aria-live="polite" class="hidden rounded-lg border p-3 text-sm"></p>
             </div>
             <div id="detailsEditPanel" class="hidden rounded-xl border border-sandbrand-200 bg-white p-5 space-y-3 no-print">
               <h4 class="text-lg font-serif font-bold">Edit registration details</h4>
@@ -1902,6 +1921,8 @@
         registrationUpdatesReady=false;
         el('accountStayBtn').classList.add('hidden');
         el('accountDetailsBtn').classList.add('hidden');
+        el('accountCancelBtn').classList.add('hidden');
+        state.cancellation = record.cancellation || null;
         el('removalEmailLink').classList.remove('hidden');
         el('removalEmailLink').href='mailto:keralaaroi@gmail.com?subject='+encodeURIComponent('AROICON 2027 removal or refund request — '+record.regId);
         el('loginDocumentNav').classList.remove('hidden');
@@ -1939,6 +1960,7 @@
           el('accountStayBtn').classList.toggle('hidden',!registrationUpdatesReady||state.accommodation==='fri_and_sat');
           syncFreeSatNote();
           el('accountDetailsBtn').classList.toggle('hidden',!registrationUpdatesReady);
+          el('accountCancelBtn').classList.toggle('hidden',!data.cancellationRequests);
           if(activeLoginPanel==='accompanying')renderAccompanyingPanel();
         }).catch(()=>{});
         window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -2322,11 +2344,12 @@
         el('stayAddPanel').classList.toggle('hidden',panel!=='stay');
         el('detailsEditPanel').classList.toggle('hidden',panel!=='details');
         el('passwordPanel').classList.toggle('hidden',panel!=='password');
+        el('cancelPanel').classList.toggle('hidden',panel!=='cancel');
         el('roomPanelNoStay').classList.toggle('hidden',panel!=='room'||state.accommodation!=='none');
         el('roommatePreferenceCard').classList.add('hidden');
         el('roomAssignmentCard').classList.toggle('hidden',panel!=='room'||state.accommodation==='none');
         syncFreeSatNote();
-        for(const [name,id] of [['pass','accountPassBtn'],['room','accountRoomBtn'],['accompanying','accountAccompBtn'],['stay','accountStayBtn'],['details','accountDetailsBtn'],['password','accountPasswordBtn']]){
+        for(const [name,id] of [['pass','accountPassBtn'],['room','accountRoomBtn'],['accompanying','accountAccompBtn'],['stay','accountStayBtn'],['details','accountDetailsBtn'],['password','accountPasswordBtn'],['cancel','accountCancelBtn']]){
           const active=name===panel,button=el(id);
           button.classList.toggle('bg-sandbrand-700',active);
           button.classList.toggle('text-white',active);
@@ -2338,6 +2361,36 @@
         if(panel==='accompanying')renderAccompanyingPanel();
         if(panel==='stay')renderStayPanel();
         if(panel==='details')renderDetailsPanel();
+        if(panel==='cancel')renderCancelPanel();
+      }
+
+      // ---- Cancellation request (recorded for the organisers; nothing is refunded automatically) ----
+      const REFUND_CLOSE = Date.parse('2026-12-26T00:00:00+05:30'); // requests on or before 25 December
+      function renderCancelPanel() {
+        const c=state.cancellation, sent=c?.status==='REQUESTED';
+        el('cancelFormBox').classList.toggle('hidden',sent);
+        el('cancelSentBox').classList.toggle('hidden',!sent);
+        el('cancelPolicy').textContent=Date.now()<REFUND_CLOSE
+          ? 'Requests on or before 25 December 2026 qualify for a 50% refund, paid by bank transfer within 1 month after the conference. No refund after 25 December.'
+          : 'The refund date (25 December 2026) is over. You can still ask to cancel, but there is no refund.';
+        if(sent){
+          const at=new Date(c.requestedAt).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',dateStyle:'medium',timeStyle:'short'});
+          el('cancelSentText').textContent='Sent on '+at+' for '+state.regId+'. The organisers will contact you. '+(c.withinRefundDate?'It was sent in time for the 50% refund.':'It was sent after 25 December 2026, so there is no refund.');
+          el('cancelBankText').classList.toggle('hidden',!c.withinRefundDate);
+          el('cancelBankLink').href='mailto:keralaaroi@gmail.com?subject='+encodeURIComponent('AROICON 2027 refund bank details — '+state.regId);
+        }
+      }
+      async function sendCancellation(action,button,busyText) {
+        const label=button.textContent;
+        button.disabled=true;button.textContent=busyText;setFreeSatStatus(el('cancelStatus'),'');
+        try{
+          const response=await fetch('/api/update-registration',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,regId:state.regId,accessCode:delegateAccessCode,reason:el('cancelReason').value.trim()})});
+          const result=await response.json();if(!response.ok||!result.ok)throw new Error(result.error||'Could not send your request. Please retry.');
+          state.cancellation=result.record.cancellation||null;
+          el('cancelReason').value='';el('cancelConfirm').checked=false;renderCancelPanel();
+          showToast(action==='requestCancellation'?'Cancellation request sent.':'Request withdrawn. Your registration stays.');
+        }catch(error){setFreeSatStatus(el('cancelStatus'),error.message||'Could not send your request. Please retry.','error');}
+        finally{button.disabled=false;button.textContent=label;}
       }
 
       let pendingRoommateId = null;
@@ -2996,6 +3049,13 @@
       // ---- Passwords: change (logged in) and reset by emailed code (login page) ----
       const strongPassword=p=>p.length>=8&&p.length<=64&&/[A-Za-z]/.test(p)&&/\d/.test(p);
       const PASSWORD_RULE='Use 8 to 64 characters with at least one letter and one number.';
+      el('accountCancelBtn').addEventListener('click',()=>{setFreeSatStatus(el('cancelStatus'),'');setLoginPanel('cancel');});
+      el('sendCancelBtn').addEventListener('click',()=>{
+        if(!el('cancelReason').value.trim()){setFreeSatStatus(el('cancelStatus'),'Enter a short reason.','error');return;}
+        if(!el('cancelConfirm').checked){setFreeSatStatus(el('cancelStatus'),'Tick the box to confirm.','error');return;}
+        sendCancellation('requestCancellation',el('sendCancelBtn'),'Sending…');
+      });
+      el('withdrawCancelBtn').addEventListener('click',()=>sendCancellation('withdrawCancellation',el('withdrawCancelBtn'),'Saving…'));
       el('accountPasswordBtn').addEventListener('click',()=>{el('newPassword').value='';el('newPassword2').value='';setFreeSatStatus(el('passwordStatus'),'');setLoginPanel('password');});
       el('showNewPassword').addEventListener('change',()=>{const t=el('showNewPassword').checked?'text':'password';el('newPassword').type=t;el('newPassword2').type=t;});
       el('savePasswordBtn').addEventListener('click',async()=>{
