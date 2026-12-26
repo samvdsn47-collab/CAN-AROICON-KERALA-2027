@@ -470,6 +470,9 @@
       <span id="toastMsg">Notification</span>
     </div>
 
+    <!-- Shown for a moment after a refresh while the logged-in page is opened again. -->
+    <div id="accountLoading" role="status" class="hidden rounded-2xl border border-stone-200 bg-white p-10 text-center text-sm font-semibold text-slate-700">Opening your registration…</div>
+
     <!-- LANDING VIEW: Register OR Login -->
     <section id="landingView" class="step-transition">
       <!-- Shown when this device remembers a pass: opens the logged-in view without email/mobile. -->
@@ -1874,6 +1877,8 @@
       function showLanding() {
         document.body.classList.remove('pass-only');
         delete document.body.dataset.acct;
+        el('accountLoading').classList.add('hidden');
+        clearOpenAccount();
         saveRegistrationDraft();
         state.mode = 'landing';
         const hasDraft=Boolean(readRegistrationDraft());
@@ -1929,6 +1934,7 @@
 
       function enterLoginPassMode(record) {
         document.body.classList.remove('pass-only');
+        el('accountLoading').classList.add('hidden');
         Object.assign(state, record);
         state.mode = 'login';
         activeLoginPanel = 'pass';
@@ -2266,6 +2272,38 @@
         el('myPassCard').classList.toggle('hidden', !saved);
         if (saved) { el('myPassName').textContent = saved.name || 'Your registration'; el('myPassId').textContent = saved.regId; }
       }
+      // Stay logged in when the page is refreshed: kept for this browser tab only, cleared by going home.
+      const OPEN_ACCOUNT_KEY = 'aroicon_open_account_v1';
+      function keepOpenAccount() {
+        if (!state.regId || !delegateAccessCode) return;
+        try { sessionStorage.setItem(OPEN_ACCOUNT_KEY, JSON.stringify({ regId: state.regId, code: delegateAccessCode, panel: activeLoginPanel, passOnly: document.body.classList.contains('pass-only') })); } catch (_) {}
+      }
+      function readOpenAccount() { try { const v = JSON.parse(sessionStorage.getItem(OPEN_ACCOUNT_KEY) || 'null'); return v && v.regId && v.code ? v : null; } catch (_) { return null; } }
+      function clearOpenAccount() { try { sessionStorage.removeItem(OPEN_ACCOUNT_KEY); } catch (_) {} }
+      async function reopenAccount(saved) {
+        try { sessionStorage.setItem(OPEN_ACCOUNT_KEY, JSON.stringify(saved)); } catch (_) { return; }
+        document.body.dataset.acct = 'loading';
+        el('landingView').classList.add('hidden');
+        el('accountLoading').classList.remove('hidden');
+        el('headerHomeBtn').classList.remove('hidden');
+        // Someone may press Home, or a recovered payment may open its own pass, while this is loading.
+        const stillWanted = () => readOpenAccount()?.regId === saved.regId && !el('accountLoading').classList.contains('hidden');
+        try {
+          const response = await fetch('/api/rooms', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'rooms', regId: saved.regId, accessCode: saved.code }), signal: AbortSignal.timeout?.(30000) });
+          const data = await response.json().catch(() => ({}));
+          if (!stillWanted()) return;
+          if (response.status === 401) throw new Error('Please log in again.');
+          if (!response.ok || !data.ok || !data.record) throw new Error();
+          state.regId = data.record.regId; delegateAccessCode = saved.code; roomStatus = data; registry = data.candidates;
+          enterLoginPassMode(data.record);
+          if (saved.passOnly) { document.body.classList.add('pass-only'); keepOpenAccount(); }
+          else if (saved.panel && saved.panel !== 'pass') setLoginPanel(saved.panel);
+        } catch (error) {
+          if (!stillWanted()) return;
+          showLanding();
+          showToast(error.message === 'Please log in again.' ? error.message : 'Your registration could not be opened again. Please check your internet and log in.');
+        }
+      }
       async function openMyPass() {
         const saved = readMyPass(); if (!saved) return;
         const btn = el('myPassOpenBtn'); btn.disabled = true; btn.textContent = 'Opening…';
@@ -2277,6 +2315,7 @@
           state.regId = data.record.regId; delegateAccessCode = saved.code; roomStatus = data; registry = data.candidates;
           enterLoginPassMode(data.record);
           document.body.classList.add('pass-only');
+          keepOpenAccount();
         } catch (error) { showToast(error.message); }
         finally { btn.disabled = false; btn.textContent = 'Open my pass →'; }
       }
@@ -2354,7 +2393,7 @@
       function setLoginPanel(panel) {
         el('accountAccompBtn').disabled=!roomStatus?.canAddAccompanying;
         activeLoginPanel=panel;
-        if(state.mode==='login')document.body.dataset.acct=panel;
+        if(state.mode==='login'){document.body.dataset.acct=panel;keepOpenAccount();}
         el('passDetailsGrid').classList.toggle('hidden',panel!=='pass');
         el('passLoginInfo').classList.toggle('hidden',panel!=='pass');
         el('postRegistrationNote').classList.toggle('hidden', state.mode === 'login' || panel !== 'pass');
@@ -3979,7 +4018,9 @@
       el('workspaceGrid').addEventListener('click',scheduleRegistrationDraft);
       window.addEventListener('pagehide',saveRegistrationDraft);
       document.addEventListener('visibilitychange',()=>{if(document.hidden)saveRegistrationDraft();});
+      const accountBeforeRefresh = readOpenAccount();
       showLanding();
+      if (accountBeforeRefresh) reopenAccount(accountBeforeRefresh);
       refreshRegistrationWindow();
       setInterval(refreshRegistrationWindow, 1000);
       document.addEventListener('visibilitychange', () => {
