@@ -75,6 +75,8 @@
     #docMenu.open { pointer-events: auto; }
     #docMenu.open #docMenuBackdrop { opacity: 1; }
     #docMenu.open #docMenuPanel { transform: translateX(0); }
+    /* The closed menu waits just off screen: without this its shadow shows as a grey band down the right edge. */
+    #docMenu:not(.open) #docMenuPanel { box-shadow: none !important; }
     /* Narrow phones: the step indicator shows only the current step's name. */
     @media (max-width: 420px) { #regStepperBar [id^="stepper-"]:not(.is-current) .sm\:hidden { display: none; } }
     /* "51 years of AROI" badge, same lettering as the brochure cover (Cormorant Garamond 600, gold). */
@@ -152,6 +154,7 @@
     /* "Open my pass" from the home card: show the pass and its buttons only, not the logged-in box. */
     .po-only { display: none; }
     body.pass-only .po-only { display: flex; }
+    body.pass-only #passTicket, body[data-acct] #accountHead { margin-top: 0 !important; }
     body.pass-only #confirmationContainer > :not(.po-keep),
     body.pass-only #loginStepperBar,
     body.pass-only #accountDocNav { display: none !important; }
