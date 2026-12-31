@@ -1973,7 +1973,7 @@
         el('accountDetailsBtn').classList.add('hidden');
         el('accountCancelBtn').classList.add('hidden');
         state.cancellation = record.cancellation || null;
-        el('removalEmailLink').classList.remove('hidden');
+        el('removalEmailLink').classList.toggle('hidden',Date.now()>=REFUND_CLOSE);
         el('removalEmailLink').href='mailto:keralaaroi@gmail.com?subject='+encodeURIComponent('AROICON 2027 removal or refund request — '+record.regId);
         el('loginDocumentNav').classList.remove('hidden');
         state.regId = record.regId;
@@ -2010,7 +2010,7 @@
           el('accountStayBtn').classList.toggle('hidden',!registrationUpdatesReady||!canAddStay());
           syncFreeSatNote();
           el('accountDetailsBtn').classList.toggle('hidden',!registrationUpdatesReady);
-          el('accountCancelBtn').classList.toggle('hidden',!data.cancellationRequests);
+          el('accountCancelBtn').classList.toggle('hidden',!data.cancellationRequests||!canUseCancel());
           if(activeLoginPanel==='accompanying')renderAccompanyingPanel();
         }).catch(()=>{});
         window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -2420,7 +2420,7 @@
       }
       function setLoginPanel(panel) {
         el('accountAccompBtn').disabled=!roomStatus?.canAddAccompanying;
-        if(panel==='stay'&&!canAddStay())panel='pass';
+        if((panel==='stay'&&!canAddStay())||(panel==='cancel'&&!canUseCancel()))panel='pass';
         activeLoginPanel=panel;
         if(state.mode==='login'){document.body.dataset.acct=panel;keepOpenAccount();}
         el('passDetailsGrid').classList.toggle('hidden',panel!=='pass');
@@ -2452,6 +2452,8 @@
 
       // ---- Cancellation request (recorded for the organisers; nothing is refunded automatically) ----
       const REFUND_CLOSE = Date.parse('2026-12-26T00:00:00+05:30'); // requests on or before 25 December
+      // After the refund date the link is gone, except for someone who already sent a request (status, bank details).
+      const canUseCancel=()=>Date.now()<REFUND_CLOSE||state.cancellation?.status==='REQUESTED';
       function renderCancelPanel() {
         const c=state.cancellation, sent=c?.status==='REQUESTED';
         el('cancelFormBox').classList.toggle('hidden',sent);
