@@ -158,6 +158,8 @@
     body.pass-only #confirmationContainer > :not(.po-keep),
     body.pass-only #loginStepperBar,
     body.pass-only #accountDocNav { display: none !important; }
+    /* Wording and boxes that change by themselves when spot registration starts (1 Jan 2027, 12:01 a.m.). */
+    body:not(.spot-on) .from-spot, body.spot-on .till-spot { display: none !important; }
     /* Logged in: no welcome banner or step bar; the menu comes first and only the chosen section shows. */
     body[data-acct] #homeHero, body[data-acct] #loginStepperBar { display: none !important; }
     body[data-acct] #passLoginInfo, body[data-acct] #printPassBtn { display: none !important; }
@@ -379,11 +381,13 @@
             <p class="font-bold text-slate-900">Not decided on an accompanying person or stay dates yet? Don't worry, we've got you covered.</p>
             <p class="mt-0.5">Register yourself now at the <b id="heroRateName">regular rate</b> (<span id="heroRateTill">till 31 Dec</span>) and add them later by logging in. An accompanying person is charged at the rate on the day you add them, so add them early if you can. The Friday night stay is a fixed charge, whenever you add it.</p>
           </div>
-          <p id="heroAfterLoginNote" class="hidden mt-1 text-sm text-slate-700 leading-relaxed">After logging in you can view or download your pass, add an accompanying person, add stay dates (Friday night, or the free Saturday night), choose a room-sharing partner and edit your details.</p>
+          <p id="heroAfterLoginNote" class="hidden mt-1 text-sm text-slate-700 leading-relaxed">After logging in you can view or download your pass, add an accompanying person, see your room-sharing partner and edit your details. If you have already booked Saturday night, you can also add Friday night.</p>
+          <p class="from-spot mt-2 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm font-semibold text-amber-950">Hotel accommodation is not provided with spot registration.</p>
           <script>
             (function () {
               var now = Date.now();
               if (now >= Date.parse('2027-01-01T00:01:00+05:30')) {
+                document.body.classList.add('spot-on');
                 document.getElementById('heroRateNote').classList.add('hidden');
                 document.getElementById('heroAfterLoginNote').classList.remove('hidden');
                 document.getElementById('heroLoginTitle').textContent = 'Already registered? View your pass or log in below.';
@@ -522,12 +526,14 @@
             </span>
             <h3 class="text-2xl font-serif font-bold text-slate-900 mb-2">Register for AROICON 2027</h3>
             <p class="text-sm text-slate-600 leading-relaxed mb-5">
-              First time registering? Start here to enter your basic details, choose your category and stay preferences, and complete a tailored registration form to generate your pass.
+              First time registering? Start here to enter your basic details, choose your category<span class="till-spot"> and stay preferences</span>, and complete a tailored registration form to generate your pass.
             </p>
             <div class="bg-ivory border border-stone-200 rounded-xl p-4 text-xs text-slate-700 space-y-1.5 mb-6">
               <p id="landingFeeTier" class="font-semibold text-slate-900">Registration fees</p>
               <p id="landingFees">PG / Senior Resident ₹2,500 · Delegates &amp; Accompanying ₹4,500</p>
-              <p class="text-slate-500">Includes scientific sessions, kit, lunch, banquet &amp; 9 Jan (Sat) stay.</p>
+              <p class="till-spot text-slate-500">Includes scientific sessions, kit, lunch, banquet &amp; 9 Jan (Sat) stay.</p>
+              <p class="from-spot text-slate-500">Includes scientific sessions, lunch &amp; banquet. Delegate kit subject to availability.</p>
+              <p class="from-spot font-semibold text-amber-900">Hotel accommodation is not provided with spot registration.</p>
             </div>
           </div>
           <button id="startRegisterBtn" type="button" class="w-full py-3 px-5 rounded-xl bg-sandbrand-700 hover:bg-sandbrand-800 text-white font-semibold text-sm shadow-sm transition cursor-pointer">
@@ -543,7 +549,7 @@
               Already Registered?
             </span>
             <h3 class="text-2xl font-serif font-bold text-slate-900 mb-2">Registrant Login</h3>
-            <p class="text-sm text-slate-600 leading-relaxed mb-5">View or download your pass, add a person or stay dates, or choose a room partner.</p>
+            <p class="text-sm text-slate-600 leading-relaxed mb-5">View or download your pass, add a person<span class="till-spot"> or stay dates, or choose a room partner</span><span class="from-spot">, or add Friday night if you have already booked Saturday</span>.</p>
 
             <form id="loginForm" class="space-y-4" novalidate>
               <div>
@@ -786,7 +792,7 @@
                 <option value="3">3</option>
                 <option value="4">4</option>
               </select>
-              <p class="text-[11px] text-slate-500 mt-1">Accompanying-person registration: ₹4,500 regular / ₹6,500 spot, plus ₹1,750 per person for Friday night. Children under 10 years are free (no registration or hotel room fee).</p>
+              <p class="text-[11px] text-slate-500 mt-1">Accompanying-person registration: <span class="till-spot">₹4,500 regular / ₹6,500 spot, plus ₹1,750 per person for Friday night. Children under 10 years are free (no registration or hotel room fee).</span><span class="from-spot">₹6,500 per person. Children under 10 years are free. Hotel accommodation is not provided.</span></p>
             </div>
           </div>
 
@@ -804,7 +810,7 @@
               </button>
             </div>
             <p id="spotNotice" class="hidden mt-2 text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
-              Note: Spot registration depends on remaining availability and may not include a delegate kit or hotel room.
+              Note: Spot registration depends on remaining availability and may not include a delegate kit. Hotel accommodation is not provided.
             </p>
           </div>
 
@@ -828,7 +834,11 @@
             <label class="block text-sm font-semibold text-slate-800 mb-2.5">
               <span id="accomQNum">4.</span> Accommodation &amp; Stay Requirement
             </label>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div id="spotNoRoom" class="from-spot rounded-xl border-2 border-amber-300 bg-amber-50 p-4 text-amber-950">
+              <p class="text-sm font-bold">Accommodation is not provided with spot registration.</p>
+              <p class="mt-1 text-sm">Hotel bookings closed on 31 December 2026. Please arrange your own stay in Kozhikode.</p>
+            </div>
+            <div class="till-spot grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               <button type="button" data-accom="sat_only" class="accom-card relative overflow-visible p-3 rounded-xl border-2 text-left transition cursor-pointer">
                 <span class="absolute -top-3 -right-2 rounded-full border-2 border-white bg-emerald-600 px-2.5 py-0.5 text-xs font-extrabold tracking-wider text-white shadow-[0_3px_8px_rgba(5,150,105,0.35)]">FREE</span>
                 <div class="text-sm font-semibold text-slate-900 pr-8">Sat Night (9 Jan)</div>
@@ -846,7 +856,7 @@
                 <div class="text-xs text-slate-500">Local / own stay</div>
               </button>
             </div>
-            <div id="roomSharingRegHint" class="mt-2.5 rounded-xl border border-sandbrand-200 bg-sandbrand-50/60 px-3.5 py-2.5 text-xs text-slate-700 leading-relaxed">
+            <div id="roomSharingRegHint" class="till-spot mt-2.5 rounded-xl border border-sandbrand-200 bg-sandbrand-50/60 px-3.5 py-2.5 text-xs text-slate-700 leading-relaxed">
               <span class="font-semibold text-sandbrand-900">Room-Sharing Preference:</span>
               On the next page, you may enter a preferred partner's name and college or hospital. This is a request, and the final assignment will appear in Registrant Login once confirmed.
             </div>
@@ -908,7 +918,7 @@
             <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-4 mb-5 text-xs text-slate-700 space-y-1.5">
               <p class="font-semibold text-slate-900 text-sm">Important Registration &amp; Refund Policy</p>
               <ul class="list-disc pl-4 space-y-1">
-                <li>Registration covers scientific sessions, delegate kit, conference lunch &amp; banquet, and official accommodation on <strong>9 January 2027 (Saturday)</strong> (Spot registration subject to availability).</li>
+                <li>Registration covers scientific sessions, delegate kit, conference lunch &amp; banquet<span class="till-spot">, and official accommodation on <strong>9 January 2027 (Saturday)</strong></span>.<span class="from-spot"> The delegate kit is subject to availability. <strong>Hotel accommodation is not provided with spot registration.</strong></span></li>
                 <li><strong>Cancellation &amp; Refund:</strong> Written requests emailed to <span class="font-semibold">keralaaroi@gmail.com</span> on or before <strong>25 December 2026</strong> qualify for a <strong>50% refund</strong> (paid via bank transfer within 1 month after the conference). Requests after 25 December 2026 do not qualify for a refund.</li>
               </ul>
             </div>
@@ -1124,7 +1134,7 @@
               </div>
               <div><h4 class="font-semibold text-slate-900 mb-2">Confirmed room-sharing partner</h4><p id="roomAssignmentStatus" role="status" aria-live="polite">Checking your room assignment…</p></div>
             </div>
-            <div id="roomPanelNoStay" class="hidden rounded-xl border border-stone-200 bg-white p-5 text-sm text-slate-700 no-print">Your registration does not include hotel accommodation, so room partner selection is unavailable.</div>
+            <div id="roomPanelNoStay" class="hidden rounded-xl border border-stone-200 bg-white p-5 text-sm text-slate-700 no-print">Your registration does not include hotel accommodation, so room partner selection is unavailable.<span class="from-spot"> Hotel bookings closed on 31 December 2026.</span></div>
             <div id="accompanyingAddPanel" class="hidden rounded-xl border border-sandbrand-200 bg-white p-5 space-y-4 no-print">
               <div><h4 class="text-lg font-serif font-bold text-slate-900">Add accompanying person</h4><p class="text-sm text-slate-600">Add people to this registration. Children under 10 years are free. The registration tier and stay dates from your original booking apply.</p></div>
               <div class="rounded-xl border border-stone-200 bg-ivory p-4"><h5 class="text-sm font-semibold text-slate-900">Currently registered</h5><p id="accompExistingCount" class="mt-1 text-sm text-slate-700"></p><ul id="accompExistingNames" class="mt-2 space-y-1 text-sm text-slate-800"></ul><div id="accompEditNames" class="hidden mt-3 space-y-2"></div><button id="saveExistingNamesBtn" type="button" class="hidden mt-3 rounded-lg border border-sandbrand-600 px-3 py-2 text-xs font-semibold text-sandbrand-700">Save corrected names</button><p id="existingNamesStatus" role="status" class="hidden mt-2 text-xs"></p></div>
@@ -1324,7 +1334,9 @@
               </tbody>
             </table>
           </div>
-          <p class="text-sm font-semibold text-emerald-800 mt-2">Saturday night (9 January) hotel stay is free with every registration (twin-sharing).</p>
+          <p class="text-sm font-semibold text-emerald-800 mt-2 till-spot">Saturday night (9 January) hotel stay is free with every registration (twin-sharing).</p>
+          <p class="from-spot text-sm font-semibold text-amber-900 mt-2">Hotel accommodation is not provided with spot registration.</p>
+          <p class="from-spot text-sm text-slate-700 mt-1">Already registered and booked Saturday night? You can still log in and add Friday night at the charge above.</p>
           <p class="text-xs text-slate-500 mt-1">Friday extra-night charges apply only to people aged 10 or above.</p>
         </div>
 
@@ -1629,6 +1641,19 @@
       function getDefaultActiveTier(now = Date.now()) {
         const available = getWindowAvailability(now);
         return available.early ? 'early' : available.regular ? 'regular' : 'spot';
+      }
+
+      // From spot registration on: no new hotel rooms. Only a delegate who already has Saturday can add Friday.
+      const newRoomsClosed = () => Date.now() >= SPOT_START;
+      const canAddStay = () => state.accommodation === 'sat_only' || (state.accommodation === 'none' && !newRoomsClosed());
+      const stayLabel = () => state.accommodation === 'none' && state.tier === 'spot' ? 'No hotel stay (spot)' : ACCOM_LABELS[state.accommodation];
+      // A form started before the change loses its hotel choice (never one whose payment is already open).
+      function dropRoomIfClosed() {
+        if (!newRoomsClosed() || state.mode !== 'register' || state.regId || pendingSheetRecord) return false;
+        const had = state.accommodation !== 'none';
+        state.accommodation = 'none';
+        delete state.tailoredData.preferredPartnerName; delete state.tailoredData.preferredPartnerCollege;
+        return had;
       }
 
       function getAccompanyingRegFee() {
@@ -1982,7 +2007,7 @@
         setLoginPanel('pass');
         fetch('/api/registration-features',{cache:'no-store'}).then(r=>r.json()).then(data=>{
           registrationUpdatesReady=Boolean(data.ready&&Number(data.version)>=3);
-          el('accountStayBtn').classList.toggle('hidden',!registrationUpdatesReady||state.accommodation==='fri_and_sat');
+          el('accountStayBtn').classList.toggle('hidden',!registrationUpdatesReady||!canAddStay());
           syncFreeSatNote();
           el('accountDetailsBtn').classList.toggle('hidden',!registrationUpdatesReady);
           el('accountCancelBtn').classList.toggle('hidden',!data.cancellationRequests);
@@ -2395,6 +2420,7 @@
       }
       function setLoginPanel(panel) {
         el('accountAccompBtn').disabled=!roomStatus?.canAddAccompanying;
+        if(panel==='stay'&&!canAddStay())panel='pass';
         activeLoginPanel=panel;
         if(state.mode==='login'){document.body.dataset.acct=panel;keepOpenAccount();}
         el('passDetailsGrid').classList.toggle('hidden',panel!=='pass');
@@ -2515,6 +2541,7 @@
         if (!avail[state.tier]) {
           state.tier = getDefaultActiveTier();
         }
+        dropRoomIfClosed();
 
         document.querySelectorAll('.accomp-card').forEach((btn) => {
           const active = (btn.dataset.accompanying === 'yes') === state.hasAccompanying;
@@ -2610,7 +2637,7 @@
 
         el('sumCategory').textContent = hideFeeUntilDesignation ? 'Select designation...' : (FEES[state.category].label + (state.hasAccompanying ? ' + Accompanying' : ''));
         el('sumAbstract').textContent = hideFeeUntilDesignation ? '—' : (showAbstract ? (state.abstract === 'yes' ? 'Yes (Presenting)' : 'No') : 'N/A');
-        el('sumAccom').textContent = hideFeeUntilDesignation ? '—' : ACCOM_LABELS[state.accommodation];
+        el('sumAccom').textContent = hideFeeUntilDesignation ? '—' : stayLabel();
         el('sumBreakdown').classList.toggle('hidden', !showBreakdown);
         if (showBreakdown) {
           const parts = [formatINR(baseFee)];
@@ -2625,7 +2652,7 @@
         if (hideFeeUntilDesignation) {
           el('sumExtraNote').textContent = 'Select your designation in Step 1 to view the applicable conference fee.';
         } else if (state.tier === 'spot') {
-          el('sumExtraNote').textContent = 'Spot registration is subject to availability; delegate kit and hotel room are not guaranteed.';
+          el('sumExtraNote').textContent = 'Includes scientific sessions, lunch & banquet. Delegate kit subject to availability. Hotel accommodation is not provided.';
         } else if (state.accommodation === 'fri_and_sat') {
           el('sumExtraNote').textContent = adultAccomp > 0
             ? `Includes 9 Jan (Sat) stay plus ${formatINR(friStayAmount)} (${formatINR(fridayRate)} + ${adultAccomp} × ₹1,750 above 10 yrs) for 8 Jan (Fri) extra night.`
@@ -2846,7 +2873,7 @@
 
         if (state.accommodation !== 'none') {
           html += `
-            <div class="border border-sandbrand-200 bg-sandbrand-50/30 rounded-xl p-4 sm:p-5 space-y-3">
+            <div class="till-spot border border-sandbrand-200 bg-sandbrand-50/30 rounded-xl p-4 sm:p-5 space-y-3">
               <h4 class="font-semibold text-sandbrand-900 text-sm border-b border-sandbrand-100 pb-2">Preferred Twin-Sharing Partner</h4>
               <p class="text-xs text-slate-700">Tell us who you would prefer to share a room with. If you have no preference, leave both fields blank.</p>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
@@ -2927,7 +2954,7 @@
           rows.push(['Abstract', (t.absFormat || t.absTitle) ? `${t.absFormat || 'Format not decided'}${t.absTitle ? `: "${t.absTitle}"` : ' (title to follow)'}` : 'Presenting (details to follow)']);
         }
 
-        rows.push(['Accommodation', state.accommodation === 'none' ? ACCOM_LABELS[state.accommodation] : `${ACCOM_LABELS[state.accommodation]} (Twin-Sharing)`]);
+        rows.push(['Accommodation', state.accommodation === 'none' ? stayLabel() : `${ACCOM_LABELS[state.accommodation]} (Twin-Sharing)`]);
         if (state.accommodation !== 'none') {
           rows.push(['Preferred twin-sharing partner', t.preferredPartnerName ? `${t.preferredPartnerName} — ${t.preferredPartnerCollege || ''} (request only)` : 'No preference provided']);
           const assigned = registry.find(r => r.regId === roomStatus?.partnerId);
@@ -3052,7 +3079,7 @@
       let pendingStayAmendmentId='';
       // Gold note in the logged-in box: Saturday stay is free; one tap books it (no payment).
       function syncFreeSatNote() {
-        const show=state.mode==='login'&&activeLoginPanel==='pass'&&registrationUpdatesReady&&state.accommodation==='none'&&!!delegateAccessCode;
+        const show=state.mode==='login'&&activeLoginPanel==='pass'&&registrationUpdatesReady&&state.accommodation==='none'&&!newRoomsClosed()&&!!delegateAccessCode;
         el('freeSatNote').classList.toggle('hidden',!show);
       }
       // Free Saturday stay with an optional preferred room-sharing partner (same rules as the registration form).
@@ -3487,6 +3514,7 @@
         if(!pendingSheetRecord&&!checkRegistrationWindow())return;
         const btn=el('confirmPayBtn');if(btn.disabled)return;
         if(!pendingSheetRecord){
+          if(dropRoomIfClosed()){syncSidebarAndStep2UI();syncPaymentUI();showToast('Hotel accommodation is not provided with spot registration. Please review the updated total.');return;}
           if(!state.basicData.fullName?.trim()||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(state.basicData.email||'')){showToast('Complete your name and email first.');return;}
           pendingSheetRecord={requestId:crypto.randomUUID(),regId:'',category:state.category,tier:state.tier,abstract:state.abstract,
             hasAccompanying:state.hasAccompanying,accompAbove10:Number(state.accompAbove10)||0,accompBelow10:Number(state.accompBelow10)||0,
@@ -3991,17 +4019,20 @@
       // Refresh fee displays without resetting form inputs or changing saved delegate records.
       let lastRegistrationWindow = '';
       function refreshRegistrationWindow() {
+        document.body.classList.toggle('spot-on', newRoomsClosed());
         const available = getWindowAvailability();
         const current = Object.keys(available).find(key => available[key]) || 'closed';
         if (current === lastRegistrationWindow) return false;
         const initialCheck = lastRegistrationWindow === '';
         lastRegistrationWindow = current;
+        if (newRoomsClosed()) popupConfig.brochure.hint = 'Hotel accommodation is not provided with spot registration (from 1 January).';
+        if (state.mode === 'login') { if (!canAddStay()) { el('accountStayBtn').classList.add('hidden'); if (activeLoginPanel === 'stay') setLoginPanel('pass'); } syncFreeSatNote(); }
         if (state.regId) return false;
         const changed = current !== 'closed' && state.tier !== current;
         syncSidebarAndStep2UI();
         if (state.step === 4) el('reviewSummaryCard').innerHTML = renderReviewHTML();
         if (state.step === 5) syncPaymentUI();
-        if (changed && !initialCheck) showToast('The registration fee window has changed. Please review the updated total.');
+        if (changed && !initialCheck) showToast('The registration fee window has changed. Please review the updated total.' + (current === 'spot' ? ' Hotel accommodation is not provided with spot registration.' : ''));
         return changed;
       }
 

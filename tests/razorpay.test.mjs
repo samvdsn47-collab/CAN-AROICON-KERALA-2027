@@ -12,6 +12,13 @@ const record={regId:'AROI27-101',requestId:'123e4567-e89b-12d3-a456-426614174000
 const time=Date.parse('2026-11-28T12:00:00+05:30');
 
 test('fee includes correct early-bird and Friday rates',()=>assert.equal(registrationFee(record,time),8750));
+test('no hotel stay with spot registration',()=>{
+  const last=Date.parse('2026-12-31T23:59:00+05:30'),spot=Date.parse('2027-01-01T00:01:00+05:30');
+  assert.equal(registrationFee({...record,tier:'regular'},last),2500+4500+1500+1750);
+  assert.throws(()=>registrationFee({...record,tier:'spot'},spot),/not provided/);
+  assert.throws(()=>registrationFee({...record,tier:'spot',accommodation:'sat_only'},spot),/not provided/);
+  assert.equal(registrationFee({...record,tier:'spot',accommodation:'none'},spot),4000+6500);
+});
 test('order minimum is 100 paise',async()=>await assert.rejects(()=>createRazorpayOrder('registration',initialParts(record),0.5,'x'),/Minimum payment/));
 test('signature mismatch is rejected',()=>assert.equal(verifyCheckoutSignature('order_123','pay_123','0'.repeat(64)),false));
 test('captured order must match registration and exact amount',async()=>{

@@ -1,6 +1,6 @@
 import { accessCode } from './rooms.js';
 import { timingSafeEqual } from 'node:crypto';
-import { amendmentParts, verifiedPayment } from '../lib/razorpay.js';
+import { amendmentParts, newRoomsClosed, NO_ROOM_MESSAGE, verifiedPayment } from '../lib/razorpay.js';
 
 const validId=id=>/^AROI27-[A-Za-z0-9_-]{3,80}$/.test(id);
 
@@ -52,6 +52,8 @@ export default async function handler(req,res) {
       if(body.target===record.accommodation)return res.status(400).json({error:'Choose an additional stay date.'});
       const fee=body.target==='fri_and_sat'?(record.category==='pg_resident'?1500:1750)+1750*(Number(record.accompAbove10)||0):0;
       const payment=fee>0?await verifiedPayment(body.payment,'stay',amendmentParts('stay',id,amendmentId,fee),fee*100):{method:'No payment required',status:'NO_PAYMENT_REQUIRED',amountPaise:0};
+      // A payment started before hotel bookings closed is still honoured.
+      if(record.accommodation==='none'&&newRoomsClosed(Date.parse(payment.orderCreatedAt||'')||Date.now()))return res.status(409).json({error:NO_ROOM_MESSAGE});
       payload={...payload,amendmentId,target:body.target,expectedAccommodation:body.expectedAccommodation,payment};
     }
     const response=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),redirect:'follow',signal:AbortSignal.timeout(20000)});
