@@ -377,7 +377,7 @@
         <div id="heroLoginNotice" class="mt-4 max-w-xl rounded-xl border-2 border-[#C9A66E] bg-[#FFFCF5]/95 p-3.5 shadow-sm">
           <div id="heroSpotNews" class="from-spot mb-3 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2.5 text-sm leading-relaxed text-amber-950 space-y-1.5">
             <p><b>Spot registration:</b> hotel accommodation is <b>not provided</b>.</p>
-            <p><b>Already booked Saturday night?</b> You can extend your stay to <b>Friday night</b> too. Log in and choose &ldquo;Add stay dates&rdquo;.</p>
+            <p><b>Already booked accommodation and want Friday night too?</b> You have been added to our <b>WhatsApp accommodation group</b>. Please ask there. It will be arranged <b>if possible</b>, for an extra payment.</p>
           </div>
           <p id="heroLoginTitle" class="text-sm font-bold text-slate-900">Already registered? View your pass below, or log in to add an accompanying person, add stay dates or choose a room-sharing partner.</p>
           <!-- Changes by itself with the fee window: early bird until 7 Dec 12:01 a.m., regular until 1 Jan 12:01 a.m., then the plain sentence. -->
@@ -552,7 +552,7 @@
               Already Registered?
             </span>
             <h3 class="text-2xl font-serif font-bold text-slate-900 mb-2">Registrant Login</h3>
-            <p class="text-sm text-slate-600 leading-relaxed mb-5">View or download your pass, add a person<span class="till-spot"> or stay dates, or choose a room partner</span><span class="from-spot">, or add Friday night if you have already booked Saturday</span>.</p>
+            <p class="text-sm text-slate-600 leading-relaxed mb-5">View or download your pass, add a person<span class="till-spot"> or stay dates, or choose a room partner</span><span class="from-spot"> or edit your details</span>.</p>
 
             <form id="loginForm" class="space-y-4" novalidate>
               <div>
@@ -1058,6 +1058,7 @@
               <button id="passOnlyHomeBtn" type="button" class="rounded-xl border border-stone-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-stone-50">&larr; Back to home</button>
             </div>
 
+            <div id="fridayAskNote" class="hidden rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm leading-relaxed text-amber-950 no-print"><b>Want to stay Friday night too?</b> Please ask in our <b>WhatsApp accommodation group</b>, to which you have been added. It will be arranged if possible, for an extra payment.</div>
             <div id="freeSatNote" class="po-keep hidden rounded-2xl border border-[#C9A66E] bg-gradient-to-r from-[#F6E6A2] via-[#E9CF85] to-[#D4AF37] p-4 sm:p-5 no-print">
               <p class="text-sm sm:text-base font-semibold text-[#3b2a0a]">Your Saturday night (9 January) hotel stay is free with your registration.</p>
               <p class="text-sm text-[#4a3610] mt-1">You haven't booked it yet. Twin-sharing room at KPM Tripenta Hotel, no payment needed.</p>
@@ -1074,7 +1075,7 @@
               <button type="button" data-pdf-kind="abstracts" class="col-span-2 sm:col-span-1 rounded-xl border border-stone-300 bg-white px-2 py-3 text-xs font-semibold text-slate-800 hover:bg-sandbrand-50">Academic guidelines</button>
             </nav>
             <div id="passDetailsGrid" class="bg-ivory border border-stone-200 rounded-xl p-4 sm:p-5 text-sm space-y-3"></div>
-            <p id="postRegistrationNote" class="rounded-xl border border-sandbrand-200 bg-sandbrand-50 p-4 text-sm text-slate-800 no-print">To add accompanying persons, add Friday stay, or update your details later, use <strong>Registrant Login</strong>.</p>
+            <p id="postRegistrationNote" class="rounded-xl border border-sandbrand-200 bg-sandbrand-50 p-4 text-sm text-slate-800 no-print">To add accompanying persons<span class="till-spot">, add Friday stay,</span> or update your details later, use <strong>Registrant Login</strong>.</p>
 
             <!-- Post-Login Room-Sharing Partner Preference -->
             <div id="passLoginInfo" class="rounded-xl bg-stone-50 border p-4 text-sm"><strong>Your registrant login</strong><p>Username: your registered email address. Password: your registered mobile number.</p><code id="passAccessCode" class="hidden"></code></div>
@@ -1339,7 +1340,7 @@
           </div>
           <p class="text-sm font-semibold text-emerald-800 mt-2 till-spot">Saturday night (9 January) hotel stay is free with every registration (twin-sharing).</p>
           <p class="from-spot text-sm font-semibold text-amber-900 mt-2">Hotel accommodation is not provided with spot registration.</p>
-          <p class="from-spot text-sm text-slate-700 mt-1">Already registered and booked Saturday night? You can still log in and add Friday night at the charge above.</p>
+          <p class="from-spot text-sm text-slate-700 mt-1">Already booked accommodation and want Friday night too? Please ask in the WhatsApp accommodation group. It will be arranged if possible, at the extra charge above.</p>
           <p class="text-xs text-slate-500 mt-1">Friday extra-night charges apply only to people aged 10 or above.</p>
         </div>
 
@@ -1646,9 +1647,10 @@
         return available.early ? 'early' : available.regular ? 'regular' : 'spot';
       }
 
-      // From spot registration on: no new hotel rooms. Only a delegate who already has Saturday can add Friday.
+      // From spot registration on: hotel nights cannot be added online. Friday extensions are asked for in the
+      // WhatsApp accommodation group. (A stay already paid for but not yet saved can still be finished.)
       const newRoomsClosed = () => Date.now() >= SPOT_START;
-      const canAddStay = () => state.accommodation === 'sat_only' || (state.accommodation === 'none' && !newRoomsClosed());
+      const canAddStay = () => state.accommodation !== 'fri_and_sat' && (!newRoomsClosed() || !!readPaidUpdate('stay', state.regId));
       const stayLabel = () => state.accommodation === 'none' && state.tier === 'spot' ? 'No hotel stay (spot)' : ACCOM_LABELS[state.accommodation];
       // A form started before the change loses its hotel choice (never one whose payment is already open).
       function dropRoomIfClosed() {
@@ -3086,6 +3088,7 @@
       function syncFreeSatNote() {
         const show=state.mode==='login'&&activeLoginPanel==='pass'&&registrationUpdatesReady&&state.accommodation==='none'&&!newRoomsClosed()&&!!delegateAccessCode;
         el('freeSatNote').classList.toggle('hidden',!show);
+        el('fridayAskNote').classList.toggle('hidden',!(state.mode==='login'&&['pass','room'].includes(activeLoginPanel)&&newRoomsClosed()&&state.accommodation==='sat_only'&&!!delegateAccessCode));
       }
       // Free Saturday stay with an optional preferred room-sharing partner (same rules as the registration form).
       // Home page "Open my pass" view: the gold note opens a popup. Inside the login: the gold note opens

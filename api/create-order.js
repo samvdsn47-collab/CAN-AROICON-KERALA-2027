@@ -51,7 +51,7 @@ export default async function handler(req,res) {
         fee=count*(accompanyingRate[currentTier()]+(record.accommodation==='fri_and_sat'?1750:0));
       }else{
         if(!['none','sat_only'].includes(record.accommodation)||body.expectedAccommodation!==record.accommodation||body.target!=='fri_and_sat')return res.status(400).json({error:'Choose an additional Friday stay.'});
-        if(record.accommodation==='none'&&newRoomsClosed())return res.status(409).json({error:NO_ROOM_MESSAGE});
+        if(newRoomsClosed())return res.status(409).json({error:NO_ROOM_MESSAGE});
         if(data.partnerId)return res.status(409).json({error:'A room partner is already assigned. Contact the organisers.'});
         fee=(record.category==='pg_resident'?1500:1750)+1750*(Number(record.accompAbove10)||0);
       }
